@@ -30,7 +30,7 @@ function TabItem({ destination, active, role, onPress }: TabItemProps) {
       style={({ pressed }) => [styles.item, pressed ? styles.pressed : null]}
     >
       <Icon name={active ? destination.activeIcon : destination.icon} size={24} color={color} />
-      <Text variant="caption" color={color} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+      <Text variant="caption" color={color} numberOfLines={1} maxFontSizeMultiplier={1.15} style={styles.label}>
         {destination.label}
       </Text>
     </Pressable>
@@ -74,7 +74,8 @@ export function CustomTabBar({ state, navigation }: TabBarProps) {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 4, paddingHorizontal: 4 },
+  bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 4 },
   item: { flex: 1, minHeight: layout.tabBarHeight - 10, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  label: { letterSpacing: -0.2 },
   pressed: { opacity: 0.6 },
 });

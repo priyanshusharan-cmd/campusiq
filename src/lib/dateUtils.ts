@@ -38,17 +38,17 @@ export function formatDate(dateStr: string): string {
   if (isToday(date)) return 'Today';
   if (isTomorrow(date)) return 'Tomorrow';
   if (isYesterday(date)) return 'Yesterday';
-  return format(date, 'MMM d');
+  return format(date, 'd MMM');
 }
 
 // Format date with year
 export function formatDateFull(dateStr: string): string {
-  return format(parseISO(dateStr), 'MMMM d, yyyy');
+  return format(parseISO(dateStr), 'd MMMM yyyy');
 }
 
 // Format date for display like "Mon, Jun 26"
 export function formatDateShort(dateStr: string): string {
-  return format(parseISO(dateStr), 'EEE, MMM d');
+  return format(parseISO(dateStr), 'EEE d MMM');
 }
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
@@ -66,7 +66,7 @@ export function getRelativeTime(dateStr: string, now: Date = new Date()): string
   }
   if (days === 1) return 'Tomorrow';
   if (days < 7) return `in ${days} days`;
-  return format(date, 'MMM d');
+  return format(date, 'd MMM');
 }
 
 /**

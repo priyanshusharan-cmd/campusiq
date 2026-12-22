@@ -25,9 +25,12 @@ const SHORTCUTS = [
   { label: 'Exams', icon: 'ribbon-outline', href: '/exams' },
 ] as const;
 
+/** Below this width the full date does not fit between the header buttons. */
+const NARROW = 370;
+
 export default function HomeScreen() {
   const { colors } = useTheme();
-  const { isWide } = useLayout();
+  const { isWide, width } = useLayout();
   const router = useRouter();
   const now = useCurrentMinute();
   const today = toDateString(now);
@@ -124,7 +127,7 @@ export default function HomeScreen() {
       <SkyHeader
         mode={getSkyMode(now)}
         headline={headline}
-        date={format(now, 'EEEE d MMMM')}
+        date={format(now, width < NARROW ? 'EEE d MMM' : 'EEEE d MMMM')}
         sun={getSunPosition(todayClasses, now)}
         profile={{ name: profile?.name, avatarUri: profile?.avatarUri }}
         onOpenMenu={openDrawer}
