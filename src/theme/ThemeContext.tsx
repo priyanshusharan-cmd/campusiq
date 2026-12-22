@@ -1,105 +1,85 @@
-// Campora — Theme Context
-// Provides theme colors and mode to entire app
-
-import React, { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useMemo } from 'react';
 import { useColorScheme } from 'react-native';
-import { lightColors, darkColors, type ThemeColors, type ThemeMode } from './colors';
 import { useSettingsStore } from '@/stores/useSettingsStore';
-import { spacing, radius, iconSize, componentHeight } from './spacing';
-import { textStyles, fontFamily, fontSize } from './typography';
-import { shadows, getShadow, getGlowShadow } from './shadows';
+import { ensureReadable, mix, readableOn } from './colorMath';
+import { darkColors, DEFAULT_ACCENT, lightColors, type ThemeColors, type ThemeMode } from './colors';
+import { shadows } from './shadows';
+import { iconSize, layout, radius, spacing } from './spacing';
+import { fontFamily, textStyles } from './typography';
 
 export interface Theme {
   colors: ThemeColors;
   spacing: typeof spacing;
   radius: typeof radius;
   iconSize: typeof iconSize;
-  componentHeight: typeof componentHeight;
+  layout: typeof layout;
   textStyles: typeof textStyles;
   fontFamily: typeof fontFamily;
-  fontSize: typeof fontSize;
   shadows: typeof shadows;
-  getShadow: typeof getShadow;
-  getGlowShadow: typeof getGlowShadow;
   isDark: boolean;
   toggleTheme: () => void;
 }
 
-interface ThemeContextType {
+interface ThemeContextValue {
   theme: Theme;
   mode: ThemeMode;
   setMode: (mode: ThemeMode) => void;
-  toggleTheme: () => void;
 }
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
+
+/** Applies the student's accent while keeping text on it, and in it, readable. */
+function withAccent(base: ThemeColors, accent: string, isDark: boolean): ThemeColors {
+  if (!accent || accent === DEFAULT_ACCENT) return base;
+  const primary = ensureReadable(accent, base.surface, base.textPrimary);
+  const primarySoft = mix(base.surface, accent, isDark ? 0.24 : 0.13);
+  return {
+    ...base,
+    primary,
+    onPrimary: readableOn(primary),
+    primarySoft,
+    onPrimarySoft: ensureReadable(accent, primarySoft, base.textPrimary),
+  };
+}
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useColorScheme();
   const mode = useSettingsStore((s) => s.theme);
   const accentColor = useSettingsStore((s) => s.accentColor);
   const setMode = useSettingsStore((s) => s.setTheme);
+  const isDark = mode === 'system' ? systemScheme === 'dark' : mode === 'dark';
 
-  const isDark = useMemo(() => {
-    if (mode === 'system') return systemScheme === 'dark';
-    return mode === 'dark';
-  }, [mode, systemScheme]);
+  const toggleTheme = useCallback(() => setMode(isDark ? 'light' : 'dark'), [isDark, setMode]);
 
-  const toggleTheme = useCallback(() => {
-    setMode(isDark ? 'light' : 'dark');
-  }, [isDark, setMode]);
-
-  const theme: Theme = useMemo(() => {
-    const baseColors = isDark ? darkColors : lightColors;
-    
-    // We only need to override if it's different from the default primary
-    const activeColors = { ...baseColors };
-    
-    if (accentColor && accentColor !== '#7C5CFC') {
-      activeColors.primary = accentColor;
-    }
-    
-    return {
-      colors: activeColors,
-      spacing,
-      radius,
-      iconSize,
-      componentHeight,
-      textStyles,
-      fontFamily,
-      fontSize,
-      shadows,
-      getShadow,
-      getGlowShadow,
-      isDark,
-      toggleTheme,
-    };
-  }, [isDark, toggleTheme, accentColor]);
-
-  const contextValue = useMemo(
-    () => ({ theme, mode, setMode, toggleTheme }),
-    [theme, mode, toggleTheme]
+  const value = useMemo<ThemeContextValue>(
+    () => ({
+      mode,
+      setMode,
+      theme: {
+        colors: withAccent(isDark ? darkColors : lightColors, accentColor, isDark),
+        spacing,
+        radius,
+        iconSize,
+        layout,
+        textStyles,
+        fontFamily,
+        shadows,
+        isDark,
+        toggleTheme,
+      },
+    }),
+    [accentColor, isDark, mode, setMode, toggleTheme],
   );
 
-  return (
-    <ThemeContext.Provider value={contextValue}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
+export function useThemeContext(): ThemeContextValue {
+  const context = useContext(ThemeContext);
+  if (!context) throw new Error('useThemeContext must be used inside ThemeProvider');
+  return context;
 }
 
 export function useTheme(): Theme {
-  const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error('useTheme must be used within ThemeProvider');
-  }
-  return context.theme;
-}
-
-export function useThemeContext(): ThemeContextType {
-  const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error('useThemeContext must be used within ThemeProvider');
-  }
-  return context;
+  return useThemeContext().theme;
 }

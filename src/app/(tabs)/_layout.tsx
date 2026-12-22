@@ -1,31 +1,14 @@
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
+import React from 'react';
 import { CustomTabBar } from '@/components/navigation/CustomTabBar';
-import FloatingAIButton from '@/features/ai/components/FloatingAIButton';
 
 export default function TabsLayout() {
   return (
-    <View style={styles.container}>
-      <Tabs
-        tabBar={(props) => <CustomTabBar {...(props as any)} />}
-        screenOptions={{
-          headerShown: false,
-          lazy: true, // Optimizes memory by only rendering active tabs
-        }}
-      >
-        <Tabs.Screen name="index" />
-        <Tabs.Screen name="schedule" />
-        <Tabs.Screen name="attendance" />
-        <Tabs.Screen name="gpa" />
-      </Tabs>
-      <FloatingAIButton />
-    </View>
+    <Tabs tabBar={(props) => <CustomTabBar {...props} />} screenOptions={{ headerShown: false, lazy: true }}>
+      <Tabs.Screen name="index" options={{ title: 'Home' }} />
+      <Tabs.Screen name="schedule" options={{ title: 'Timetable' }} />
+      <Tabs.Screen name="attendance" options={{ title: 'Attendance' }} />
+      <Tabs.Screen name="gpa" options={{ title: 'Grades' }} />
+    </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});

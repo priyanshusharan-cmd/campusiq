@@ -1,64 +1,62 @@
 import React from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { useTheme } from '@/theme';
-
-const DEFAULT_COLORS = ['#10B981', '#6366F1', '#3B82F6', '#F59E0B', '#EC4899', '#06B6D4', '#8B5CF6', '#EF4444'];
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Icon } from '@/components/ui/Icon';
+import { MIN_TOUCH, readableOn, subjectColors, useTheme } from '@/theme';
+import { FieldFrame } from './FieldFrame';
 
 interface ColorPickerProps {
   label?: string;
-  colors?: string[];
+  colors?: readonly string[];
   value: string;
   onChange: (color: string) => void;
 }
 
-export function ColorPicker({ label = 'Color', colors = DEFAULT_COLORS, value, onChange }: ColorPickerProps) {
-  const { colors: themeColors, textStyles } = useTheme();
+/** Names keep the choices usable without seeing the colours. */
+const COLOR_NAMES: Record<string, string> = {
+  '#2050E0': 'Blue',
+  '#D8401F': 'Orange red',
+  '#0A7A5E': 'Green',
+  '#B52A78': 'Pink',
+  '#FFBE1A': 'Yellow',
+  '#0B7C93': 'Teal',
+  '#6A3FC4': 'Purple',
+  '#A8480B': 'Rust',
+  '#3F7D20': 'Leaf green',
+  '#C22B45': 'Red',
+  '#3A5A8C': 'Slate blue',
+  '#8A5A00': 'Bronze',
+};
+
+export function ColorPicker({ label = 'Colour', colors: choices = subjectColors, value, onChange }: ColorPickerProps) {
+  const { colors } = useTheme();
+  // A colour saved by an older version stays selectable.
+  const options = !value || choices.includes(value) ? choices : [value, ...choices];
 
   return (
-    <View style={styles.container}>
-      <Text style={[textStyles.smallMedium, { color: themeColors.textPrimary, marginBottom: 12 }]}>{label}</Text>
-      <View style={styles.colorsRow}>
-        {colors.map((color) => {
-          const isSelected = value === color;
+    <FieldFrame label={label}>
+      <View role="radiogroup" accessibilityLabel={label} style={styles.row}>
+        {options.map((color) => {
+          const selected = color === value;
           return (
             <Pressable
               key={color}
+              accessibilityRole="radio"
+              accessibilityLabel={COLOR_NAMES[color] ?? 'Current colour'}
+              accessibilityState={{ checked: selected }}
               onPress={() => onChange(color)}
-              style={[
-                styles.colorOuter,
-                isSelected && { borderColor: color, backgroundColor: color + '20' }
-              ]}
+              style={({ pressed }) => [styles.swatch, { borderColor: selected ? colors.textPrimary : 'transparent', opacity: pressed ? 0.7 : 1 }]}
             >
-              <View style={[styles.colorInner, { backgroundColor: color }]} />
+              <View style={[styles.fill, { backgroundColor: color }]}>{selected ? <Icon name="checkmark" size={20} color={readableOn(color)} /> : null}</View>
             </Pressable>
           );
         })}
       </View>
-    </View>
+    </FieldFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    marginBottom: 20,
-  },
-  colorsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-  },
-  colorOuter: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  colorInner: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-  }
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginHorizontal: -4 },
+  swatch: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, borderWidth: 2.5, padding: 3 },
+  fill: { flex: 1, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
 });

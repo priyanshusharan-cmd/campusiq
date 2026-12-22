@@ -1,56 +1,31 @@
-// Campora — Card Component
-
 import React from 'react';
-import { View, StyleSheet, Pressable, type ViewStyle, type StyleProp } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import { useTheme } from '@/theme';
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { radius, spacing, useTheme } from '@/theme';
+import { PressableScale } from './PressableScale';
 
 interface CardProps {
   children: React.ReactNode;
-  style?: StyleProp<ViewStyle>;
   onPress?: () => void;
-  variant?: 'elevated' | 'flat' | 'outlined';
+  accessibilityLabel?: string;
+  /** Rows bring their own padding, so row groups use 0. */
   padding?: number;
+  style?: StyleProp<ViewStyle>;
 }
 
-export function Card({ children, style, onPress, variant = 'elevated', padding }: CardProps) {
-  const { colors, spacing, radius, shadows } = useTheme();
-  const scale = useSharedValue(1);
+/** A flat rounded surface. Never put a card inside a card. */
+export function Card({ children, onPress, accessibilityLabel, padding = spacing.lg, style }: CardProps) {
+  const { colors } = useTheme();
+  const cardStyle = [styles.card, { backgroundColor: colors.surface, padding }, style];
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
-
-  const handlePressIn = () => {
-    if (onPress) scale.value = withSpring(0.97, { damping: 12, stiffness: 400 });
-  };
-
-  const handlePressOut = () => {
-    scale.value = withSpring(1, { damping: 12, stiffness: 400 });
-  };
-
-  const cardStyle: ViewStyle = {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: padding ?? spacing.lg,
-    ...(variant === 'elevated' ? shadows.sm : {}),
-    ...(variant === 'outlined' ? { borderWidth: 1, borderColor: colors.border } : {}),
-  };
-
-  if (onPress) {
-    return (
-      <AnimatedPressable
-        onPress={onPress}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        style={[animatedStyle, cardStyle, style]}
-      >
-        {children}
-      </AnimatedPressable>
-    );
-  }
-
-  return <View style={[cardStyle, style]}>{children}</View>;
+  return onPress ? (
+    <PressableScale onPress={onPress} accessibilityLabel={accessibilityLabel} style={cardStyle}>
+      {children}
+    </PressableScale>
+  ) : (
+    <View style={cardStyle}>{children}</View>
+  );
 }
+
+const styles = StyleSheet.create({
+  card: { borderRadius: radius.card, borderCurve: 'continuous', overflow: 'hidden' },
+});

@@ -1,56 +1,31 @@
-// Campora — Badge Component
-
 import React from 'react';
-import { View, Text, StyleSheet, type ViewStyle } from 'react-native';
-import { useTheme } from '@/theme';
+import { StyleSheet, View } from 'react-native';
+import { useTheme, type ThemeColors } from '@/theme';
+import { Text } from './Text';
 
-type BadgeVariant = 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'primary';
+type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
 
-interface BadgeProps {
-  label: string;
-  variant?: BadgeVariant;
-  size?: 'sm' | 'md';
-  style?: ViewStyle;
-}
+const palette: Record<BadgeTone, readonly [background: keyof ThemeColors, text: keyof ThemeColors]> = {
+  neutral: ['surfaceMuted', 'textSecondary'],
+  accent: ['primarySoft', 'onPrimarySoft'],
+  success: ['successSoft', 'success'],
+  warning: ['warningSoft', 'warning'],
+  danger: ['dangerSoft', 'danger'],
+};
 
-export function Badge({ label, variant = 'neutral', size = 'sm', style }: BadgeProps) {
-  const { colors, radius, spacing } = useTheme();
-
-  const variantColors: Record<BadgeVariant, { bg: string; text: string }> = {
-    success: { bg: colors.successLight, text: colors.success },
-    warning: { bg: colors.warningLight, text: colors.warning },
-    danger: { bg: colors.dangerLight, text: colors.danger },
-    info: { bg: colors.infoLight, text: colors.info },
-    neutral: { bg: colors.bgSecondary, text: colors.textSecondary },
-    primary: { bg: colors.primaryLight, text: colors.primary },
-  };
-
-  const { bg, text } = variantColors[variant];
-  const isSmall = size === 'sm';
-
+/** A short status word. Not pressable: use a Chip for choices. */
+export function Badge({ label, tone = 'neutral' }: { label: string; tone?: BadgeTone }) {
+  const { colors } = useTheme();
+  const [background, text] = palette[tone];
   return (
-    <View
-      style={[
-        {
-          backgroundColor: bg,
-          borderRadius: radius.full,
-          paddingHorizontal: isSmall ? spacing.sm : spacing.md,
-          paddingVertical: isSmall ? 2 : 4,
-          alignSelf: 'flex-start',
-        },
-        style,
-      ]}
-    >
-      <Text
-        style={{
-          color: text,
-          fontSize: isSmall ? 11 : 12,
-          fontWeight: '600',
-          letterSpacing: 0.3,
-        }}
-      >
+    <View style={[styles.badge, { backgroundColor: colors[background] }]}>
+      <Text variant="smallSemiBold" color={colors[text]}>
         {label}
       </Text>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  badge: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
+});

@@ -1,240 +1,93 @@
-import { WebShell } from '@/platform/WebShell';
-import { Alert } from '@/platform/alert';
-// Campora — Root Layout
-
-import React, { useEffect } from 'react';
-import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
-import { Stack , usePathname } from 'expo-router';
+import { Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold, Figtree_800ExtraBold, useFonts } from '@expo-google-fonts/figtree';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import React, { useEffect } from 'react';
+import { LogBox, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import { ThemeProvider, useTheme } from '@/theme';
-import { Drawer } from '@/platform/Drawer';
-import { useDrawerStore, useSettingsStore } from '@/stores';
+import { ToastHost } from '@/components/ui';
 import MoreScreen from '@/features/more/MoreScreen';
-import * as LocalAuthentication from '@/platform/localAuthentication';
-import { AppState, View, Text, TouchableOpacity, StyleSheet, Image, LogBox, Platform } from 'react-native';
+import { AppLockGate } from '@/features/security/AppLockGate';
+import { useStoresHydrated } from '@/hooks/useAppReady';
+import { useLayout } from '@/hooks/useLayout';
+import { Alert } from '@/platform/alert';
+import { Drawer } from '@/platform/Drawer';
+import { WebShell } from '@/platform/WebShell';
+import { useDrawerStore } from '@/stores';
+import { setStorageErrorListener } from '@/stores/storage';
+import { ThemeProvider, useTheme } from '@/theme';
+import { setupNotificationListeners } from '@/utils/notificationListeners';
 
-// Suppress known Expo Go warnings for remote push notifications
-LogBox.ignoreLogs([
-  'expo-notifications: Android Push notifications',
-  '`expo-notifications` functionality is not fully supported in Expo Go',
-]);
-// Prevent the splash screen from auto-hiding before asset loading is complete.
-SplashScreen.preventAutoHideAsync();
+// Expo Go prints these for push notifications, which the app does not use.
+LogBox.ignoreLogs(['expo-notifications: Android Push notifications', '`expo-notifications` functionality is not fully supported in Expo Go']);
 
-export default function RootLayout() {
-  const [loaded, error] = useFonts({
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
-  });
+void SplashScreen.preventAutoHideAsync();
 
-  const [storesHydrated, setStoresHydrated] = React.useState(false);
-
+/** Tells the student once per session when their changes cannot be saved. */
+function useStorageWarning() {
   useEffect(() => {
-    let hasWarnedThisSession = false;
-    const { setStorageErrorListener } = require('@/stores/storage');
-    setStorageErrorListener((operation: 'get' | 'set' | 'remove', name: string, error: unknown) => {
-      if (operation === 'set' && !hasWarnedThisSession) {
-        hasWarnedThisSession = true;
-        Alert.alert(
-          'Couldn\'t Save Your Data',
-          'CampusIQ couldn\'t save your latest changes to your device. Free up some storage space and try again.'
-        );
-      }
+    let warned = false;
+    setStorageErrorListener((operation) => {
+      if (operation !== 'set' || warned) return;
+      warned = true;
+      Alert.alert("Couldn't save your data", "Your latest changes aren't saved on this device. Free up some storage space, then try again.");
     });
   }, []);
+}
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({ Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold, Figtree_800ExtraBold });
+  const hydrated = useStoresHydrated();
+  const ready = hydrated && (fontsLoaded || fontError !== null);
+  useStorageWarning();
 
   useEffect(() => {
-    let isMounted = true;
-    const { useSettingsStore, useProfileStore, useSubjectStore, useAttendanceStore, useTimetableStore, useAssignmentStore, useExamStore, useAcademicStore } = require('@/stores');
+    if (!ready) return;
+    setupNotificationListeners();
+    void SplashScreen.hideAsync();
+  }, [ready]);
 
-    const stores = [
-      useSettingsStore,
-      useProfileStore,
-      useSubjectStore,
-      useAttendanceStore,
-      useTimetableStore,
-      useAssignmentStore,
-      useExamStore,
-      useAcademicStore
-    ];
-
-    let hydratedStates = stores.map(store => store.persist.hasHydrated());
-
-    const checkHydration = () => {
-      if (hydratedStates.every(Boolean) && isMounted) {
-        setStoresHydrated(true);
-      }
-    };
-
-    const unsubs = stores.map((store, index) => 
-      store.persist.onFinishHydration(() => {
-        hydratedStates[index] = true;
-        checkHydration();
-      })
-    );
-
-    checkHydration();
-
-    return () => {
-      isMounted = false;
-      unsubs.forEach(unsub => {
-        if (unsub) unsub();
-      });
-    };
-  }, []);
-
-  useEffect(() => {
-    if ((loaded || error) && storesHydrated) {
-      const { setupNotificationListeners } = require('@/utils/notificationListeners');
-      setupNotificationListeners();
-      SplashScreen.hideAsync();
-    }
-  }, [loaded, error, storesHydrated]);
-
-  if (!loaded && !error) {
-    return null;
-  }
-
-  if (!storesHydrated) {
-    return null;
-  }
-
+  if (!ready) return null;
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={styles.fill}>
       <ThemeProvider>
-        <BottomSheetModalProvider>
-          <View style={{ flex: 1 }}>
-            <WebShell><RootLayoutNav /></WebShell>
-          </View>
-        </BottomSheetModalProvider>
+        <WebShell>
+          <AppLockGate>
+            <Navigation />
+          </AppLockGate>
+        </WebShell>
       </ThemeProvider>
     </GestureHandlerRootView>
   );
 }
 
-
-function AppLockWrapper({ children }: { children: React.ReactNode }) {
-  const { colors, textStyles, spacing, radius } = useTheme();
-  const appLockEnabled = useSettingsStore((s) => s.appLockEnabled);
-  const [isUnlocked, setIsUnlocked] = React.useState(!appLockEnabled);
-
-  const authenticate = React.useCallback(async () => {
-    if (!appLockEnabled) return;
-    
-    const hasHardware = await LocalAuthentication.hasHardwareAsync();
-    const isEnrolled = await LocalAuthentication.isEnrolledAsync();
-    
-    if (!hasHardware || !isEnrolled) {
-      setIsUnlocked(true);
-      return;
-    }
-
-    try {
-      const result = await LocalAuthentication.authenticateAsync({
-        promptMessage: 'Unlock CampusIQ',
-        fallbackLabel: 'Use Passcode',
-      });
-      
-      if (result.success) {
-        setIsUnlocked(true);
-      }
-    } catch (e) {
-      console.warn('Auth error', e);
-    }
-  }, [appLockEnabled]);
-
-  React.useEffect(() => {
-    if (appLockEnabled) {
-      setIsUnlocked(false);
-      authenticate();
-    } else {
-      setIsUnlocked(true);
-    }
-  }, [appLockEnabled, authenticate]);
-
-  React.useEffect(() => {
-    let appState = AppState.currentState;
-    
-    const subscription = AppState.addEventListener('change', (nextAppState) => {
-      if (nextAppState === 'background') {
-        // Only lock when fully in background. 'inactive' is triggered by the FaceID prompt itself!
-        if (appLockEnabled) {
-          setIsUnlocked(false);
-        }
-      } else if (nextAppState === 'active' && appState.match(/inactive|background/)) {
-        if (appLockEnabled && !isUnlocked) {
-          authenticate();
-        }
-      }
-      appState = nextAppState;
-    });
-
-    return () => {
-      subscription.remove();
-    };
-  }, [appLockEnabled, isUnlocked, authenticate]);
-
-  if (!isUnlocked) {
-    return (
-      <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: 'center', alignItems: 'center', padding: spacing.xl }}>
-        <StatusBar style={useTheme().isDark ? 'light' : 'dark'} />
-        <View style={{ width: 120, height: 120, borderRadius: 36, backgroundColor: 'transparent', justifyContent: 'center', alignItems: 'center', marginBottom: spacing.xl, overflow: 'hidden' }}>
-          <Image source={require('@/assets/images/logo-transparent.png')} style={{ width: '104%', height: '104%' }} resizeMode="cover" />
-        </View>
-        <Text style={[textStyles.h2, { color: colors.textPrimary, marginBottom: spacing.sm }]}>CampusIQ is Locked</Text>
-        <Text style={[textStyles.body, { color: colors.textSecondary, textAlign: 'center', marginBottom: spacing['3xl'] }]}>
-          Please authenticate to view your academic data.
-        </Text>
-        <TouchableOpacity 
-          style={{ backgroundColor: colors.primary, paddingHorizontal: spacing.xl, paddingVertical: spacing.md, borderRadius: radius.full }}
-          onPress={authenticate}
-        >
-          <Text style={[textStyles.bodySemiBold, { color: colors.white }]}>Unlock</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
-
-  return <>{children}</>;
-}
-
-function RootLayoutNav() {
-  const { isDark } = useTheme();
-  const pathname = usePathname();
-  const { isOpen, setDrawerOpen } = useDrawerStore();
-  
-  // Only allow swipe to open on the home screen '/'
-  const isHome = pathname === '/' || pathname === '';
+function Navigation() {
+  const { colors, isDark } = useTheme();
+  const { isWide } = useLayout();
+  const isHome = usePathname() === '/';
+  const isOpen = useDrawerStore((s) => s.isOpen);
+  const setDrawerOpen = useDrawerStore((s) => s.setDrawerOpen);
 
   return (
-    <AppLockWrapper>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
+    <>
+      <StatusBar style={isDark || isHome ? 'light' : 'dark'} />
       <Drawer
-        open={isOpen}
+        open={isOpen && !isWide}
         onOpen={() => setDrawerOpen(true)}
         onClose={() => setDrawerOpen(false)}
-        swipeEnabled={isHome}
+        // Elsewhere an edge swipe means "go back".
+        swipeEnabled={isHome && !isWide}
         renderDrawerContent={() => <MoreScreen />}
       >
-        <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', gestureEnabled: true, fullScreenGestureEnabled: true }}>
-          <Stack.Screen name="index" />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: isWide ? 'none' : 'default', fullScreenGestureEnabled: true }}>
           <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
-          <Stack.Screen name="(onboarding)" options={{ animation: 'slide_from_right' }} />
-          <Stack.Screen name="(modals)" options={{ headerShown: false, animation: 'default' }} />
-          {/* Additional stacks for sub-pages like academics, assignments, exams, etc. */}
-          <Stack.Screen name="academics" />
-          <Stack.Screen name="assignments" />
-          <Stack.Screen name="exams" />
-          <Stack.Screen name="analytics" />
-          <Stack.Screen name="profile" />
-          <Stack.Screen name="settings" />
         </Stack>
       </Drawer>
-    </AppLockWrapper>
+      <ToastHost />
+    </>
   );
 }
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+});

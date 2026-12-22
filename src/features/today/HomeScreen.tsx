@@ -1,0 +1,172 @@
+import { format } from 'date-fns';
+import { useRouter } from 'expo-router';
+import React, { useMemo } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Card, Chip, EmptyState, Section, StatRow, Text } from '@/components/ui';
+import { OutlookRow } from '@/features/attendance/components/OutlookRow';
+import { useLayout } from '@/hooks/useLayout';
+import { getDayStatus, toDateString } from '@/lib/schedule';
+import { useActiveSubjects, useAttendanceStore, useCurrentMinute, useDrawerStore, useProfileStore, useSubjectAttendance, useTimetableStore } from '@/stores';
+import { layout, radius, spacing, useTheme } from '@/theme';
+import type { TimetableEntryWithSubject } from '@/types';
+import { ClassList } from './components/ClassList';
+import { ComingUp } from './components/ComingUp';
+import { NextClassAnswer } from './components/NextClassAnswer';
+import { SkyHeader } from './components/SkyHeader';
+import { describeDay, getHeadline, getSkyMode, getSunPosition, type Headline } from './dayHeadline';
+import { useTodayData } from './hooks/useTodayData';
+import { useUpcomingDay } from './hooks/useUpcomingDay';
+
+const SHORTCUTS = [
+  { label: 'Subjects', icon: 'book-outline', href: '/academics/subjects' },
+  { label: 'Classes', icon: 'albums-outline', href: '/academics/classes' },
+  { label: 'Results', icon: 'school-outline', href: '/gpa?tab=tracker' },
+  { label: 'Assignments', icon: 'document-text-outline', href: '/assignments' },
+  { label: 'Exams', icon: 'ribbon-outline', href: '/exams' },
+] as const;
+
+export default function HomeScreen() {
+  const { colors } = useTheme();
+  const { isWide } = useLayout();
+  const router = useRouter();
+  const now = useCurrentMinute();
+  const today = toDateString(now);
+
+  const profile = useProfileStore((s) => s.profile);
+  const openDrawer = useDrawerStore((s) => s.openDrawer);
+  const clearMark = useAttendanceStore((s) => s.clearClassMark);
+  const event = useTimetableStore((s) => s.events[today]);
+  const subjects = useActiveSubjects();
+  const attendance = useSubjectAttendance();
+  const upcoming = useUpcomingDay(today);
+  const { todayClasses, cgpa, sgpaProjection, isSemesterComplete, overallAttendance, pendingAssignments, upcomingExams, getClassAttendanceStatus, markClassAttendance } = useTodayData();
+
+  const status = useMemo(() => getDayStatus(todayClasses, format(now, 'HH:mm')), [now, todayClasses]);
+  const focus = status.current ?? status.next;
+  const focusAttendance = attendance.find((item) => item.subjectId === focus?.subjectId);
+  const others = todayClasses.filter((entry) => entry.id !== focus?.id);
+
+  const hasSemester = Boolean(profile?.semesterStartDate && profile.semesterEndDate);
+  const hasSubjects = subjects.length > 0;
+  const firstName = profile?.name?.trim().split(/\s+/)[0];
+  const welcome: Headline = { title: firstName ? `Hello, ${firstName}` : 'Hello', detail: "Let's set up your semester" };
+  const headline = hasSemester && hasSubjects ? getHeadline({ now, status, totalToday: todayClasses.length, event, upcoming }) : welcome;
+
+  const mark = (entry: TimetableEntryWithSubject, next: Parameters<typeof markClassAttendance>[2]) => markClassAttendance(entry.subjectId, entry.id, next);
+  const clear = (entry: TimetableEntryWithSubject) => clearMark(entry.subjectId, today, entry.id);
+
+  const setup = !hasSemester ? (
+    <EmptyState
+      icon="calendar-outline"
+      title="Add your semester dates"
+      message="CampusIQ counts your classes between the first and last day of the semester."
+      action={{ label: 'Add dates', onPress: () => router.push({ pathname: '/profile', params: { edit: '1' } }) }}
+    />
+  ) : !hasSubjects ? (
+    <EmptyState
+      icon="book-outline"
+      title="Add your first subject"
+      message="Then add its classes, and Home will tell you what's next and whether you can skip it."
+      action={{ label: 'Add a subject', onPress: () => router.push('/create-subject') }}
+    />
+  ) : null;
+
+  const dayPlan = (
+    <>
+      {focus && focusAttendance ? (
+        <NextClassAnswer
+          entry={focus}
+          attendance={focusAttendance}
+          inProgress={status.current !== null}
+          status={getClassAttendanceStatus(focus.id)}
+          onMark={(next) => mark(focus, next)}
+          onClear={() => clear(focus)}
+        />
+      ) : null}
+      {others.length > 0 ? (
+        <Section title={focus ? 'Also today' : "Today's classes"} flush>
+          <ClassList classes={others} attendance={attendance} today={{ now, getStatus: getClassAttendanceStatus, onMark: mark, onClear: clear }} />
+        </Section>
+      ) : null}
+      {!focus && upcoming ? (
+        <Section title={describeDay(upcoming.date, now)} flush>
+          <ClassList classes={upcoming.classes} attendance={attendance} />
+        </Section>
+      ) : null}
+      {!focus && !upcoming && todayClasses.length === 0 ? (
+        <EmptyState icon="calendar-outline" title="No classes this week" message="Add your weekly classes to see what's next." action={{ label: 'Open timetable', onPress: () => router.push('/schedule') }} />
+      ) : null}
+    </>
+  );
+
+  const summary = (
+    <>
+      <StatRow
+        stats={[
+          { label: 'Attendance', value: overallAttendance.total > 0 ? `${Math.round(overallAttendance.percentage)}%` : '–', onPress: () => router.push('/attendance') },
+          { label: 'CGPA', value: cgpa > 0 ? cgpa.toFixed(2) : '–', onPress: () => router.push('/gpa?tab=tracker') },
+          { label: isSemesterComplete ? 'SGPA' : 'Expected SGPA', value: sgpaProjection.value !== null ? sgpaProjection.value.toFixed(2) : '–', onPress: () => router.push('/gpa?tab=goals') },
+        ]}
+      />
+      <ComingUp assignments={pendingAssignments} exams={upcomingExams} subjects={subjects} />
+      <Section title="Go to">
+        <View style={styles.shortcuts}>
+          {SHORTCUTS.map(({ label, icon, href }) => (
+            <Chip key={label} label={label} icon={icon} onPress={() => router.push(href)} />
+          ))}
+        </View>
+      </Section>
+    </>
+  );
+
+  return (
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={styles.scroll}>
+      <SkyHeader
+        mode={getSkyMode(now)}
+        headline={headline}
+        date={format(now, 'EEEE d MMMM')}
+        sun={getSunPosition(todayClasses, now)}
+        profile={{ name: profile?.name, avatarUri: profile?.avatarUri }}
+        onOpenMenu={openDrawer}
+        onAdd={() => router.push('/create')}
+        onOpenProfile={() => router.push('/profile')}
+      />
+      <View style={isWide ? styles.wideBody : styles.body}>
+        <View style={isWide ? styles.wideColumn : null}>
+          {isWide ? <Card padding={spacing['2xl']} style={styles.plan}>{setup ?? dayPlan}</Card> : <View style={[styles.sheet, styles.plan, { backgroundColor: colors.surface }]}>{setup ?? dayPlan}</View>}
+          {isWide ? null : <View style={styles.summary}>{summary}</View>}
+        </View>
+        {isWide ? (
+          <View style={styles.wideColumn}>
+            {hasSubjects ? (
+              <Card padding={0}>
+                <Text variant="h3" heading style={styles.cardTitle}>
+                  Attendance
+                </Text>
+                {attendance.map((item) => (
+                  <OutlookRow key={item.subjectId} attendance={item} onPress={() => router.push({ pathname: '/attendance/[id]', params: { id: item.subjectId, tab: 'attendance' } })} />
+                ))}
+              </Card>
+            ) : null}
+            {summary}
+          </View>
+        ) : null}
+      </View>
+    </ScrollView>
+  );
+}
+
+/** How far the white sheet rises over the hills. */
+const OVERLAP = 28;
+
+const styles = StyleSheet.create({
+  scroll: { flexGrow: 1, paddingBottom: spacing['3xl'] },
+  body: { marginTop: -OVERLAP },
+  sheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderCurve: 'continuous', paddingHorizontal: layout.gutter, paddingTop: spacing['2xl'], paddingBottom: spacing.lg },
+  plan: { gap: spacing['2xl'] },
+  summary: { gap: spacing['2xl'], paddingHorizontal: layout.cardGutter, paddingTop: spacing.lg },
+  cardTitle: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
+  shortcuts: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingHorizontal: layout.gutter - layout.cardGutter },
+  wideBody: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xl, marginTop: -64, paddingHorizontal: spacing['2xl'], width: '100%', maxWidth: layout.pageMaxWidth + spacing['2xl'] * 2, alignSelf: 'center' },
+  wideColumn: { flex: 1, minWidth: 0, gap: spacing['2xl'] },
+});

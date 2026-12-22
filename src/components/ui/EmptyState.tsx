@@ -1,29 +1,41 @@
-// Campora — EmptyState Component
-
 import React from 'react';
-import { View, Text, type ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '@/theme';
+import { StyleSheet, View } from 'react-native';
+import { spacing, useTheme } from '@/theme';
+import { Button } from './Button';
+import { Icon, type IconName } from './Icon';
+import { Text } from './Text';
 
 interface EmptyStateProps {
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   title: string;
-  subtitle?: string;
-  style?: ViewStyle;
+  /** What to do next, in one sentence. */
+  message?: string;
+  action?: { label: string; onPress: () => void };
 }
 
-export function EmptyState({ icon = 'sparkles-outline', title, subtitle, style }: EmptyStateProps) {
-  const { colors, spacing, textStyles } = useTheme();
-
+export function EmptyState({ icon, title, message, action }: EmptyStateProps) {
+  const { colors } = useTheme();
   return (
-    <View style={[{ alignItems: 'center', justifyContent: 'center', paddingVertical: spacing['5xl'], paddingHorizontal: spacing['3xl'] }, style]}>
-      <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.primaryLight, justifyContent: 'center', alignItems: 'center', marginBottom: spacing.lg }}>
-        <Ionicons name={icon} size={28} color={colors.primary} />
+    <View style={styles.box}>
+      <View style={[styles.icon, { backgroundColor: colors.primarySoft }]}>
+        <Icon name={icon} size={30} color={colors.onPrimarySoft} />
       </View>
-      <Text style={[textStyles.h3, { color: colors.textPrimary, textAlign: 'center', marginBottom: spacing.sm }]}>{title}</Text>
-      {subtitle && (
-        <Text style={[textStyles.body, { color: colors.textTertiary, textAlign: 'center', maxWidth: 280 }]}>{subtitle}</Text>
-      )}
+      <Text variant="h3" align="center" heading>
+        {title}
+      </Text>
+      {message ? (
+        <Text tone="secondary" align="center" style={styles.message}>
+          {message}
+        </Text>
+      ) : null}
+      {action ? <Button label={action.label} onPress={action.onPress} style={styles.action} /> : null}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  box: { alignItems: 'center', paddingVertical: spacing['3xl'], paddingHorizontal: spacing['2xl'], gap: spacing.xs },
+  icon: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
+  message: { maxWidth: 320 },
+  action: { alignSelf: 'center', marginTop: spacing.md },
+});

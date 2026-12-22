@@ -1,6 +1,3 @@
-// Campora — Spacing System
-// Consistent spacing and border radius tokens
-
 export const spacing = {
   xs: 4,
   sm: 8,
@@ -15,35 +12,28 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  xs: 6,
   sm: 8,
   md: 12,
   lg: 16,
-  xl: 20,
-  '2xl': 24,
+  card: 22,
+  pass: 28,
+  sheet: 28,
   full: 9999,
 } as const;
 
-// Consistent icon sizes
-export const iconSize = {
-  xs: 14,
-  sm: 16,
-  md: 20,
-  lg: 24,
-  xl: 28,
-  '2xl': 32,
-  '3xl': 40,
-} as const;
+export const iconSize = { sm: 16, md: 20, lg: 24, xl: 28 } as const;
 
-// Common component heights
-export const componentHeight = {
-  buttonSm: 36,
-  buttonMd: 44,
-  buttonLg: 52,
-  input: 48,
-  listItem: 56,
-  tabBar: 80,
-  topBar: 56,
-  chip: 32,
-  badge: 22,
+/** Smallest comfortable touch target, in points. */
+export const MIN_TOUCH = 44;
+
+export const layout = {
+  /** Left and right edge of text on a screen. */
+  gutter: 20,
+  /** Left and right edge of cards on a screen. */
+  cardGutter: 12,
+  tabBarHeight: 62,
+  sideNavWidth: 236,
+  /** Reading width for single-column screens on large displays. */
+  contentMaxWidth: 720,
+  pageMaxWidth: 1120,
 } as const;

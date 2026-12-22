@@ -1,118 +1,80 @@
-// Campora — Custom Tab Bar with center FAB
-
+import { useRouter, type Tabs } from 'expo-router';
 import React from 'react';
-import { View, Text, Pressable, StyleSheet, Platform } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, interpolateColor } from 'react-native-reanimated';
-import { useTheme } from '@/theme';
-import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { useRouter } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Icon } from '@/components/ui/Icon';
+import { Text } from '@/components/ui/Text';
+import { useLayout } from '@/hooks/useLayout';
+import { layout, useTheme } from '@/theme';
+import { triggerHaptic } from '@/utils/haptics';
+import { askAction, attendanceTab, gradesTab, homeTab, timetableTab, type Destination } from './destinations';
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 interface TabItemProps {
-  label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  activeIcon: keyof typeof Ionicons.glyphMap;
-  isActive: boolean;
+  destination: Destination;
+  active: boolean;
+  role: 'tab' | 'button';
   onPress: () => void;
 }
 
-function TabItem({ label, icon, activeIcon, isActive, onPress }: TabItemProps) {
-  const { colors, spacing } = useTheme();
-
+function TabItem({ destination, active, role, onPress }: TabItemProps) {
+  const { colors } = useTheme();
+  const color = active ? colors.primary : colors.textSecondary;
   return (
     <Pressable
+      accessibilityRole={role}
+      accessibilityLabel={destination.label}
+      accessibilityState={role === 'tab' ? { selected: active } : undefined}
       onPress={onPress}
-      style={styles.tabItem}
+      style={({ pressed }) => [styles.item, pressed ? styles.pressed : null]}
     >
-      <Ionicons
-        name={isActive ? activeIcon : icon}
-        size={22}
-        color={isActive ? colors.primary : colors.textTertiary}
-      />
-      <Text
-        style={[
-          styles.tabLabel,
-          { color: isActive ? colors.primary : colors.textTertiary, fontWeight: isActive ? '600' : '400' },
-        ]}
-      >
-        {label}
+      <Icon name={active ? destination.activeIcon : destination.icon} size={24} color={color} />
+      <Text variant="caption" color={color} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+        {destination.label}
       </Text>
     </Pressable>
   );
 }
 
-export function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
-  const { colors, shadows, radius, spacing } = useTheme();
-  const router = useRouter();
+/** Tab routes by name, in display order. "Ask" sits in the middle and opens over the current tab. */
+const TABS: readonly (readonly [routeName: string, destination: Destination])[] = [
+  ['index', homeTab],
+  ['schedule', timetableTab],
+  ['attendance', attendanceTab],
+  ['gpa', gradesTab],
+];
 
-  const tabs: { key: string; label: string; icon: keyof typeof Ionicons.glyphMap; activeIcon: keyof typeof Ionicons.glyphMap }[] = [
-    { key: 'index', label: 'Home', icon: 'home-outline', activeIcon: 'home' },
-    { key: 'schedule', label: 'Timetable', icon: 'calendar-outline', activeIcon: 'calendar' },
-    { key: 'attendance', label: 'Attendance', icon: 'checkmark-circle-outline', activeIcon: 'checkmark-circle' },
-    { key: 'gpa', label: 'GPA', icon: 'stats-chart-outline', activeIcon: 'stats-chart' },
-  ];
+export function CustomTabBar({ state, navigation }: TabBarProps) {
+  const { colors } = useTheme();
+  const { isWide } = useLayout();
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  if (isWide) return null;
+
+  const activeName = state.routes[state.index]?.name;
+  const openTab = (routeName: string) => {
+    const route = state.routes.find((candidate) => candidate.name === routeName);
+    if (!route) return;
+    const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+    if (routeName === activeName || event.defaultPrevented) return;
+    triggerHaptic('selection');
+    navigation.navigate(routeName);
+  };
+  const items = TABS.map(([routeName, destination]) => (
+    <TabItem key={routeName} destination={destination} active={routeName === activeName} role="tab" onPress={() => openTab(routeName)} />
+  ));
+  items.splice(2, 0, <TabItem key="ask" destination={askAction} active={false} role="button" onPress={() => router.push('/campus-ai')} />);
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.tabBar, borderTopColor: colors.tabBarBorder }]}>
-      {tabs.map((tab, index) => {
-        const isActive = state.index === index;
-
-        return (
-          <TabItem
-            key={tab.key}
-            label={tab.label}
-            icon={tab.icon}
-            activeIcon={tab.activeIcon}
-            isActive={isActive}
-            onPress={() => {
-              const route = state.routes[index];
-              const event = navigation.emit({
-                type: 'tabPress',
-                target: route.key,
-                canPreventDefault: true,
-              });
-              if (!isActive && !event.defaultPrevented) {
-                navigation.navigate(route.name);
-              }
-            }}
-          />
-        );
-      })}
+    <View role="tablist" style={[styles.bar, { backgroundColor: colors.surface, borderTopColor: colors.divider, paddingBottom: Math.max(insets.bottom - 6, 6) }]}>
+      {items}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingTop: 8,
-    paddingBottom: Platform.OS === 'ios' ? 28 : 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  tabItem: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 3,
-  },
-  tabLabel: {
-    fontSize: 10,
-    marginTop: 2,
-  },
-  fabContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: -28,
-  },
-  fab: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 4, paddingHorizontal: 4 },
+  item: { flex: 1, minHeight: layout.tabBarHeight - 10, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  pressed: { opacity: 0.6 },
 });

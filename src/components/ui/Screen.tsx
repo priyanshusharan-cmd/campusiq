@@ -1,0 +1,92 @@
+import { useRouter } from '@/platform/router';
+import React from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLayout } from '@/hooks/useLayout';
+import { layout, spacing, useTheme } from '@/theme';
+import { IconButton } from './IconButton';
+import { Text } from './Text';
+
+interface ScreenProps {
+  title: string;
+  subtitle?: string;
+  /** Tab screens have no back button. */
+  back?: boolean;
+  /** Replaces going back, for screens that must confirm first. */
+  onBack?: () => void;
+  /** Buttons at the right of the title. */
+  actions?: React.ReactNode;
+  /** Pinned above the keyboard, for the main action of a form. */
+  footer?: React.ReactNode;
+  /** `page` uses the full desktop width; `reading` keeps one comfortable column. */
+  width?: 'reading' | 'page';
+  /** Turn off when the screen brings its own list or scroll view. */
+  scroll?: boolean;
+  contentStyle?: StyleProp<ViewStyle>;
+  children: React.ReactNode;
+}
+
+/** The frame of every screen: safe areas, title, scrolling, keyboard and desktop width. */
+export function Screen({ title, subtitle, back = true, onBack, actions, footer, width = 'reading', scroll = true, contentStyle, children }: ScreenProps) {
+  const { colors } = useTheme();
+  const { isWide } = useLayout();
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const maxWidth = width === 'page' ? layout.pageMaxWidth : layout.contentMaxWidth;
+  const column = [styles.column, { maxWidth }];
+  const gutter = isWide ? spacing['2xl'] : layout.cardGutter;
+
+  const header = (
+    <View style={[column, styles.header, { paddingHorizontal: isWide ? spacing['2xl'] : layout.gutter }]}>
+      {back ? <IconButton icon="chevron-back" label="Back" onPress={onBack ?? router.back} variant="filled" style={styles.back} /> : null}
+      <View style={styles.titles}>
+        <Text variant="h1" heading>
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text variant="body" tone="secondary">
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+      {actions ? <View style={styles.actions}>{actions}</View> : null}
+    </View>
+  );
+
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.fill, { backgroundColor: colors.bg, paddingTop: insets.top }]}>
+      {scroll ? (
+        <ScrollView
+          style={styles.fill}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingBottom: footer ? spacing['2xl'] : insets.bottom + spacing['3xl'] }}
+        >
+          {header}
+          <View style={[column, styles.content, { paddingHorizontal: gutter }, contentStyle]}>{children}</View>
+        </ScrollView>
+      ) : (
+        <>
+          {header}
+          <View style={[styles.fill, column, { paddingHorizontal: gutter }, contentStyle]}>{children}</View>
+        </>
+      )}
+      {footer ? (
+        <View style={[styles.footer, { backgroundColor: colors.surface, borderTopColor: colors.divider, paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
+          <View style={[column, styles.footerContent, { paddingHorizontal: isWide ? spacing['2xl'] : layout.gutter }]}>{footer}</View>
+        </View>
+      ) : null}
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  column: { width: '100%', alignSelf: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.lg },
+  back: { marginLeft: -4 },
+  titles: { flex: 1, minWidth: 150, gap: 2 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  content: { gap: spacing['2xl'] },
+  footer: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.md },
+  footerContent: { gap: spacing.sm },
+});

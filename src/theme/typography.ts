@@ -1,105 +1,51 @@
-// Campora — Typography System
-// Inter font family with consistent type scale
+import type { TextStyle } from 'react-native';
 
+/**
+ * Figtree everywhere. Each weight is its own font file, so styles set a family and
+ * never `fontWeight`: combining the two makes platforms fake a bolder weight.
+ */
 export const fontFamily = {
-  regular: 'Inter_400Regular',
-  medium: 'Inter_500Medium',
-  semiBold: 'Inter_600SemiBold',
-  bold: 'Inter_700Bold',
+  regular: 'Figtree_400Regular',
+  medium: 'Figtree_500Medium',
+  semiBold: 'Figtree_600SemiBold',
+  bold: 'Figtree_700Bold',
+  extraBold: 'Figtree_800ExtraBold',
 } as const;
 
-export const fontSize = {
-  display: 32,
-  h1: 24,
-  h2: 20,
-  h3: 17,
-  body: 15,
-  bodySmall: 14,
-  small: 13,
-  caption: 11,
-  micro: 10,
-} as const;
+const style = (family: keyof typeof fontFamily, fontSize: number, lineHeight: number, letterSpacing = 0): TextStyle => ({
+  fontFamily: fontFamily[family],
+  fontSize,
+  lineHeight,
+  letterSpacing,
+});
 
-export const fontWeight = {
-  regular: '400' as const,
-  medium: '500' as const,
-  semiBold: '600' as const,
-  bold: '700' as const,
-};
-
-export const lineHeight = {
-  display: 38,
-  h1: 30,
-  h2: 26,
-  h3: 22,
-  body: 22,
-  bodySmall: 20,
-  small: 18,
-  caption: 14,
-  micro: 12,
-} as const;
-
-export const letterSpacing = {
-  tight: -0.5,
-  normal: 0,
-  wide: 0.5,
-  wider: 1,
-} as const;
-
-// Pre-composed text styles
 export const textStyles = {
-  display: {
-    fontFamily: fontFamily.bold,
-    fontSize: fontSize.display,
-    lineHeight: lineHeight.display,
-    letterSpacing: letterSpacing.tight,
-  },
-  h1: {
-    fontFamily: fontFamily.bold,
-    fontSize: fontSize.h1,
-    lineHeight: lineHeight.h1,
-    letterSpacing: -0.3,
-  },
-  h2: {
-    fontFamily: fontFamily.semiBold,
-    fontSize: fontSize.h2,
-    lineHeight: lineHeight.h2,
-  },
-  h3: {
-    fontFamily: fontFamily.semiBold,
-    fontSize: fontSize.h3,
-    lineHeight: lineHeight.h3,
-  },
-  body: {
-    fontFamily: fontFamily.regular,
-    fontSize: fontSize.body,
-    lineHeight: lineHeight.body,
-  },
-  bodyMedium: {
-    fontFamily: fontFamily.medium,
-    fontSize: fontSize.body,
-    lineHeight: lineHeight.body,
-  },
-  bodySemiBold: {
-    fontFamily: fontFamily.semiBold,
-    fontSize: fontSize.body,
-    lineHeight: lineHeight.body,
-  },
-  small: {
-    fontFamily: fontFamily.regular,
-    fontSize: fontSize.small,
-    lineHeight: lineHeight.small,
-  },
-  smallMedium: {
-    fontFamily: fontFamily.medium,
-    fontSize: fontSize.small,
-    lineHeight: lineHeight.small,
-  },
-  caption: {
-    fontFamily: fontFamily.medium,
-    fontSize: fontSize.caption,
-    lineHeight: lineHeight.caption,
-    letterSpacing: letterSpacing.wide,
-    textTransform: 'uppercase' as const,
-  },
+  /** One headline number per screen, such as overall attendance. */
+  figure: style('extraBold', 56, 60, -2),
+  /** Headline on the sky. */
+  hero: style('extraBold', 32, 38, -0.6),
+  /** Screen titles. */
+  h1: style('extraBold', 28, 34, -0.5),
+  /** The answer on a card, sheet titles. */
+  h2: style('extraBold', 22, 28, -0.3),
+  /** Section titles. */
+  h3: style('bold', 18, 24, -0.1),
+  /** Numbers inside rows and cards. */
+  stat: style('extraBold', 22, 27, -0.3),
+  body: style('regular', 16, 23),
+  bodyMedium: style('medium', 16, 22),
+  bodySemiBold: style('semiBold', 16, 22),
+  small: style('regular', 14, 19),
+  smallMedium: style('medium', 14, 19),
+  smallSemiBold: style('semiBold', 14, 19),
+  /** Smallest size in the app: tab labels, calendar weekdays, axis labels. */
+  caption: style('medium', 12, 16),
 } as const;
+
+export type TextVariant = keyof typeof textStyles;
+
+/** Keeps digits the same width so columns and live numbers do not jump. */
+export const tabularNumbers: TextStyle = { fontVariant: ['tabular-nums'] };
+
+/** Large type settings are respected up to the point where fixed layouts would break. */
+export const maxFontScale = 1.5;

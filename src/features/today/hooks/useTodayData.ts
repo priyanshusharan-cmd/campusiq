@@ -2,23 +2,34 @@
 // Aggregates all data relevant to the Today screen
 
 import { useMemo } from 'react';
-import { useProfileStore, useSubjectStore, useActiveSubjects, useTodayClasses, useOverallAttendance, useAssignmentStore, useExamStore, useAcademicStore, useSettingsStore, useAttendanceStore } from '@/stores';
-import { getTodayString, getDueUrgency } from '@/lib';
-import { calculateSubjectBounds, convertLegacyToComponents, getGradeBoundary } from '@/lib/gradingEngine';
-import type { TimetableEntryWithSubject , AttendanceStatus } from '@/types';
+import { useProfileStore, useActiveSubjects, useTodayClasses, useOverallAttendance, useAssignmentStore, useExamStore, useAcademicStore, useSettingsStore, useAttendanceStore, useTimetableStore, useCurrentMinute } from '@/stores';
+import { findClassRecord, projectSgpa, toDateString, type OverallAttendance, type SgpaProjection } from '@/lib';
+import { isScorecardComplete, mergeScorecardRows } from '@/lib/scorecardRows';
+import type { AttendanceStatus, Semester, Subject, TimetableEntryWithSubject } from '@/types';
 
 export interface TodayData {
   firstName: string;
   todayClasses: TimetableEntryWithSubject[];
   cgpa: number;
+  /** `sgpaProjection.value`, or 0 when there is nothing to base an estimate on. */
   expectedSGPA: number;
+  /** This semester's SGPA with what it assumes. */
+  sgpaProjection: SgpaProjection;
   isSemesterComplete: boolean;
-  overallAttendance: { present: number; absent: number; total: number; percentage: number; canMiss: number };
+  overallAttendance: OverallAttendance;
   pendingAssignments: ReturnType<typeof useAssignmentStore.getState>['assignments'];
   upcomingExams: ReturnType<typeof useExamStore.getState>['exams'];
   streakCount: number;
   getClassAttendanceStatus: (entryId: string) => AttendanceStatus | undefined;
-  markClassAttendance: (subjectId: string, entryId: string, status: 'present' | 'absent' | 'cancelled') => void;
+  markClassAttendance: (subjectId: string, entryId: string, status: AttendanceStatus) => void;
+}
+
+/** The semester's SGPA once every course has a result. A total saved without courses counts as complete. */
+function getFinalSgpa(semester: Semester | undefined, subjects: Subject[]): number | undefined {
+  if (!semester?.sgpa) return undefined;
+  const rows = semester.sgpaSubjects ?? [];
+  const isComplete = rows.length === 0 || isScorecardComplete(mergeScorecardRows(rows, subjects));
+  return isComplete ? semester.sgpa : undefined;
 }
 
 export function useTodayData(): TodayData {
@@ -31,9 +42,10 @@ export function useTodayData(): TodayData {
   const streakCount = useSettingsStore((s) => s.streakCount);
   const attendanceRecords = useAttendanceStore((s) => s.records);
   const markAttendance = useAttendanceStore((s) => s.markAttendance);
+  const timetableEntries = useTimetableStore((s) => s.entries);
 
   const firstName = profile?.name?.split(' ')[0] || 'Student';
-  const todayStr = getTodayString();
+  const todayStr = toDateString(useCurrentMinute());
 
   const activeSubjects = useActiveSubjects();
   const activeSubjectIds = useMemo(() => new Set(activeSubjects.map(s => s.id)), [activeSubjects]);
@@ -49,51 +61,36 @@ export function useTodayData(): TodayData {
   );
 
   const getClassAttendanceStatus = (entryId: string): AttendanceStatus | undefined => {
-    const record = attendanceRecords.find(
-      (r) => r.date === todayStr && r.timetableEntryId === entryId
-    );
-    return record?.status;
+    const todayClass = todayClasses.find((entry) => entry.id === entryId);
+    if (!todayClass) return undefined;
+    return findClassRecord(
+      todayClass.subjectId, { dateStr: todayStr, entryId }, { entries: timetableEntries, records: attendanceRecords }
+    )?.status;
   };
 
-  const markClassAttendance = (subjectId: string, entryId: string, status: 'present' | 'absent' | 'cancelled') => {
+  const markClassAttendance = (subjectId: string, entryId: string, status: AttendanceStatus) => {
     markAttendance(subjectId, todayStr, status, entryId);
   };
 
-  const currentSemester = useAcademicStore(s => s.getCurrentSemester());
-  const currentSGPA = useAcademicStore(s => currentSemester ? s.getSGPA(currentSemester.id) : 0);
-  const gradeScheme = useAcademicStore(s => s.gradeScheme);
+  // Looked up like the active subjects, because the academic store's own flag can lag behind the profile.
+  const currentSemester = useAcademicStore((s) =>
+    s.semesters.find((semester) => semester.number === (profile?.currentSemester || 1)));
+  const gradeScheme = useAcademicStore((s) => s.gradeScheme);
   const settings = useSettingsStore();
-  
-  const isSemesterComplete = currentSemester?.sgpa !== undefined && currentSemester.sgpa > 0;
-  
-  let expectedSGPA = currentSGPA;
-  if (isSemesterComplete) {
-    expectedSGPA = currentSemester?.sgpa || 0;
-  } else if (activeSubjects.length > 0) {
-    let totalPoints = 0;
-    let totalCredits = 0;
-    activeSubjects.forEach(sub => {
-      const components = sub.components || convertLegacyToComponents(sub.cieMarks, sub.aatMarks, sub.labInternalMarks, settings, sub.type === 'lab');
-      const bounds = calculateSubjectBounds(components, sub.targetMarks || {});
-      const maxPossible = components.reduce((sum, c) => sum + c.weight, 0) || 100;
-      const percentage = maxPossible > 0 ? Math.round((bounds.simulated / maxPossible) * 100) : 0;
-      
-      const boundary = getGradeBoundary(gradeScheme, percentage);
-      
-      totalPoints += boundary.gradePoints * sub.credits;
-      totalCredits += sub.credits;
-    });
-    if (totalCredits > 0) {
-      expectedSGPA = totalPoints / totalCredits;
-    }
-  }
+
+  const finalSgpa = useMemo(() => getFinalSgpa(currentSemester, activeSubjects), [currentSemester, activeSubjects]);
+  const sgpaProjection = useMemo(
+    () => projectSgpa({ subjects: activeSubjects, scheme: gradeScheme, settings, finalSgpa }),
+    [activeSubjects, gradeScheme, settings, finalSgpa]
+  );
 
   return {
     firstName,
     todayClasses,
     cgpa,
-    expectedSGPA,
-    isSemesterComplete,
+    expectedSGPA: sgpaProjection.value ?? 0,
+    sgpaProjection,
+    isSemesterComplete: finalSgpa !== undefined,
     overallAttendance: overall,
     pendingAssignments,
     upcomingExams,

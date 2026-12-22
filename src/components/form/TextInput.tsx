@@ -1,106 +1,62 @@
-import React, { useState, forwardRef, useImperativeHandle, useRef } from 'react';
-import { View, Text, TextInput as RNTextInput, StyleSheet, TextInputProps as RNTextInputProps, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '@/theme';
+import React, { useState } from 'react';
+import { StyleSheet, TextInput as NativeTextInput, View, type StyleProp, type TextInputProps as NativeTextInputProps, type ViewStyle } from 'react-native';
+import { IconButton } from '@/components/ui/IconButton';
+import type { IconName } from '@/components/ui/Icon';
+import { Text } from '@/components/ui/Text';
+import { maxFontScale, textStyles, useTheme } from '@/theme';
+import { FieldFrame, fieldStyles } from './FieldFrame';
 
-interface CustomTextInputProps extends RNTextInputProps {
+export interface TextInputProps extends NativeTextInputProps {
   label: string;
   required?: boolean;
-  iconRight?: keyof typeof Ionicons.glyphMap;
+  hint?: string;
+  error?: string;
+  /** Unit after the value, such as "marks" or "%". */
+  suffix?: string;
+  iconRight?: IconName;
+  /** What pressing the right icon does. Needed whenever `iconRight` is set. */
+  iconRightLabel?: string;
   onIconRightPress?: () => void;
-  focusColor?: string;
-  containerStyle?: import('react-native').StyleProp<import('react-native').ViewStyle>;
+  containerStyle?: StyleProp<ViewStyle>;
+  ref?: React.Ref<NativeTextInput>;
 }
 
-export const TextInput = forwardRef<RNTextInput, CustomTextInputProps>(
-  ({ label, required, iconRight, onIconRightPress, focusColor, style, containerStyle, ...props }, ref) => {
-    const { colors, textStyles } = useTheme();
-    const [isFocused, setIsFocused] = useState(false);
-    const innerRef = useRef<RNTextInput>(null);
-    
-    useImperativeHandle(ref, () => innerRef.current!);
-
-    const currentBorderColor = isFocused ? (focusColor || colors.primary) : colors.borderLight;
+export function TextInput({ label, required, hint, error, suffix, iconRight, iconRightLabel, onIconRightPress, containerStyle, style, multiline, onFocus, onBlur, ref, ...rest }: TextInputProps) {
+  const { colors } = useTheme();
+  const [focused, setFocused] = useState(false);
+  const borderColor = error ? colors.danger : focused ? colors.primary : colors.border;
 
   return (
-    <View style={[styles.container, containerStyle]}>
-      <Text style={[textStyles.smallMedium, { color: colors.textPrimary, marginBottom: 8 }]}>
-        {label} {required && <Text style={{ color: colors.danger }}>*</Text>}
-      </Text>
-      <View style={[
-        styles.inputContainer,
-        {
-          backgroundColor: colors.surface,
-          borderColor: currentBorderColor,
-        }
-      ]}>
-        <RNTextInput
-          ref={innerRef}
-          accessibilityLabel={props.accessibilityLabel || label}
-          style={[
-            styles.input,
-            { 
-              color: colors.textPrimary,
-            },
-            props.multiline && { minHeight: 100, textAlignVertical: 'top', paddingTop: 14, paddingBottom: 14 },
-            style
-          ]}
-          placeholderTextColor={colors.textQuaternary}
-          {...props}
-          onFocus={(e) => {
-            setIsFocused(true);
-            if (props.onFocus) props.onFocus(e);
+    <FieldFrame label={label} required={required} hint={hint} error={error} style={containerStyle}>
+      <View style={[fieldStyles.box, multiline ? styles.multilineBox : null, { backgroundColor: colors.surface, borderColor }]}>
+        <NativeTextInput
+          ref={ref}
+          accessibilityLabel={label}
+          aria-invalid={error ? true : undefined}
+          maxFontSizeMultiplier={maxFontScale}
+          placeholderTextColor={colors.textTertiary}
+          multiline={multiline}
+          style={[styles.input, { color: colors.textPrimary }, multiline ? styles.multilineInput : null, style]}
+          onFocus={(event) => {
+            setFocused(true);
+            onFocus?.(event);
           }}
-          onBlur={(e) => {
-            setIsFocused(false);
-            if (props.onBlur) props.onBlur(e);
+          onBlur={(event) => {
+            setFocused(false);
+            onBlur?.(event);
           }}
+          {...rest}
         />
-        {iconRight && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Choose ${label}`}
-            onPress={() => {
-              if (onIconRightPress) {
-                innerRef.current?.blur();
-                onIconRightPress();
-              } else {
-                innerRef.current?.focus();
-              }
-            }} 
-            style={styles.iconContainer}
-          >
-            <Ionicons name={iconRight} size={20} color={isFocused ? (focusColor || colors.primary) : colors.textSecondary} />
-          </Pressable>
-        )}
+        {suffix ? <Text tone="secondary">{suffix}</Text> : null}
+        {iconRight && onIconRightPress ? <IconButton icon={iconRight} label={iconRightLabel ?? label} onPress={onIconRightPress} style={styles.icon} /> : null}
       </View>
-    </View>
+    </FieldFrame>
   );
-});
+}
 
 const styles = StyleSheet.create({
-  container: {
-    marginBottom: 20,
-  },
-  inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: 12,
-  },
-  input: {
-    flex: 1,
-    minWidth: 0,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 15,
-  },
-  iconContainer: {
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+  input: { ...textStyles.body, lineHeight: undefined, flex: 1, minWidth: 0, minHeight: 46, paddingVertical: 0 },
+  multilineBox: { alignItems: 'flex-start' },
+  multilineInput: { minHeight: 104, paddingVertical: 12, textAlignVertical: 'top' },
+  icon: { marginRight: -12 },
 });
-
-TextInput.displayName = 'TextInput';

@@ -1,178 +1,92 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Modal, ScrollView, Platform } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import { useTheme } from '@/theme';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Icon, type IconName } from '@/components/ui/Icon';
+import { Sheet } from '@/components/ui/Sheet';
+import { Text } from '@/components/ui/Text';
+import { radius, readableOn, spacing, useTheme } from '@/theme';
+import { FieldFrame, fieldStyles } from './FieldFrame';
 
-type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
-
-const DEFAULT_ICONS: IoniconName[] = [
-  // Academic & Subjects
-  'book', 'library', 'planet', 'flask', 'beaker', 'earth', 'extension-puzzle', 'school', 'calculator', 'language', 'leaf',
-  // Technology
-  'code-slash', 'hardware-chip', 'server', 'settings', 'phone-portrait', 'laptop', 'desktop', 'wifi', 'game-controller', 'bug', 'terminal',
-  // Finance & Business
-  'trending-up', 'briefcase', 'bar-chart', 'pie-chart', 'cash', 'card', 'wallet', 'business',
-  // Arts & Design
-  'color-palette', 'brush', 'color-wand', 'camera', 'musical-notes', 'image',
-  // Sports & Activities
-  'bicycle', 'football', 'basketball', 'fitness', 'tennisball', 'walk',
-  // General & Tools
-  'shield-checkmark', 'bulb', 'compass', 'construct', 'hammer', 'key', 'magnet', 'map', 'megaphone', 'mic', 'paper-plane', 'pin', 'rocket', 'star', 'timer', 'trophy'
+const ICON_GROUPS: readonly { title: string; icons: readonly IconName[] }[] = [
+  { title: 'Subjects', icons: ['book', 'library', 'planet', 'flask', 'beaker', 'earth', 'extension-puzzle', 'school', 'calculator', 'language', 'leaf'] },
+  { title: 'Technology', icons: ['code-slash', 'hardware-chip', 'server', 'settings', 'phone-portrait', 'laptop', 'desktop', 'wifi', 'game-controller', 'bug', 'terminal'] },
+  { title: 'Business', icons: ['trending-up', 'briefcase', 'bar-chart', 'pie-chart', 'cash', 'card', 'wallet', 'business'] },
+  { title: 'Arts', icons: ['color-palette', 'brush', 'color-wand', 'camera', 'musical-notes', 'image'] },
+  { title: 'Sports', icons: ['bicycle', 'football', 'basketball', 'fitness', 'tennisball', 'walk'] },
+  { title: 'More', icons: ['shield-checkmark', 'bulb', 'compass', 'construct', 'hammer', 'key', 'magnet', 'map', 'megaphone', 'mic', 'paper-plane', 'pin', 'rocket', 'star', 'timer', 'trophy'] },
 ];
+
+const readable = (icon: string) => icon.replace(/-/g, ' ');
 
 interface IconPickerProps {
   label?: string;
-  icons?: IoniconName[];
+  /** Empty means "use the subject's artwork". */
   value: string;
   onChange: (icon: string) => void;
+  /** The subject's colour, used for the selected icon. */
   selectedColor: string;
+  /** Shown in the field when nothing is picked. */
+  preview?: React.ReactNode;
 }
 
-export function IconPicker({ label = 'Icon', icons = DEFAULT_ICONS, value, onChange, selectedColor }: IconPickerProps) {
-  const { colors: themeColors, textStyles } = useTheme();
-  const [modalVisible, setModalVisible] = useState(false);
+export function IconPicker({ label = 'Icon', value, onChange, selectedColor, preview }: IconPickerProps) {
+  const { colors } = useTheme();
+  const [open, setOpen] = useState(false);
+  const pick = (icon: string) => {
+    onChange(icon);
+    setOpen(false);
+  };
 
   return (
-    <View style={styles.container}>
-      <Text style={[textStyles.smallMedium, { color: themeColors.textPrimary, marginBottom: 12 }]}>{label}</Text>
-      
-      {/* Selected Icon Button */}
-      <Pressable 
-        style={({ pressed }) => [
-          styles.selectedButton,
-          { 
-            backgroundColor: themeColors.surface, 
-            borderColor: themeColors.borderLight,
-            opacity: pressed ? 0.8 : 1
-          }
-        ]} 
-        onPress={() => setModalVisible(true)}
+    <FieldFrame label={label}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${label}, ${value ? readable(value) : 'subject artwork'}`}
+        onPress={() => setOpen(true)}
+        style={({ pressed }) => [fieldStyles.box, { backgroundColor: pressed ? colors.surfacePressed : colors.surface, borderColor: colors.border }]}
       >
-        <View style={[styles.iconPreview, { backgroundColor: selectedColor + '15' }]}>
-          <Ionicons name={value as any} size={22} color={selectedColor} />
-        </View>
-        <Text style={[textStyles.bodyMedium, { color: themeColors.textPrimary, marginLeft: 12, flex: 1 }]}>
-          Change Icon
-        </Text>
-        <View style={styles.chevronWrap}>
-          <Ionicons name="chevron-forward" size={18} color={themeColors.textTertiary} />
-        </View>
+        {preview}
+        <Text style={styles.value}>{value ? 'Change icon' : 'Artwork chosen for you'}</Text>
+        <Icon name="chevron-forward" size={20} />
       </Pressable>
 
-      {/* Modal Popup */}
-      <Modal
-        visible={modalVisible}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setModalVisible(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: themeColors.bg }]}>
-            <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['bottom']}>
-              <View style={[styles.modalHeader, { borderBottomColor: themeColors.borderLight }]}>
-                <Text style={[textStyles.h3, { color: themeColors.textPrimary }]}>Choose an Icon</Text>
-                <Pressable onPress={() => setModalVisible(false)} style={styles.closeBtn}>
-                  <Ionicons name="close" size={24} color={themeColors.textPrimary} />
-                </Pressable>
-              </View>
-
-              <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-                <View style={styles.iconsRow}>
-                  {icons.map((icon) => {
-                    const isSelected = value === icon;
-                    return (
-                      <Pressable
-                        key={icon}
-                        onPress={() => {
-                          onChange(icon);
-                          setModalVisible(false);
-                        }}
-                        style={[
-                          styles.iconOuter,
-                          { backgroundColor: themeColors.surface },
-                          isSelected && { borderColor: selectedColor, backgroundColor: selectedColor + '20' }
-                        ]}
-                      >
-                        <Ionicons name={icon} size={24} color={isSelected ? selectedColor : themeColors.textSecondary} />
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </ScrollView>
-            </SafeAreaView>
+      <Sheet visible={open} onClose={() => setOpen(false)} title="Choose an icon" message="Without an icon, the subject keeps its own artwork.">
+        <Pressable accessibilityRole="button" onPress={() => pick('')} style={({ pressed }) => [styles.artwork, { backgroundColor: value ? (pressed ? colors.surfacePressed : colors.surfaceMuted) : colors.primarySoft }]}>
+          <Text variant="bodyMedium">Use artwork</Text>
+          {value ? null : <Icon name="checkmark" color={colors.onPrimarySoft} />}
+        </Pressable>
+        {ICON_GROUPS.map((group) => (
+          <View key={group.title} style={styles.group}>
+            <Text variant="smallSemiBold" tone="secondary">
+              {group.title}
+            </Text>
+            <View style={styles.grid}>
+              {group.icons.map((icon) => {
+                const selected = icon === value;
+                return (
+                  <Pressable
+                    key={icon}
+                    accessibilityRole="button"
+                    accessibilityLabel={readable(icon)}
+                    accessibilityState={{ selected }}
+                    onPress={() => pick(icon)}
+                    style={({ pressed }) => [styles.icon, { backgroundColor: selected ? selectedColor : pressed ? colors.border : colors.surfaceMuted }]}
+                  >
+                    <Icon name={icon} size={24} color={selected ? readableOn(selectedColor) : colors.textPrimary} />
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
-        </View>
-      </Modal>
-    </View>
+        ))}
+      </Sheet>
+    </FieldFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    marginBottom: 20,
-  },
-  selectedButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-  },
-  iconPreview: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  chevronWrap: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#F3F4F6', // Or themeColors.bgSecondary
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'flex-end',
-  },
-  modalContent: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    height: '70%', // Modal takes up 70% of screen height
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-  },
-  closeBtn: {
-    padding: 4,
-  },
-  scrollContent: {
-    padding: 20,
-    paddingBottom: 40,
-  },
-  iconsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 16,
-    justifyContent: 'center',
-  },
-  iconOuter: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    alignItems: 'center',
-    justifyContent: 'center',
-  }
+  value: { flex: 1 },
+  artwork: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 50, borderRadius: radius.lg, paddingHorizontal: spacing.lg },
+  group: { gap: spacing.sm },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  icon: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
 });

@@ -1,138 +1,56 @@
 import React from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/theme';
+import { triggerHaptic } from '@/utils/haptics';
+import { FieldFrame } from './FieldFrame';
 
-export interface SegmentOption {
+export interface SegmentOption<Value extends string> {
+  value: Value;
   label: string;
-  value: string;
-  icon?: keyof typeof Ionicons.glyphMap;
-  color?: string; // e.g. for Priority
 }
 
-interface SegmentedControlProps {
+interface SegmentedControlProps<Value extends string> {
+  options: readonly SegmentOption<Value>[];
+  value: Value;
+  onChange: (value: Value) => void;
+  /** Visible label for forms. View switchers pass `accessibilityLabel` instead. */
   label?: string;
-  required?: boolean;
-  options: SegmentOption[];
-  value: string;
-  onChange: (value: string) => void;
-  variant?: 'outline' | 'pill';
+  accessibilityLabel?: string;
 }
 
-export function SegmentedControl({ label, required, options, value, onChange, variant = 'outline' }: SegmentedControlProps) {
-  const { colors, textStyles } = useTheme();
-
-  return (
-    <View style={styles.container}>
-      {label && (
-        <Text style={[textStyles.smallMedium, { color: colors.textPrimary, marginBottom: 8 }]}>
-          {label} {required && <Text style={{ color: colors.danger }}>*</Text>}
-        </Text>
-      )}
-      <View style={[styles.optionsRow, variant === 'pill' && { gap: 8 }]}>
-        {options.map((option) => {
-          const isActive = value === option.value;
-          
-          if (variant === 'pill') {
-            return (
-              <Pressable
-                key={option.value}
-                onPress={() => onChange(option.value)}
-                style={[
-                  styles.pillOption,
-                  { 
-                    backgroundColor: isActive ? (option.color ? option.color + '15' : colors.primaryLight) : colors.surface,
-                    borderColor: isActive ? (option.color || colors.primary) : colors.borderLight,
-                  }
-                ]}
-              >
-                {option.icon && (
-                  <Ionicons 
-                    name={option.icon} 
-                    size={16} 
-                    color={isActive ? (option.color || colors.primary) : colors.textTertiary} 
-                    style={{ marginBottom: 4 }} 
-                  />
-                )}
-                {option.color && !option.icon && (
-                  <View style={[styles.colorDot, { backgroundColor: option.color }]} />
-                )}
-                <Text style={{ 
-                  fontSize: 13, 
-                  fontWeight: isActive ? '600' : '500', 
-                  color: isActive ? (option.color || colors.primary) : colors.textSecondary 
-                }}>
-                  {option.label}
-                </Text>
-              </Pressable>
-            );
-          }
-
-          // Outline variant (default)
-          return (
-            <Pressable
-              key={option.value}
-              onPress={() => onChange(option.value)}
-              style={[
-                styles.outlineOption,
-                { 
-                  backgroundColor: isActive ? colors.primaryLight : colors.surface,
-                  borderColor: isActive ? colors.primary : colors.borderLight,
-                }
-              ]}
-            >
-              {option.icon && (
-                <Ionicons 
-                  name={option.icon} 
-                  size={20} 
-                  color={isActive ? colors.primary : colors.textSecondary} 
-                  style={{ marginBottom: 8 }} 
-                />
-              )}
-              <Text style={{ 
-                fontSize: 13, 
-                fontWeight: isActive ? '600' : '400', 
-                color: isActive ? colors.primary : colors.textSecondary 
-              }}>
-                {option.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+/** Two to four short, exclusive choices that are all visible at once. */
+export function SegmentedControl<Value extends string>({ options, value, onChange, label, accessibilityLabel }: SegmentedControlProps<Value>) {
+  const { colors } = useTheme();
+  const control = (
+    <View role="radiogroup" accessibilityLabel={label ?? accessibilityLabel} style={[styles.track, { backgroundColor: colors.track }]}>
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: selected }}
+            onPress={() => {
+              if (selected) return;
+              triggerHaptic('selection');
+              onChange(option.value);
+            }}
+            style={({ pressed }) => [styles.segment, selected ? { backgroundColor: colors.surface } : null, pressed && !selected ? styles.pressed : null]}
+          >
+            <Text variant={selected ? 'smallSemiBold' : 'smallMedium'} tone={selected ? 'primary' : 'secondary'} align="center" numberOfLines={1}>
+              {option.label}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
+  return label ? <FieldFrame label={label}>{control}</FieldFrame> : control;
 }
 
 const styles = StyleSheet.create({
-  container: {
-    marginBottom: 20,
-  },
-  optionsRow: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  outlineOption: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 16,
-    borderWidth: 1,
-    borderRadius: 12,
-  },
-  pillOption: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 12,
-    borderWidth: 1,
-    borderRadius: 12,
-    gap: 8,
-  },
-  colorDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  }
+  track: { flexDirection: 'row', borderRadius: 999, padding: 3, gap: 2 },
+  segment: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 999, paddingHorizontal: 10 },
+  pressed: { opacity: 0.6 },
 });
