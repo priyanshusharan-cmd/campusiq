@@ -3,6 +3,7 @@ import React from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLayout } from '@/hooks/useLayout';
+import { useTopInset } from '@/hooks/useTopInset';
 import { layout, spacing, useTheme } from '@/theme';
 import { IconButton } from './IconButton';
 import { Text } from './Text';
@@ -31,13 +32,14 @@ export function Screen({ title, subtitle, back = true, onBack, actions, footer, 
   const { colors } = useTheme();
   const { isWide } = useLayout();
   const insets = useSafeAreaInsets();
+  const topInset = useTopInset();
   const router = useRouter();
   const maxWidth = width === 'page' ? layout.pageMaxWidth : layout.contentMaxWidth;
   const column = [styles.column, { maxWidth }];
   const gutter = isWide ? spacing['2xl'] : layout.cardGutter;
 
   const header = (
-    <View style={[column, styles.header, { paddingHorizontal: isWide ? spacing['2xl'] : layout.gutter }]}>
+    <View style={[column, styles.header, { paddingTop: topInset, paddingHorizontal: isWide ? spacing['2xl'] : layout.gutter }]}>
       {back ? <IconButton icon="chevron-back" label="Back" onPress={onBack ?? router.back} variant="filled" style={styles.back} /> : null}
       <View style={styles.titles}>
         <Text variant="h1" heading>
@@ -54,7 +56,7 @@ export function Screen({ title, subtitle, back = true, onBack, actions, footer, 
   );
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.fill, { backgroundColor: colors.bg, paddingTop: insets.top }]}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.fill, { backgroundColor: colors.bg }]}>
       {scroll ? (
         <ScrollView
           style={styles.fill}
@@ -82,7 +84,7 @@ export function Screen({ title, subtitle, back = true, onBack, actions, footer, 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   column: { width: '100%', alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.lg },
+  header: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.md, paddingBottom: spacing.lg },
   back: { marginLeft: -4 },
   titles: { flex: 1, minWidth: 150, gap: 2 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

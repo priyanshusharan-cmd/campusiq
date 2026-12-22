@@ -21,25 +21,29 @@ const style = (family: keyof typeof fontFamily, fontSize: number, lineHeight: nu
 
 export const textStyles = {
   /** One headline number per screen, such as overall attendance. */
-  figure: style('extraBold', 56, 60, -2),
+  figure: style('extraBold', 58, 60, -2.3),
   /** Headline on the sky. */
-  hero: style('extraBold', 32, 38, -0.6),
+  hero: style('extraBold', 33, 38, -0.66),
   /** Screen titles. */
-  h1: style('extraBold', 28, 34, -0.5),
+  h1: style('extraBold', 30, 38, -0.6),
   /** The answer on a card, sheet titles. */
-  h2: style('extraBold', 22, 28, -0.3),
+  h2: style('extraBold', 23, 29, -0.23),
   /** Section titles. */
   h3: style('bold', 18, 24, -0.1),
   /** Numbers inside rows and cards. */
-  stat: style('extraBold', 22, 27, -0.3),
+  stat: style('extraBold', 21, 25),
   body: style('regular', 16, 23),
-  bodyMedium: style('medium', 16, 22),
-  bodySemiBold: style('semiBold', 16, 22),
+  bodyMedium: style('medium', 17, 22),
+  /** Names in rows. */
+  bodySemiBold: style('semiBold', 17, 22),
+  button: style('bold', 17, 22),
+  buttonSmall: style('bold', 16, 20),
   small: style('regular', 14, 19),
   smallMedium: style('medium', 14, 19),
   smallSemiBold: style('semiBold', 14, 19),
   /** Smallest size in the app: tab labels, calendar weekdays, axis labels. */
-  caption: style('medium', 12, 16),
+  caption: style('medium', 12, 15),
+  captionBold: style('bold', 12, 15),
 } as const;
 
 export type TextVariant = keyof typeof textStyles;

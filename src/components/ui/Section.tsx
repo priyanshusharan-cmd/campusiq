@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
   section: { gap: spacing.sm },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 32 },
   title: { flex: 1 },
-  action: { marginRight: -14 },
+  action: { marginRight: -16 },
   /** Matches the screen gutter when the content is a card. */
   inset: { paddingHorizontal: layout.gutter - layout.cardGutter },
 });

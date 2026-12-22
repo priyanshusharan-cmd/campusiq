@@ -2,8 +2,8 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { WeatherIcon } from '@/components/sky';
 import { Icon, PressableScale, statusLooks, Text } from '@/components/ui';
-import { formatTime } from '@/lib/dateUtils';
-import { describeOutlook, getWeather } from '@/lib/forecast';
+import { formatShortTime, formatTime } from '@/lib/dateUtils';
+import { describeOutlookBriefly, getWeather } from '@/lib/forecast';
 import { MIN_TOUCH, spacing, useTheme } from '@/theme';
 import type { AttendanceStatus, SubjectAttendance, TimetableEntryWithSubject } from '@/types';
 
@@ -18,53 +18,52 @@ interface ClassRowProps {
   onMark?: () => void;
 }
 
+/** "Room 203, don't miss it" from whatever is known about the class. */
+function describeClass({ entry, attendance, status, started }: Pick<ClassRowProps, 'entry' | 'attendance' | 'status' | 'started'>): string {
+  const state = status ? statusLooks[status].label.toLowerCase() : started ? 'not marked yet' : attendance ? describeOutlookBriefly(attendance) : '';
+  const note = [entry.room.trim() || entry.faculty.trim(), state].filter(Boolean).join(', ');
+  return note.charAt(0).toUpperCase() + note.slice(1);
+}
+
 /** One class in a day: when, what, where, and whether it can be missed. */
 export function ClassRow({ entry, attendance, status, started, onPress, onMark }: ClassRowProps) {
   const { colors } = useTheme();
-  const look = status ? statusLooks[status] : undefined;
-  const outlook = attendance ? describeOutlook(attendance) : undefined;
-  const belowTarget = attendance !== undefined && getWeather(attendance) === 'rain';
-  const showsOutlook = !look && !started;
-  const note = look?.label ?? (started ? 'Not marked yet' : outlook);
-  const place = [entry.type === 'lab' ? 'Lab' : null, entry.room, entry.faculty].filter(Boolean).join(', ');
-  const canMark = onMark !== undefined && (started || status !== undefined);
+  const settled = status !== undefined || started;
+  const weather = attendance ? getWeather(attendance) : undefined;
+  const isUrgent = weather === 'rain' && !settled;
+  const note = describeClass({ entry, attendance, status, started });
 
   return (
     <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={[formatTime(entry.startTime), entry.subjectName, place, note].filter(Boolean).join(', ')}
+        accessibilityLabel={`${formatTime(entry.startTime)}, ${entry.subjectName}, ${note}`}
         onPress={onPress}
-        style={({ pressed }) => [styles.main, pressed ? { opacity: 0.6 } : null]}
+        style={({ pressed }) => [styles.main, pressed ? styles.pressed : null]}
       >
         <Text variant="bodySemiBold" tone="secondary" tabular style={styles.time}>
-          {formatTime(entry.startTime)}
+          {formatShortTime(entry.startTime)}
         </Text>
         <View style={styles.text}>
           <Text variant="bodySemiBold">{entry.subjectName}</Text>
-          {place ? (
-            <Text variant="small" tone="secondary" numberOfLines={1}>
-              {place}
-            </Text>
-          ) : null}
-          {note ? (
-            <Text variant="small" tone={belowTarget && showsOutlook ? 'danger' : 'secondary'}>
-              {note}
-            </Text>
-          ) : null}
+          <Text variant={isUrgent ? 'smallSemiBold' : 'small'} tone={isUrgent ? 'danger' : 'secondary'}>
+            {note}
+          </Text>
         </View>
       </Pressable>
-      {canMark ? (
-        <PressableScale
-          accessibilityLabel={`${status ? 'Change' : 'Mark'} attendance for ${entry.subjectName}`}
-          onPress={onMark}
-          style={[styles.mark, { backgroundColor: look ? colors[look.background] : colors.primarySoft }]}
-        >
-          <Icon name={look?.icon ?? 'create-outline'} size={21} color={look ? colors[look.color] : colors.onPrimarySoft} />
+      {onMark && settled ? (
+        <PressableScale accessibilityLabel={`${status ? 'Change' : 'Mark'} attendance for ${entry.subjectName}`} onPress={onMark} style={styles.trailing}>
+          {status ? (
+            <Icon name={statusLooks[status].icon} size={24} color={colors[statusLooks[status].color]} />
+          ) : (
+            <Text variant="bodySemiBold" tone="accent">
+              Mark
+            </Text>
+          )}
         </PressableScale>
-      ) : attendance ? (
-        <View style={styles.weather}>
-          <WeatherIcon weather={getWeather(attendance)} size={34} />
+      ) : weather ? (
+        <View style={styles.trailing}>
+          <WeatherIcon weather={weather} size={34} />
         </View>
       ) : null}
     </View>
@@ -72,10 +71,10 @@ export function ClassRow({ entry, attendance, status, started, onPress, onMark }
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  main: { flex: 1, flexDirection: 'row', gap: spacing.md, minHeight: 60, paddingVertical: 11 },
-  time: { width: 80 },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 62, paddingVertical: spacing.sm },
+  pressed: { opacity: 0.6 },
+  time: { width: 48 },
   text: { flex: 1, minWidth: 0 },
-  mark: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center' },
-  weather: { width: MIN_TOUCH, alignItems: 'center' },
+  trailing: { minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' },
 });

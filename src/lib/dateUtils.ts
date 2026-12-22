@@ -121,6 +121,11 @@ export function formatTime(time: string): string {
   return `${hours % 12 || 12}:${String(totalMinutes % 60).padStart(2, '0')} ${period}`;
 }
 
+/** "14:00" as "2:00", for lists where the order makes morning or afternoon obvious. */
+export function formatShortTime(time: string): string {
+  return formatTime(time).split(' ')[0];
+}
+
 /** Whether `now` is inside a time range, which may run past midnight. */
 export function isTimeInRange(startTime: string, endTime: string, now: string = getCurrentTime()): boolean {
   const [start, end, minute] = [startTime, endTime, now].map(timeToMinutes);

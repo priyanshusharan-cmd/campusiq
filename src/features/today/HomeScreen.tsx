@@ -5,12 +5,13 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Card, Chip, EmptyState, Section, StatRow, Text } from '@/components/ui';
 import { OutlookRow } from '@/features/attendance/components/OutlookRow';
 import { useLayout } from '@/hooks/useLayout';
-import { getDayStatus, toDateString } from '@/lib/schedule';
+import { getDayStatus, timeToMinutes, toDateString } from '@/lib/schedule';
 import { useActiveSubjects, useAttendanceStore, useCurrentMinute, useDrawerStore, useProfileStore, useSubjectAttendance, useTimetableStore } from '@/stores';
 import { layout, radius, spacing, useTheme } from '@/theme';
 import type { TimetableEntryWithSubject } from '@/types';
 import { ClassList } from './components/ClassList';
 import { ComingUp } from './components/ComingUp';
+import { DaySummary } from './components/DaySummary';
 import { NextClassAnswer } from './components/NextClassAnswer';
 import { SkyHeader } from './components/SkyHeader';
 import { describeDay, getHeadline, getSkyMode, getSunPosition, type Headline } from './dayHeadline';
@@ -47,16 +48,18 @@ export default function HomeScreen() {
   const status = useMemo(() => getDayStatus(todayClasses, format(now, 'HH:mm')), [now, todayClasses]);
   const focus = status.current ?? status.next;
   const focusAttendance = attendance.find((item) => item.subjectId === focus?.subjectId);
-  const others = todayClasses.filter((entry) => entry.id !== focus?.id);
+  const mark = (entry: TimetableEntryWithSubject, next: Parameters<typeof markClassAttendance>[2]) => markClassAttendance(entry.subjectId, entry.id, next);
+  const clear = (entry: TimetableEntryWithSubject) => clearMark(entry.subjectId, today, entry.id);
+  const minute = now.getHours() * 60 + now.getMinutes();
+  // What is still to come matters more than what is over.
+  const [over, ahead] = partition(todayClasses.filter((entry) => entry.id !== focus?.id), (entry) => timeToMinutes(entry.startTime) <= minute);
+  const marking = { now, getStatus: getClassAttendanceStatus, onMark: mark, onClear: clear };
 
   const hasSemester = Boolean(profile?.semesterStartDate && profile.semesterEndDate);
   const hasSubjects = subjects.length > 0;
   const firstName = profile?.name?.trim().split(/\s+/)[0];
   const welcome: Headline = { title: firstName ? `Hello, ${firstName}` : 'Hello', detail: "Let's set up your semester" };
   const headline = hasSemester && hasSubjects ? getHeadline({ now, status, totalToday: todayClasses.length, event, upcoming }) : welcome;
-
-  const mark = (entry: TimetableEntryWithSubject, next: Parameters<typeof markClassAttendance>[2]) => markClassAttendance(entry.subjectId, entry.id, next);
-  const clear = (entry: TimetableEntryWithSubject) => clearMark(entry.subjectId, today, entry.id);
 
   const setup = !hasSemester ? (
     <EmptyState
@@ -86,15 +89,17 @@ export default function HomeScreen() {
           onClear={() => clear(focus)}
         />
       ) : null}
-      {others.length > 0 ? (
-        <Section title={focus ? 'Also today' : "Today's classes"} flush>
-          <ClassList classes={others} attendance={attendance} today={{ now, getStatus: getClassAttendanceStatus, onMark: mark, onClear: clear }} />
-        </Section>
-      ) : null}
+      {focus ? <ClassList classes={[...ahead, ...over]} attendance={attendance} today={marking} /> : null}
+      {!focus && over.length > 0 ? <DaySummary statuses={over.map((entry) => getClassAttendanceStatus(entry.id))} overall={overallAttendance} /> : null}
       {!focus && upcoming ? (
-        <Section title={describeDay(upcoming.date, now)} flush>
+        <DayClasses title={describeDay(upcoming.date, now)}>
           <ClassList classes={upcoming.classes} attendance={attendance} />
-        </Section>
+        </DayClasses>
+      ) : null}
+      {!focus && over.length > 0 ? (
+        <DayClasses title="Today">
+          <ClassList classes={over} attendance={attendance} today={marking} />
+        </DayClasses>
       ) : null}
       {!focus && !upcoming && todayClasses.length === 0 ? (
         <EmptyState icon="calendar-outline" title="No classes this week" message="Add your weekly classes to see what's next." action={{ label: 'Open timetable', onPress: () => router.push('/schedule') }} />
@@ -132,7 +137,6 @@ export default function HomeScreen() {
         profile={{ name: profile?.name, avatarUri: profile?.avatarUri }}
         onOpenMenu={openDrawer}
         onAdd={() => router.push('/create')}
-        onOpenProfile={() => router.push('/profile')}
       />
       <View style={isWide ? styles.wideBody : styles.body}>
         <View style={isWide ? styles.wideColumn : null}>
@@ -146,8 +150,10 @@ export default function HomeScreen() {
                 <Text variant="h3" heading style={styles.cardTitle}>
                   Attendance
                 </Text>
-                {attendance.map((item) => (
-                  <OutlookRow key={item.subjectId} attendance={item} onPress={() => router.push({ pathname: '/attendance/[id]', params: { id: item.subjectId, tab: 'attendance' } })} />
+                {attendance.map((item, index) => (
+                  <View key={item.subjectId} style={index > 0 ? [styles.divided, { borderTopColor: colors.divider }] : null}>
+                    <OutlookRow attendance={item} onPress={() => router.push({ pathname: '/attendance/[id]', params: { id: item.subjectId, tab: 'attendance' } })} />
+                  </View>
                 ))}
               </Card>
             ) : null}
@@ -159,15 +165,32 @@ export default function HomeScreen() {
   );
 }
 
+function partition<Item>(items: readonly Item[], matches: (item: Item) => boolean): [matching: Item[], rest: Item[]] {
+  return [items.filter(matches), items.filter((item) => !matches(item))];
+}
+
+/** A day's classes under its name, close together because the sheet has no cards. */
+function DayClasses({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View>
+      <Text variant="bodySemiBold" heading>
+        {title}
+      </Text>
+      {children}
+    </View>
+  );
+}
+
 /** How far the white sheet rises over the hills. */
-const OVERLAP = 28;
+const OVERLAP = 22;
 
 const styles = StyleSheet.create({
   scroll: { flexGrow: 1, paddingBottom: spacing['3xl'] },
   body: { marginTop: -OVERLAP },
-  sheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderCurve: 'continuous', paddingHorizontal: layout.gutter, paddingTop: spacing['2xl'], paddingBottom: spacing.lg },
-  plan: { gap: spacing['2xl'] },
+  sheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderCurve: 'continuous', paddingHorizontal: layout.gutter, paddingTop: 22, paddingBottom: spacing.sm },
+  plan: { gap: spacing.md },
   summary: { gap: spacing['2xl'], paddingHorizontal: layout.cardGutter, paddingTop: spacing.lg },
+  divided: { borderTopWidth: StyleSheet.hairlineWidth },
   cardTitle: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
   shortcuts: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingHorizontal: layout.gutter - layout.cardGutter },
   wideBody: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xl, marginTop: -64, paddingHorizontal: spacing['2xl'], width: '100%', maxWidth: layout.pageMaxWidth + spacing['2xl'] * 2, alignSelf: 'center' },

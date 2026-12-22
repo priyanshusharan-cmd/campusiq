@@ -22,7 +22,7 @@ interface ButtonProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const heights: Record<ButtonSize, number> = { sm: 38, md: 46, lg: 50 };
+const heights: Record<ButtonSize, number> = { sm: 40, md: 48, lg: 52 };
 
 const palette: Record<ButtonVariant, { background: keyof ThemeColors | null; text: keyof ThemeColors }> = {
   primary: { background: 'primary', text: 'onPrimary' },
@@ -47,10 +47,10 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy: loading }}
-      style={[styles.button, { minHeight: height, paddingHorizontal: size === 'sm' ? 14 : 20, backgroundColor }, block ? styles.block : styles.hug, style]}
+      style={[styles.button, { minHeight: height, paddingHorizontal: size === 'sm' ? 16 : 20, backgroundColor }, block ? styles.block : styles.hug, style]}
     >
       {loading ? <ActivityIndicator size="small" color={textColor} /> : icon ? <Icon name={icon} size={size === 'sm' ? 17 : 20} color={textColor} /> : null}
-      <Text variant={size === 'sm' ? 'smallSemiBold' : 'bodySemiBold'} color={textColor} align="center" style={styles.label}>
+      <Text variant={size === 'sm' ? 'buttonSmall' : 'button'} color={textColor} align="center" style={styles.label}>
         {label}
       </Text>
     </PressableScale>
@@ -58,7 +58,7 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
 }
 
 const styles = StyleSheet.create({
-  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 999, paddingVertical: 8 },
+  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 999, paddingVertical: 6 },
   block: { alignSelf: 'stretch' },
   hug: { alignSelf: 'flex-start' },
   label: { flexShrink: 1 },

@@ -35,6 +35,14 @@ export function describeOutlook(outlook: AttendanceOutlook): string {
   return canMiss === 0 ? "Can't miss the next one" : `Can miss ${canMiss} more`;
 }
 
+/** The same status in a few words, to follow a room: "Room 202, can miss 3". */
+export function describeOutlookBriefly(outlook: AttendanceOutlook): string {
+  const { totalClasses, percentage, target, canMiss } = outlook;
+  if (totalClasses === 0) return 'no classes yet';
+  if (percentage < target || canMiss === 0) return "don't miss it";
+  return Number.isFinite(canMiss) ? `can miss ${canMiss}` : 'no limit on misses';
+}
+
 export interface SkipAnswer {
   title: string;
   detail: string;

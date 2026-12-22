@@ -123,7 +123,7 @@ export const SkyScene = React.memo(function SkyScene({ mode, width, height, sun,
   const isWide = width >= WIDE;
   const ground = height - 40;
   const centre = isWide ? width * 0.72 : width / 2;
-  const arc: Arc = { left: isWide ? width * 0.47 : 24, right: width - 24, base: ground - 72, peak: ground - (isWide ? 176 : 138) };
+  const arc: Arc = { left: isWide ? width * 0.47 : 24, right: width - 24, base: ground - 82, peak: ground - (isWide ? 178 : 164) };
   const showSunPath = sun !== undefined && (mode === 'day' || mode === 'evening');
   const [sunX, sunY] = pointOnArc(arc, sun ?? 0);
   const overcast = mode === 'rain' || mode === 'cloudy';
@@ -171,7 +171,12 @@ export const SkyScene = React.memo(function SkyScene({ mode, width, height, sun,
           <Circle cx={sunX} cy={sunY} r={14.5} fill="#FFD23F" />
         </>
       ) : null}
-      {mode === 'day' ? <Cloud x={width - 128} y={arc.base - 34} scale={1} fill="#fff" opacity={0.95} /> : null}
+      {mode === 'day' ? (
+        <>
+          <Cloud x={width - 128} y={arc.base - 34} scale={1} fill="#fff" opacity={0.95} />
+          <Cloud x={isWide ? width * 0.42 : -18} y={isWide ? 40 : arc.base - 6} scale={0.8} fill="#fff" opacity={0.9} />
+        </>
+      ) : null}
 
       <Path d={`M0 ${ground - 44}C${width * 0.18} ${ground - 84} ${width * 0.34} ${ground - 60} ${width * 0.5} ${ground - 52}S${width * 0.84} ${ground - 92} ${width} ${ground - 56}V${height}H0z`} fill={palette.hills[0]} />
       <Campus x={centre - 114} y={ground - 74} scale={1.2} palette={palette} />

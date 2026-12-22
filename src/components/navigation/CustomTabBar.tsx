@@ -30,7 +30,7 @@ function TabItem({ destination, active, role, onPress }: TabItemProps) {
       style={({ pressed }) => [styles.item, pressed ? styles.pressed : null]}
     >
       <Icon name={active ? destination.activeIcon : destination.icon} size={24} color={color} />
-      <Text variant="caption" color={color} numberOfLines={1} maxFontSizeMultiplier={1.15} style={styles.label}>
+      <Text variant={active ? 'captionBold' : 'caption'} color={color} numberOfLines={1} maxFontSizeMultiplier={1.15} style={styles.label}>
         {destination.label}
       </Text>
     </Pressable>
@@ -67,15 +67,15 @@ export function CustomTabBar({ state, navigation }: TabBarProps) {
   items.splice(2, 0, <TabItem key="ask" destination={askAction} active={false} role="button" onPress={() => router.push('/campus-ai')} />);
 
   return (
-    <View role="tablist" style={[styles.bar, { backgroundColor: colors.surface, borderTopColor: colors.divider, paddingBottom: Math.max(insets.bottom - 6, 6) }]}>
+    <View role="tablist" style={[styles.bar, { backgroundColor: colors.surface, borderTopColor: colors.divider, paddingBottom: Math.max(insets.bottom - 8, 14) }]}>
       {items}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 4 },
-  item: { flex: 1, minHeight: layout.tabBarHeight - 10, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 5 },
+  item: { flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 3 },
   label: { letterSpacing: -0.2 },
   pressed: { opacity: 0.6 },
 });

@@ -39,7 +39,7 @@ export function NextClassAnswer({ entry, attendance, inProgress, status, onMark,
   return (
     <View style={styles.answer}>
       <View style={styles.top}>
-        <WeatherIcon weather={getWeather(attendance)} size={50} />
+        <WeatherIcon weather={getWeather(attendance)} size={48} />
         <View style={styles.text}>
           <Text variant="h2" heading>
             {status ? MARKED[status] : answer.title}
