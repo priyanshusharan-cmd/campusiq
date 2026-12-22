@@ -1,33 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
-import { readFileSync } from 'node:fs';
-import ts from 'typescript';
+import { createLoader } from './support/loadTs.mjs';
 
-function load(path, dependencies = {}, globals = {}) {
-  const source = ts.transpileModule(readFileSync(path, 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-  }).outputText;
-  const exports = {};
-  vm.runInNewContext(source, {
-    exports,
-    require: name => {
-      if (!(name in dependencies)) throw new Error(`Unexpected import: ${name}`);
-      return dependencies[name];
-    },
-    Math,
-    Infinity,
-    ...globals,
-  });
-  return exports;
-}
-
+const load = createLoader({ '@/constants': { DEFAULTS: { attendanceTarget: 75 } } });
 const pureAttendance = load('src/lib/pureAttendanceUtils.ts');
-const attendance = load('src/lib/attendanceUtils.ts', {
-  '@/constants': { DEFAULTS: { attendanceTarget: 75 } },
-  './pureAttendanceUtils': pureAttendance,
-  'date-fns': { parseISO: () => new Date(), eachDayOfInterval: () => [], format: () => '', startOfMonth: () => new Date() },
-});
+const attendance = load('src/lib/attendanceUtils.ts');
 const grades = load('src/lib/gradeUtils.ts');
 
 test('calcAttendancePercentage handles zero classes and precision', () => {
@@ -88,4 +65,33 @@ test('calcTargetSGPA determines required SGPA and achievability', () => {
   const impossible = grades.calcTargetSGPA(8.0, 9.5, 80, 20);
   assert.equal(impossible.requiredSGPA, 15.5);
   assert.equal(impossible.isAchievable, false);
+});
+
+test('calcTargetSGPA treats an already secured target as achievable', () => {
+  // (7 * 140 - 9 * 120) / 20 is below zero: any result this semester keeps the CGPA above 7.
+  const secured = grades.calcTargetSGPA(9, 7, 120, 20);
+  assert.equal(secured.requiredSGPA, 0);
+  assert.equal(secured.isAchievable, true);
+});
+
+test('calculateRequiredExternals counts the full gain of each grade step', () => {
+  const settings = { maxInternalMarks: 50, maxExternalMarks: 50, labMaxInternalMarks: 50, labMaxExternalMarks: 50 };
+  const scheme = load('src/types/grading.ts').DEFAULT_GRADE_SCHEME;
+  const subject = (internalMarks, credits = 4) => ({ id: `${internalMarks}`, type: 'theory', internalMarks, labMarks: 0, credits });
+  const required = (subjects, target) => grades.calculateRequiredExternals(subjects, target, settings, scheme).map(t => t.requiredExternal);
+
+  // Grade points go 4, 6, 7, 8, 9, 10, so a perfect SGPA is reachable with full internals.
+  assert.deepEqual(required([subject(50)], 10), [40]);
+  assert.deepEqual(required([subject(50)], 6), [0]);
+  // Two subjects at grade point 8, or one at 10 and one at 6: either way 70 exam marks in total.
+  assert.equal(required([subject(40), subject(30)], 8).reduce((sum, marks) => sum + marks), 70);
+  assert.deepEqual(required([subject(30)], 10), [Infinity]);
+  assert.deepEqual(required([subject(40, 0)], 9), [0]); // a course without credits needs nothing
+});
+
+test('a grade needing 55% asks for 55 marks, not 56', () => {
+  const settings = { maxInternalMarks: 50, maxExternalMarks: 50 };
+  const scheme = { boundaries: [{ minMarks: 55, gradePoints: 6 }, { minMarks: 40, gradePoints: 4 }, { minMarks: 0, gradePoints: 0 }] };
+  const [target] = grades.calculateRequiredExternals([{ id: 'a', type: 'theory', internalMarks: 30, labMarks: 0, credits: 4 }], 6, settings, scheme);
+  assert.equal(target.requiredExternal, 25);
 });

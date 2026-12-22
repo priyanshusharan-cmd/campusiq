@@ -5,7 +5,9 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { zustandStorage } from './storage';
 import type { Semester, GradeEntry, GradeLetter, ID, GradeScheme } from '@/types';
 import { generateId, DEFAULT_GRADE_SCHEME } from '@/types';
-import { gradeToPoint, calcSGPA, calcCGPA } from '@/lib';
+import { gradeToPoint, calcSGPA, calcCGPA } from '@/lib/gradeUtils';
+import { hasGradedCourse, summarizeScorecard } from '@/lib/scorecardRows';
+import { useSettingsStore } from './useSettingsStore';
 
 interface AcademicState {
   semesters: Semester[];
@@ -129,61 +131,15 @@ export const useAcademicStore = create<AcademicState>()(
   },
 
   removeEntriesBySubject: (subjectId) => {
-    set((state) => {
-      const newGradeEntries = state.gradeEntries.filter((e) => e.subjectId !== subjectId);
-      
-      const newSemesters = state.semesters.map((sem) => {
-        if (!sem.sgpaSubjects) return sem;
-        
-        const originalLength = sem.sgpaSubjects.length;
-        const newSgpaSubjects = sem.sgpaSubjects.filter((s) => s.id !== subjectId);
-        
-        if (newSgpaSubjects.length === originalLength) return sem; // No change
-        
-        let pts = 0;
-        let evalCreds = 0;
-        let allCreds = 0;
-        let bCount = 0;
-        let bCreds = 0;
-
-        newSgpaSubjects.forEach(sub => {
-          const c = parseFloat(sub.credits) || 0;
-          const gp = parseFloat(sub.gradePoint) || 0;
-          const marks = parseFloat(sub.totalMarks) || 0;
-          
-          allCreds += c;
-          
-          const hasEnteredData = sub.totalMarks !== '' || sub.gradePoint !== '';
-          if (c > 0 && hasEnteredData) {
-            evalCreds += c;
-            pts += (gp * c);
-            
-            // Assume 40 is passing mark fallback if we don't fetch settings
-            const isBacklogByMarks = marks > 0 && marks < 40;
-            const isBacklogByGrade = gp === 0;
-            
-            if (isBacklogByMarks || isBacklogByGrade) {
-              bCount++;
-              bCreds += c;
-            }
-          }
-        });
-        
-        return {
-          ...sem,
-          sgpaSubjects: newSgpaSubjects,
-          sgpa: evalCreds > 0 ? Math.round((pts / evalCreds) * 100) / 100 : 0.0,
-          totalCredits: allCreds,
-          backlogCount: bCount,
-          backlogCredits: bCreds
-        };
-      });
-
-      return {
-        gradeEntries: newGradeEntries,
-        semesters: newSemesters,
-      };
-    });
+    const { passingMarks } = useSettingsStore.getState();
+    set((state) => ({
+      gradeEntries: state.gradeEntries.filter((e) => e.subjectId !== subjectId),
+      semesters: state.semesters.map((semester) => {
+        const rows = semester.sgpaSubjects?.filter((row) => row.id !== subjectId);
+        if (!rows || rows.length === semester.sgpaSubjects?.length) return semester;
+        return { ...semester, sgpaSubjects: rows, ...summarizeScorecard(rows, passingMarks) };
+      }),
+    }));
   },
 
   getSGPA: (semesterId) => {
@@ -207,12 +163,13 @@ export const useAcademicStore = create<AcademicState>()(
           return { sgpa, credits };
         }
         
-        // Otherwise use manual entry if it exists
-        if (sem.totalCredits && sem.totalCredits > 0) {
+        // Otherwise use manual entry if it exists. A semester without any result yet is not a 0.
+        const hasResult = sem.sgpa != null && (!sem.sgpaSubjects?.length || hasGradedCourse(sem.sgpaSubjects));
+        if (hasResult && sem.totalCredits && sem.totalCredits > 0) {
           // Weight for CGPA MUST be total registered credits.
           // Do not subtract backlog credits here, otherwise CGPA inflates incorrectly.
           const credits = sem.totalCredits;
-          return { sgpa: sem.sgpa || 0, credits };
+          return { sgpa: sem.sgpa ?? 0, credits };
         }
         return { sgpa: 0, credits: 0 };
       })

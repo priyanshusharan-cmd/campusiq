@@ -2,6 +2,7 @@
 
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { useMemo } from 'react';
 import type { Subject, ID, SubjectType } from '@/types';
 import { generateId, generateShortName } from '@/types';
 import { colorFromString } from '@/theme';
@@ -152,12 +153,13 @@ export const useSubjectStore = create<SubjectState>()(
             
             if (currentAcademicSem?.sgpaSubjects && currentAcademicSem.sgpaSubjects.length > 0) {
               const currentState = useSubjectStore.getState();
-              currentAcademicSem.sgpaSubjects.forEach((sgpaSub: any) => {
+              currentAcademicSem.sgpaSubjects.forEach((sgpaSub) => {
                 if (!sgpaSub.name || !sgpaSub.name.trim()) return;
+                const credits = parseFloat(sgpaSub.credits);
                 currentState.addSubject({
                   name: sgpaSub.name,
                   code: sgpaSub.code || '',
-                  credits: parseFloat(sgpaSub.credits) || 3,
+                  credits: Number.isNaN(credits) ? undefined : credits, // 0 is a real value: a non-credit course
                   semesterId: semStr,
                 });
               });
@@ -169,19 +171,23 @@ export const useSubjectStore = create<SubjectState>()(
   )
 );
 
+const filterBySemester = (subjects: Subject[], semesterNumber: number) =>
+  subjects.filter((subject) => subject.semesterId === semesterNumber.toString());
+
 // Returns subjects for the CURRENT semester only (based on profile.currentSemester)
 export const useActiveSubjects = () => {
-  const subjects = useSubjectStore(s => s.subjects);
-  const profile = useProfileStore(s => s.profile);
-  const currentSemNum = profile?.currentSemester || 1;
-  const currentSemStr = currentSemNum.toString();
-  
-  // ONLY return subjects whose semesterId matches the current semester number string
-  return subjects.filter(s => s.semesterId === currentSemStr);
+  const currentSemester = useProfileStore((s) => s.profile?.currentSemester) || 1;
+  return useSubjectsForSemester(currentSemester);
 };
+
+/** The current semester's subjects, for use outside components. */
+export function getActiveSubjects(): Subject[] {
+  const currentSemester = useProfileStore.getState().profile?.currentSemester || 1;
+  return filterBySemester(useSubjectStore.getState().subjects, currentSemester);
+}
 
 // Returns subjects for a SPECIFIC semester number (used by grade tracker)
 export const useSubjectsForSemester = (semesterNumber: number) => {
-  const subjects = useSubjectStore(s => s.subjects);
-  return subjects.filter(s => s.semesterId === semesterNumber.toString());
+  const subjects = useSubjectStore((s) => s.subjects);
+  return useMemo(() => filterBySemester(subjects, semesterNumber), [subjects, semesterNumber]);
 };

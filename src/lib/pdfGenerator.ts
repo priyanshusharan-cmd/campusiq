@@ -1,46 +1,58 @@
 import * as Print from '@/platform/print';
 import * as Sharing from '@/platform/sharing';
 import type { Semester, Subject, GradeScheme } from '@/types';
-import { calculateTotalSubjectScore, getGradeBoundary, convertLegacyToComponents } from './gradingEngine';
+import type { GradingSettings } from './gradeUtils';
+import {
+  calculateTotalSubjectScore,
+  getSubjectComponents,
+  getSubjectGrade,
+  projectSubjectScore,
+} from './gradingEngine';
+import { projectSgpa, type SgpaProjection } from './sgpaProjection';
 
 interface PDFReportData {
   semester: Semester;
   subjects: Subject[];
   scheme: GradeScheme;
+  /** The student's marking scheme, for subjects saved without their own components. */
+  settings?: GradingSettings;
 }
 
-export async function generatePDFReport({ semester, subjects, scheme }: PDFReportData) {
-  let tableRows = '';
-  let totalCredits = 0;
-  let totalPoints = 0;
+const ASSUMPTIONS: Record<SgpaProjection['basis'], string> = {
+  final: 'Every assessment is marked.',
+  targets: 'Assumes your target marks. Other pending assessments follow your marks so far.',
+  pace: 'Assumes pending assessments go like the ones already marked.',
+  none: 'Add marks or targets to get an estimate.',
+};
 
-  subjects.forEach(subject => {
-    const components = subject.components || convertLegacyToComponents(subject.cieMarks, subject.aatMarks, subject.labInternalMarks);
-    
-    // Using current scores or max possible if predicted? Let's assume current for now.
-    // For a true "predictor", we might want to show both or max achievable. 
-    // We will show current projected grade.
-    const score = calculateTotalSubjectScore(components, false);
-    const maxPossible = components.reduce((sum, c) => sum + c.weight, 0) || 100;
-    const percentage = maxPossible > 0 ? Math.round((score / maxPossible) * 100) : 0;
-    const boundary = getGradeBoundary(scheme, percentage);
-    
-    totalCredits += subject.credits;
-    totalPoints += (boundary.gradePoints * subject.credits);
+const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (character) => HTML_ESCAPES[character]);
 
-    tableRows += `
+function describeAssumption({ basis, includedSubjects, totalSubjects }: SgpaProjection): string {
+  const isPartial = includedSubjects > 0 && includedSubjects < totalSubjects;
+  return isPartial ? `${ASSUMPTIONS[basis]} Based on ${includedSubjects} of ${totalSubjects} subjects.` : ASSUMPTIONS[basis];
+}
+
+function renderSubjectRow(subject: Subject, scheme: GradeScheme, settings?: GradingSettings): string {
+  const components = getSubjectComponents(subject, settings);
+  const projection = projectSubjectScore(components, subject.targetMarks);
+  const grade = projection && getSubjectGrade(components, projection.score, scheme);
+  return `
       <tr>
-        <td>${subject.code}</td>
-        <td>${subject.name}</td>
+        <td>${escapeHtml(subject.code)}</td>
+        <td>${escapeHtml(subject.name)}</td>
         <td>${subject.credits}</td>
-        <td>${score.toFixed(1)}</td>
-        <td style="font-weight: bold; color: #4F46E5;">${boundary.gradeLetter}</td>
-        <td>${boundary.gradePoints}</td>
+        <td>${calculateTotalSubjectScore(components).toFixed(1)}</td>
+        <td style="font-weight: bold; color: #4F46E5;">${grade ? escapeHtml(grade.gradeLetter) : '–'}</td>
+        <td>${grade ? grade.gradePoints : '–'}</td>
       </tr>
     `;
-  });
+}
 
-  const sgpa = totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : '0.00';
+export async function generatePDFReport({ semester, subjects, scheme, settings }: PDFReportData) {
+  const projection = projectSgpa({ subjects, scheme, settings });
+  const tableRows = subjects.map((subject) => renderSubjectRow(subject, scheme, settings)).join('');
+  const totalCredits = subjects.reduce((sum, subject) => sum + subject.credits, 0);
 
   const htmlContent = `
     <!DOCTYPE html>
@@ -125,12 +137,13 @@ export async function generatePDFReport({ semester, subjects, scheme }: PDFRepor
     <body>
       <div class="header">
         <h1>CampusIQ Performance Report</h1>
-        <p>${semester.name} • Scheme: ${scheme.name}</p>
+        <p>${escapeHtml(semester.name)} • Scheme: ${escapeHtml(scheme.name)}</p>
       </div>
 
       <div class="summary-box">
         <h2>Predicted SGPA</h2>
-        <div class="sgpa">${sgpa}</div>
+        <div class="sgpa">${projection.value?.toFixed(2) ?? '–'}</div>
+        <p style="margin-top: 8px; color: #4F46E5;">${describeAssumption(projection)}</p>
         <p style="margin-top: 8px; color: #4F46E5;">Total Credits: ${totalCredits}</p>
       </div>
 
@@ -140,8 +153,8 @@ export async function generatePDFReport({ semester, subjects, scheme }: PDFRepor
             <th>Code</th>
             <th>Subject</th>
             <th>Credits</th>
-            <th>Score</th>
-            <th>Grade</th>
+            <th>Marks so far</th>
+            <th>Predicted grade</th>
             <th>Points</th>
           </tr>
         </thead>

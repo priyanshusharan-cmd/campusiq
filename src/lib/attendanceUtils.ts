@@ -1,33 +1,24 @@
-// Campora — Attendance Calculation Utilities
+// CampusIQ — Attendance calculations
 
 import { DEFAULTS } from '@/constants';
-import { parseISO, eachDayOfInterval, format, startOfMonth } from 'date-fns';
-import type { TimetableEntry, DayOfWeek, ID } from '@/types';
-import { calcCanMiss as pureCalcCanMiss } from './pureAttendanceUtils';
+import type { DayEvents, ID, TimetableEntry } from '@/types';
+import * as pure from './pureAttendanceUtils';
+import { hasClassEnded, listClassesToDate } from './schedule';
 
-// Calculate attendance percentage
+/** Percentage to two decimals. No classes yet counts as 100. */
 export function calcAttendancePercentage(present: number, total: number): number {
   if (total === 0) return 100;
-  return Math.round((present / total) * 10000) / 100; // 2 decimal places
+  return Math.round((present / total) * 10000) / 100;
 }
 
-// Calculate how many more classes can be missed while staying at/above target
+/** How many more classes can be missed while staying at or above the target. */
 export function calcCanMiss(present: number, total: number, target: number = DEFAULTS.attendanceTarget): number {
-  return pureCalcCanMiss(present, total, target);
+  return pure.calcCanMiss(present, total, target);
 }
 
-// Calculate how many consecutive classes need to be attended to reach target
+/** How many classes in a row must be attended to reach the target. */
 export function calcNeedToAttend(present: number, total: number, target: number = DEFAULTS.attendanceTarget): number {
-  if (total === 0) return 0;
-  const current = (present / total) * 100;
-  if (current >= target) return 0;
-
-  if (target >= 100) {
-    return Infinity;
-  }
-
-  const needed = Math.ceil((target * total - present * 100) / (100 - target));
-  return Math.max(0, needed);
+  return pure.calcNeedToAttend(present, total, target);
 }
 
 export function simulateAttendance(
@@ -52,76 +43,90 @@ export function simulateAttending(
   return { newPercentage, newTotal, newPresent };
 }
 
+/**
+ * - `new`: no classes counted yet
+ * - `safe`: two or more misses left
+ * - `last`: exactly one miss left
+ * - `locked`: at or above the target, but the next miss goes below it
+ * - `recover`: below the target
+ */
+export type SkipKind = 'safe' | 'last' | 'recover' | 'locked' | 'new';
+
+export interface SkipVerdict {
+  kind: SkipKind;
+  /** Infinity for a 0% target. */
+  canMiss: number;
+  /** Infinity when the target can no longer be reached. */
+  needToAttend: number;
+  /** Not meaningful while `kind` is `new`. */
+  percentage: number;
+  /** The percentage after missing one more class. */
+  ifSkipped: number;
+}
+
+export interface AttendanceCount {
+  present: number;
+  total: number;
+  target: number;
+}
+
+function getSkipKind(total: number, canMiss: number, needToAttend: number): SkipKind {
+  if (total === 0) return 'new';
+  if (needToAttend > 0) return 'recover';
+  if (canMiss === 0) return 'locked';
+  return canMiss === 1 ? 'last' : 'safe';
+}
+
+/** The answer to "can I skip the next class?". */
+export function getSkipVerdict({ present, total, target }: AttendanceCount): SkipVerdict {
+  const canMiss = calcCanMiss(present, total, target);
+  const needToAttend = calcNeedToAttend(present, total, target);
+  return {
+    kind: getSkipKind(total, canMiss, needToAttend),
+    canMiss,
+    needToAttend,
+    percentage: calcAttendancePercentage(present, total),
+    ifSkipped: calcAttendancePercentage(present, total + 1),
+  };
+}
+
+const countClasses = (count: number) => (count === 1 ? '1 class' : `${count} classes`);
+
 export function getAttendanceInsight(
   present: number,
   total: number,
   target: number = DEFAULTS.attendanceTarget
 ): string {
-  if (total === 0) return 'Start marking attendance to see insights.';
+  const { kind, canMiss, needToAttend, percentage } = getSkipVerdict({ present, total, target });
 
-  const percentage = calcAttendancePercentage(present, total);
-  const canMiss = calcCanMiss(present, total, target);
-  const needToAttend = calcNeedToAttend(present, total, target);
-
-  if (needToAttend === Infinity) {
-    return `A 100% target means you can never miss a class from here on — every remaining class counts.`;
+  switch (kind) {
+    case 'new':
+      return 'No classes counted yet.';
+    case 'recover':
+      return Number.isFinite(needToAttend)
+        ? `You are at ${percentage}%. Attend the next ${countClasses(needToAttend)} to reach ${target}%.`
+        : `You are at ${percentage}%. You can no longer reach ${target}%, so every class counts.`;
+    case 'locked':
+      return `You are at ${percentage}%. Missing the next class takes you below ${target}%.`;
+    case 'last':
+    case 'safe':
+      return Number.isFinite(canMiss)
+        ? `You are at ${percentage}%. You can miss ${countClasses(canMiss)} and stay at or above ${target}%.`
+        : `You are at ${percentage}%. Your target is ${target}%, so there is no limit on misses.`;
   }
-
-  if (percentage >= 95) {
-    return `Outstanding! You can miss ${canMiss} more classes and still be well above ${target}%.`;
-  }
-  if (percentage >= target) {
-    if (canMiss > 0) {
-      return `Great! You can miss ${canMiss} more class${canMiss > 1 ? 'es' : ''} and maintain ${target}%.`;
-    }
-    return `You're exactly at ${target}%. Don't miss the next class!`;
-  }
-  if (needToAttend > 0) {
-    return `Attend the next ${needToAttend} class${needToAttend > 1 ? 'es' : ''} to reach ${target}%.`;
-  }
-  return `Your attendance is at ${percentage.toFixed(1)}%. Focus on improving it.`;
 }
 
-// Get all scheduled classes from start date to today
+/** Classes of a subject that are over, from the semester start. Holidays and exam days are left out. */
 export function getPastScheduledClasses(
   subjectId: ID,
   timetableEntries: TimetableEntry[],
-  events: Record<string, string>,
+  events: DayEvents,
   semesterStartDate?: string,
-  semesterEndDate?: string
+  semesterEndDate?: string,
+  now: Date = new Date()
 ): { dateStr: string; entryId: ID }[] {
-  const today = new Date();
-  
-  // Default to 1st of current month if no start date provided
-  const start = semesterStartDate ? parseISO(semesterStartDate) : startOfMonth(today);
-  
-  let end = today;
-  if (semesterEndDate) {
-    const semEnd = parseISO(semesterEndDate);
-    // Only use semester end date if it's in the past (semester is over)
-    end = semEnd < today ? semEnd : today;
-  }
-
-  if (start > end) return [];
-
-  const dates = eachDayOfInterval({ start, end });
-  const result: { dateStr: string; entryId: ID }[] = [];
-
-  const subjectEntries = timetableEntries.filter(e => e.subjectId === subjectId);
-
-  dates.forEach(d => {
-    const dateStr = format(d, 'yyyy-MM-dd');
-    if (events[dateStr] === 'holiday' || events[dateStr] === 'exam') return;
-
-    const jsDay = d.getDay(); // 0=Sun
-    const dayOfWeek = ((jsDay + 6) % 7) as DayOfWeek; // 0=Mon
-
-    // Find all entries for this subject on this day of week
-    const dayEntries = subjectEntries.filter(e => e.dayOfWeek === dayOfWeek);
-    dayEntries.forEach(entry => {
-      result.push({ dateStr, entryId: entry.id });
-    });
-  });
-
-  return result;
+  const subjectEntries = timetableEntries.filter((entry) => entry.subjectId === subjectId);
+  return listClassesToDate(subjectEntries, now, { semester: { semesterStartDate, semesterEndDate }, events })
+    .filter(({ date, entry }) => hasClassEnded(entry, date, now))
+    .map(({ date, entry }) => ({ dateStr: date, entryId: entry.id }));
 }

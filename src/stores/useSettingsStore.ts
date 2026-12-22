@@ -5,6 +5,7 @@ import { aiDefaults } from '@/platform/aiDefaults';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { ThemeMode } from '@/theme';
+import type { WebLayoutMode } from '@/platform/webLayout';
 import { DEFAULTS } from '@/constants';
 import { zustandStorage } from './storage';
 
@@ -39,6 +40,8 @@ interface SettingsState {
   // Appearance
   theme: ThemeMode;
   accentColor: string;
+  /** Web only: 'phone' keeps the phone column on large screens. */
+  webLayout: WebLayoutMode;
 
   // Academic
   attendanceTarget: number;
@@ -100,6 +103,7 @@ interface SettingsState {
   // Actions
   setTheme: (theme: ThemeMode) => void;
   setAccentColor: (color: string) => void;
+  setWebLayout: (mode: WebLayoutMode) => void;
   setWeekStartsOn: (day: 0 | 1) => void;
   setAttendanceTarget: (target: number) => void;
   setCollegeTimings: (start: string, end: string) => void;
@@ -130,6 +134,7 @@ interface SettingsState {
 const initialState = {
   theme: 'system' as ThemeMode,
   accentColor: '#7C5CFC',
+  webLayout: 'auto' as WebLayoutMode,
   attendanceTarget: DEFAULTS.attendanceTarget,
   weekStartsOn: 0 as const,
   collegeStartTime: '08:00',
@@ -188,6 +193,8 @@ export const useSettingsStore = create<SettingsState>()(
       setTheme: (theme) => set({ theme }),
       
       setAccentColor: (color) => set({ accentColor: color }),
+
+      setWebLayout: (mode) => set({ webLayout: mode }),
       
       setWeekStartsOn: (day) => set({ weekStartsOn: day }),
 

@@ -17,18 +17,37 @@ function load(path, dependencies) {
   return exports;
 }
 
-test('desktop screen measurements use phone width while retaining height and scale', () => {
-  const size = { width: 1440, height: 900, scale: 2, fontScale: 1 };
-  const dimensions = load('src/platform/dimensions.web.ts', {
+const webLayout = load('src/platform/webLayout.ts', {});
+
+function loadDimensions(size, settings) {
+  const useSettingsStore = Object.assign(select => select(settings), { getState: () => settings });
+  return load('src/platform/dimensions.web.ts', {
     'react-native': { Dimensions: { get: () => size }, useWindowDimensions: () => size },
-    './webLayout': { APP_WIDTH: 430 },
+    '@/stores/useSettingsStore': { useSettingsStore },
+    './webLayout': webLayout,
   });
-  assert.equal(dimensions.Dimensions.get('window').width, 430);
-  assert.equal(dimensions.useWindowDimensions().width, 430);
-  assert.equal(dimensions.useWindowDimensions().height, 900);
-  assert.equal(dimensions.useWindowDimensions().scale, 2);
-  size.width = 390;
-  assert.equal(dimensions.useWindowDimensions().width, 390);
+}
+
+test('laptops get the full window, or a phone column when the student prefers it', () => {
+  const size = { width: 1440, height: 900, scale: 2, fontScale: 1 };
+  const desktop = loadDimensions(size, { webLayout: 'auto' });
+  assert.equal(desktop.Dimensions.get('window').width, 1440);
+  assert.equal(desktop.useWindowDimensions().width, 1440);
+
+  const phone = loadDimensions(size, { webLayout: 'phone' });
+  assert.equal(phone.Dimensions.get('window').width, 430);
+  assert.equal(phone.useWindowDimensions().width, 430);
+  assert.equal(phone.useWindowDimensions().height, 900);
+  assert.equal(phone.useWindowDimensions().scale, 2);
+});
+
+test('phones and tablets always use their own width', () => {
+  for (const mode of ['auto', 'phone']) {
+    for (const width of [320, 390, 768]) {
+      assert.equal(loadDimensions({ width, height: 844 }, { webLayout: mode }).useWindowDimensions().width, width);
+      assert.equal(webLayout.usesDesktopLayout(width, mode), false);
+    }
+  }
 });
 
 test('closed drawer never mounts menu content outside the phone viewport', () => {

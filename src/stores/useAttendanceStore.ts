@@ -3,10 +3,12 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { useMemo } from 'react';
-import type { AttendanceRecord, AttendanceStatus, SubjectAttendance, ID } from '@/types';
-import { generateId, getAttendanceStatus } from '@/types';
-import { calcAttendancePercentage, calcCanMiss, calcNeedToAttend, getPastScheduledClasses } from '@/lib/attendanceUtils';
-import { useSubjectStore, useActiveSubjects } from './useSubjectStore';
+import type { AttendanceRecord, AttendanceStatus, SubjectAttendance, ID, TimetableEntry } from '@/types';
+import { generateId } from '@/types';
+import { getClassesOnDate } from '@/lib/schedule';
+import { findClassRecord, summarizeOverallAttendance, summarizeSubjectAttendance, type OverallAttendance } from '@/lib/subjectAttendance';
+import { getActiveSubjects, useActiveSubjects } from './useSubjectStore';
+import { useCurrentMinute } from './useCurrentMinute';
 import { useSettingsStore } from './useSettingsStore';
 import { useTimetableStore } from './useTimetableStore';
 import { useProfileStore } from './useProfileStore';
@@ -17,6 +19,8 @@ interface AttendanceState {
   markAttendance: (subjectId: ID, date: string, status: AttendanceStatus, timetableEntryId?: ID) => void;
   updateRecord: (id: ID, status: AttendanceStatus) => void;
   removeRecord: (id: ID) => void;
+  /** Removes the mark of one class on one date. It then counts as attended once it is over. */
+  clearClassMark: (subjectId: ID, date: string, timetableEntryId: ID) => void;
   removeRecordsBySubject: (subjectId: ID) => void;
   removeRecordsByDate: (date: string) => void;
   getRecordsBySubject: (subjectId: ID) => AttendanceRecord[];
@@ -29,22 +33,28 @@ interface AttendanceState {
   clearRecords: () => void;
 }
 
+/** This semester's classes on a date, including those a holiday or exam day replaces. */
+function getActiveClassesOnDate(date: string): TimetableEntry[] {
+  const activeSubjectIds = new Set(getActiveSubjects().map((subject) => subject.id));
+  const { entries } = useTimetableStore.getState();
+  const semester = useProfileStore.getState().profile;
+  return getClassesOnDate(entries, date, { semester }).filter((entry) => activeSubjectIds.has(entry.subjectId));
+}
+
 export const useAttendanceStore = create<AttendanceState>()(
   persist(
     (set, get) => ({
   records: [],
 
   markAttendance: (subjectId, date, status, timetableEntryId) => {
-    // Check if already marked for this entry on this date
-    const existing = get().records.find(
-      (r) => r.subjectId === subjectId && r.date === date && r.timetableEntryId === timetableEntryId
-    );
+    const { entries } = useTimetableStore.getState();
+    const existing = findClassRecord(subjectId, { dateStr: date, entryId: timetableEntryId }, { entries, records: get().records });
 
     if (existing) {
       // Update existing record
       set((state) => ({
         records: state.records.map((r) =>
-          r.id === existing.id ? { ...r, status, markedAt: new Date() } : r
+          r.id === existing.id ? { ...r, timetableEntryId, status, markedAt: new Date() } : r
         ),
       }));
     } else {
@@ -73,6 +83,12 @@ export const useAttendanceStore = create<AttendanceState>()(
     set((state) => ({ records: state.records.filter((r) => r.id !== id) }));
   },
 
+  clearClassMark: (subjectId, date, timetableEntryId) => {
+    const { entries } = useTimetableStore.getState();
+    const record = findClassRecord(subjectId, { dateStr: date, entryId: timetableEntryId }, { entries, records: get().records });
+    if (record) get().removeRecord(record.id);
+  },
+
   removeRecordsBySubject: (subjectId) => {
     set((state) => ({ records: state.records.filter((r) => r.subjectId !== subjectId) }));
   },
@@ -93,72 +109,21 @@ export const useAttendanceStore = create<AttendanceState>()(
     return get().records.some((r) => r.date === date && r.timetableEntryId === timetableEntryId);
   },
 
-  // Mark attendance for ALL subjects that have timetable entries on the given date's day-of-week
   markBulkAttendance: (date, status) => {
-    const { useTimetableStore } = require('./useTimetableStore');
-    const { useSubjectStore } = require('./useSubjectStore');
-    const entries = useTimetableStore.getState().entries;
-    const subjects = useSubjectStore.getState().subjects;
-
-    // Determine day of week from the date string
-    const d = new Date(date + 'T12:00:00');
-    const jsDay = d.getDay(); // 0=Sun
-    const dayOfWeek = (jsDay + 6) % 7; // Convert to 0=Mon format
-
-    // Find all timetable entries for this day of week
-    const dayEntries = entries.filter((e: any) => e.dayOfWeek === dayOfWeek);
-
-    // For each entry, mark attendance
-    dayEntries.forEach((entry: any) => {
-      const subject = subjects.find((s: any) => s.id === entry.subjectId);
-      if (subject) {
-        get().markAttendance(entry.subjectId, date, status, entry.id);
-      }
+    getActiveClassesOnDate(date).forEach((entry) => {
+      get().markAttendance(entry.subjectId, date, status, entry.id);
     });
   },
 
-  // Mark a day as holiday for all subjects + set timetable event
   markDayAsHoliday: (date) => {
-    const { useTimetableStore } = require('./useTimetableStore');
-    const entries = useTimetableStore.getState().entries;
-
-    // Set the timetable event
     useTimetableStore.getState().setEvent(date, 'holiday');
-
-    // Determine day of week from the date string
-    const d = new Date(date + 'T12:00:00');
-    const jsDay = d.getDay();
-    const dayOfWeek = (jsDay + 6) % 7;
-
-    // Find all timetable entries for this day of week
-    const dayEntries = entries.filter((e: any) => e.dayOfWeek === dayOfWeek);
-
-    // Mark holiday for each entry's subject
-    dayEntries.forEach((entry: any) => {
-      get().markAttendance(entry.subjectId, date, 'holiday', entry.id);
-    });
+    get().markBulkAttendance(date, 'holiday');
   },
 
-  // Mark a day as exam for all subjects + set timetable event
+  // Regular classes do not take place on an exam day.
   markDayAsExam: (date) => {
-    const { useTimetableStore } = require('./useTimetableStore');
-    const entries = useTimetableStore.getState().entries;
-
-    // Set the timetable event
     useTimetableStore.getState().setEvent(date, 'exam');
-
-    // Determine day of week from the date string
-    const d = new Date(date + 'T12:00:00');
-    const jsDay = d.getDay();
-    const dayOfWeek = (jsDay + 6) % 7;
-
-    // Find all timetable entries for this day of week
-    const dayEntries = entries.filter((e: any) => e.dayOfWeek === dayOfWeek);
-
-    // Mark cancelled for each entry's subject
-    dayEntries.forEach((entry: any) => {
-      get().markAttendance(entry.subjectId, date, 'cancelled', entry.id);
-    });
+    get().markBulkAttendance(date, 'cancelled');
   },
 
   loadRecords: (records) => set({ records }),
@@ -176,68 +141,22 @@ export const useAttendanceStore = create<AttendanceState>()(
 export function useSubjectAttendance(): SubjectAttendance[] {
   const records = useAttendanceStore((s) => s.records);
   const subjects = useActiveSubjects();
-  const target = useSettingsStore((s) => s.attendanceTarget);
-  const timetableEntries = useTimetableStore((s) => s.entries);
+  const defaultTarget = useSettingsStore((s) => s.attendanceTarget);
+  const entries = useTimetableStore((s) => s.entries);
   const events = useTimetableStore((s) => s.events);
-  const profile = useProfileStore((s) => s.profile);
+  const semester = useProfileStore((s) => s.profile);
+  const now = useCurrentMinute();
 
-  return useMemo(() => {
-    return subjects.map((subject) => {
-      const subjectRecords = records.filter((r) => r.subjectId === subject.id);
-      const explicitPresent = subjectRecords.filter((r) => r.status === 'present').length;
-      const absent = subjectRecords.filter((r) => r.status === 'absent').length;
-      const cancelled = subjectRecords.filter((r) => r.status === 'cancelled').length;
-      const holiday = subjectRecords.filter((r) => r.status === 'holiday').length;
-
-      // Calculate Assumed Present
-      const pastScheduled = getPastScheduledClasses(subject.id, timetableEntries, events, profile?.semesterStartDate);
-      let assumedPresent = 0;
-      
-      for (const scheduled of pastScheduled) {
-        const hasRecord = subjectRecords.some(r => r.date === scheduled.dateStr && r.timetableEntryId === scheduled.entryId);
-        if (!hasRecord) assumedPresent++;
-      }
-
-      const present = explicitPresent + assumedPresent;
-      const totalClasses = present + absent; // Only count present + absent for percentage
-      const percentage = calcAttendancePercentage(present, totalClasses);
-      
-      // Subject specific target falls back to global target
-      const effectiveTarget = subject.attendanceTarget ?? target;
-      
-      const canMiss = calcCanMiss(present, totalClasses, effectiveTarget);
-      const needToAttend = calcNeedToAttend(present, totalClasses, effectiveTarget);
-
-      return {
-        subjectId: subject.id,
-        subjectName: subject.name,
-        subjectShortName: subject.shortName,
-        subjectColor: subject.color,
-        totalClasses,
-        present,
-        absent,
-        cancelled,
-        holiday,
-        percentage,
-        canMiss,
-        needToAttend,
-        target: effectiveTarget,
-        status: getAttendanceStatus(percentage, effectiveTarget),
-      };
-    });
-  }, [records, subjects, timetableEntries, events, profile?.semesterStartDate, target]);
+  return useMemo(
+    () => subjects.map((subject) =>
+      summarizeSubjectAttendance(subject, defaultTarget, { entries, records, events, semester, now })),
+    [subjects, defaultTarget, entries, records, events, semester, now]
+  );
 }
 
 // Get overall attendance
-export function useOverallAttendance() {
-  const subjectStats = useSubjectAttendance();
+export function useOverallAttendance(): OverallAttendance {
+  const subjects = useSubjectAttendance();
   const target = useSettingsStore((s) => s.attendanceTarget);
-
-  const present = subjectStats.reduce((sum, s) => sum + s.present, 0);
-  const absent = subjectStats.reduce((sum, s) => sum + s.absent, 0);
-  const total = present + absent;
-  const percentage = calcAttendancePercentage(present, total);
-  const canMiss = calcCanMiss(present, total, target);
-
-  return { present, absent, total, percentage, canMiss };
+  return useMemo(() => summarizeOverallAttendance(subjects, target), [subjects, target]);
 }

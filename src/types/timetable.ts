@@ -14,6 +14,18 @@ export interface TimetableEntry {
   color?: string; // Optional custom color for the class
 }
 
+/** A day without regular classes. */
+export type DayEvent = 'holiday' | 'exam';
+
+/** Day events by date, "YYYY-MM-DD". */
+export type DayEvents = Record<string, DayEvent>;
+
+/** First and last day of classes, "YYYY-MM-DD". A profile can be passed as is. */
+export interface SemesterBounds {
+  semesterStartDate?: string;
+  semesterEndDate?: string;
+}
+
 // Enriched entry with subject data (used in UI)
 export interface TimetableEntryWithSubject extends TimetableEntry {
   subjectName: string;

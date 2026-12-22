@@ -3,18 +3,16 @@
 
 import { format } from 'date-fns';
 
+export { timeToMinutes } from '@/lib/schedule';
+
 /**
  * Handles time input text changes with auto-colon insertion.
+ * AM and PM are kept: without them "2:30 PM" would be saved as 2:30 in the morning.
  */
 export function handleTimeInputChange(text: string, currentVal: string): string {
-  let cleaned = text.replace(/[^0-9:]/g, '');
-  if (text.length < currentVal.length) {
-    return cleaned;
-  }
-  if (cleaned.length === 2 && !cleaned.includes(':')) {
-    cleaned += ':';
-  }
-  return cleaned;
+  const cleaned = text.replace(/[^0-9:apm ]/gi, '');
+  const isTyping = text.length >= currentVal.length;
+  return isTyping && /^\d{2}$/.test(cleaned) ? `${cleaned}:` : cleaned;
 }
 
 /**
@@ -23,11 +21,12 @@ export function handleTimeInputChange(text: string, currentVal: string): string 
  */
 export function parseTimeInput(text: string): Date | null {
   if (!text) return null;
-  const match = text.trim().match(/^(\d{1,2}):?(\d{2})?\s*(AM|PM|am|pm)?$/);
+  const match = text.trim().match(/^(\d{1,2}):?(\d{2})?\s*([AP]M)?$/i);
   if (!match) return null;
   let [, hStr, mStr, ampm] = match;
   let h = parseInt(hStr, 10);
   let m = parseInt(mStr || '0', 10);
+  if (h > 23 || m > 59) return null; // setHours would roll 25:00 or 9:75 over into another time
   if (ampm) {
     ampm = ampm.toUpperCase();
     if (ampm === 'PM' && h < 12) h += 12;
@@ -43,30 +42,6 @@ export function parseTimeInput(text: string): Date | null {
  */
 export function formatTime(time: Date | null): string {
   return time ? format(time, 'hh:mm a') : '';
-}
-
-/**
- * Converts a time string (HH:MM or hh:mm AM/PM) into total minutes from midnight.
- */
-export function timeToMinutes(timeStr: string): number {
-  if (!timeStr) return 0;
-  let h = 0, m = 0;
-  if (timeStr.toLowerCase().includes('m')) { 
-    const match = timeStr.trim().match(/^(\d{1,2}):?(\d{2})?\s*(AM|PM|am|pm)?$/);
-    if (match) {
-      let [, hStr, mStr, ampm] = match;
-      h = parseInt(hStr, 10);
-      m = parseInt(mStr || '0', 10);
-      ampm = ampm?.toUpperCase();
-      if (ampm === 'PM' && h < 12) h += 12;
-      if (ampm === 'AM' && h === 12) h = 0;
-    }
-  } else {
-    const parts = timeStr.split(':');
-    h = parseInt(parts[0], 10) || 0;
-    m = parseInt(parts[1], 10) || 0;
-  }
-  return h * 60 + m;
 }
 
 /**

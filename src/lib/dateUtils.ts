@@ -1,6 +1,7 @@
 // Campora — Date Utilities
 
-import { format, formatDistanceToNowStrict, differenceInDays, differenceInHours, differenceInMinutes, isToday, isTomorrow, isYesterday, parseISO, startOfWeek, addDays, isBefore, isAfter, startOfDay } from 'date-fns';
+import { format, formatDistanceStrict, differenceInCalendarDays, differenceInHours, differenceInMinutes, isToday, isTomorrow, isYesterday, parseISO, startOfWeek, addDays, isBefore, startOfDay } from 'date-fns';
+import { timeToMinutes, toDateString } from './schedule';
 
 // Get time-aware greeting
 export function getGreeting(): string {
@@ -50,49 +51,54 @@ export function formatDateShort(dateStr: string): string {
   return format(parseISO(dateStr), 'EEE, MMM d');
 }
 
-// Get relative time string
-export function getRelativeTime(dateStr: string): string {
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** "Today", "Tomorrow", "in 3 days" or "2 days ago". Close times today are given in hours or minutes. */
+export function getRelativeTime(dateStr: string, now: Date = new Date()): string {
   const date = parseISO(dateStr);
-  const now = new Date();
+  const days = differenceInCalendarDays(date, now);
 
-  if (isBefore(date, now)) {
-    return formatDistanceToNowStrict(date, { addSuffix: true });
-  }
-
-  const days = differenceInDays(date, now);
+  if (days === 0 && DATE_ONLY.test(dateStr)) return 'Today';
+  if (isBefore(date, now)) return formatDistanceStrict(date, now, { addSuffix: true });
   if (days === 0) {
     const hours = differenceInHours(date, now);
-    if (hours === 0) {
-      const mins = differenceInMinutes(date, now);
-      return `in ${mins} min`;
-    }
-    return `in ${hours}h`;
+    return hours === 0 ? `in ${differenceInMinutes(date, now)} min` : `in ${hours}h`;
   }
   if (days === 1) return 'Tomorrow';
   if (days < 7) return `in ${days} days`;
   return format(date, 'MMM d');
 }
 
-// Get countdown for exams
-export function getCountdown(dateStr: string): { days: number; hours: number; minutes: number; isPast: boolean } {
-  const target = parseISO(dateStr);
-  const now = new Date();
-
-  if (isBefore(target, now)) {
-    return { days: 0, hours: 0, minutes: 0, isPast: true };
+/**
+ * Time left until an exam. With only a date, `days` counts calendar days and the exam stays upcoming
+ * for the whole day. With a start time ("09:00") the countdown runs to that minute.
+ */
+export function getCountdown(
+  dateStr: string,
+  startTime?: string,
+  now: Date = new Date()
+): { days: number; hours: number; minutes: number; isPast: boolean } {
+  const past = { days: 0, hours: 0, minutes: 0, isPast: true };
+  const date = parseISO(dateStr);
+  if (!startTime) {
+    const days = differenceInCalendarDays(date, now);
+    return days < 0 ? past : { days, hours: 0, minutes: 0, isPast: false };
   }
 
-  const totalMinutes = differenceInMinutes(target, now);
-  const days = Math.floor(totalMinutes / (60 * 24));
-  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
-  const minutes = totalMinutes % 60;
-
-  return { days, hours, minutes, isPast: false };
+  const startsAt = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, timeToMinutes(startTime));
+  if (startsAt < now) return past;
+  const totalMinutes = differenceInMinutes(startsAt, now);
+  return {
+    days: Math.floor(totalMinutes / (60 * 24)),
+    hours: Math.floor((totalMinutes % (60 * 24)) / 60),
+    minutes: totalMinutes % 60,
+    isPast: false,
+  };
 }
 
 // Get today's date string
 export function getTodayString(): string {
-  return format(new Date(), 'yyyy-MM-dd');
+  return toDateString(new Date());
 }
 
 // Get current day of week (0=Mon, 5=Sat)
@@ -109,21 +115,21 @@ export function getCurrentTime(): string {
 
 // Format time from "HH:mm" to "h:mm AM"
 export function formatTime(time: string): string {
-  const [hours, minutes] = time.split(':').map(Number);
+  const totalMinutes = timeToMinutes(time);
+  const hours = Math.floor(totalMinutes / 60);
   const period = hours >= 12 ? 'PM' : 'AM';
-  const displayHours = hours % 12 || 12;
-  return `${displayHours}:${minutes.toString().padStart(2, '0')} ${period}`;
+  return `${hours % 12 || 12}:${String(totalMinutes % 60).padStart(2, '0')} ${period}`;
 }
 
-// Check if current time is within a time range
-export function isTimeInRange(startTime: string, endTime: string): boolean {
-  const now = getCurrentTime();
-  return now >= startTime && now < endTime;
+/** Whether `now` is inside a time range, which may run past midnight. */
+export function isTimeInRange(startTime: string, endTime: string, now: string = getCurrentTime()): boolean {
+  const [start, end, minute] = [startTime, endTime, now].map(timeToMinutes);
+  return end < start ? minute >= start || minute < end : minute >= start && minute < end;
 }
 
 // Check if a time is in the past for today
-export function isTimePast(time: string): boolean {
-  return getCurrentTime() > time;
+export function isTimePast(time: string, now: string = getCurrentTime()): boolean {
+  return timeToMinutes(now) > timeToMinutes(time);
 }
 
 // Get week dates (Mon-Sun)
@@ -137,11 +143,10 @@ export function isOverdue(dateStr: string): boolean {
   return isBefore(startOfDay(parseISO(dateStr)), startOfDay(new Date()));
 }
 
-// Get due urgency color
-export function getDueUrgency(dateStr: string): 'danger' | 'warning' | 'info' | 'success' {
-  const days = differenceInDays(parseISO(dateStr), new Date());
-  if (days < 0) return 'danger';
-  if (days === 0) return 'danger';
+// Get due urgency color. Counts calendar days, so work due tomorrow is never "today".
+export function getDueUrgency(dateStr: string, now: Date = new Date()): 'danger' | 'warning' | 'info' | 'success' {
+  const days = differenceInCalendarDays(parseISO(dateStr), now);
+  if (days <= 0) return 'danger';
   if (days <= 2) return 'warning';
   if (days <= 7) return 'info';
   return 'success';

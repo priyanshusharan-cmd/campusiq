@@ -17,7 +17,7 @@ export interface GradeScheme {
 }
 
 export type AssessmentComponentType = 'standalone' | 'grouped';
-export type ComponentSelectionRule = 'all' | 'best_1' | 'best_2' | 'best_3';
+export type ComponentSelectionRule = 'all' | `best_${number}`;
 
 export interface AssessmentComponent {
   id: ID;

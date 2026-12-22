@@ -2,12 +2,12 @@
 
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import type { TimetableEntry, TimetableEntryWithSubject, ID, DayOfWeek, ClassType } from '@/types';
+import type { TimetableEntry, TimetableEntryWithSubject, ID, DayEvent, DayEvents, DayOfWeek, ClassType, Subject } from '@/types';
 import { generateId } from '@/types';
-import { getCurrentDayOfWeek, isTimeInRange, isTimePast } from '@/lib';
-import { useSubjectStore, useActiveSubjects } from './useSubjectStore';
+import { getClassesOnDate, getWeeklyClasses, toDateString } from '@/lib/schedule';
+import { useActiveSubjects } from './useSubjectStore';
+import { useCurrentMinute } from './useCurrentMinute';
 import { useProfileStore } from './useProfileStore';
-import { format } from 'date-fns';
 import { zustandStorage } from './storage';
 
 interface TimetableState {
@@ -19,8 +19,8 @@ interface TimetableState {
   getEntriesForDay: (day: DayOfWeek) => TimetableEntry[];
   loadEntries: (entries: TimetableEntry[]) => void;
   clearEntries: () => void;
-  events: Record<string, 'holiday' | 'exam'>;
-  setEvent: (dateString: string, type: 'holiday' | 'exam' | null) => void;
+  events: DayEvents;
+  setEvent: (dateString: string, type: DayEvent | null) => void;
 }
 
 export const useTimetableStore = create<TimetableState>()(
@@ -58,11 +58,7 @@ export const useTimetableStore = create<TimetableState>()(
     set((state) => ({ entries: state.entries.filter((e) => e.subjectId !== subjectId) }));
   },
 
-  getEntriesForDay: (day) => {
-    return get()
-      .entries.filter((e) => e.dayOfWeek === day)
-      .sort((a, b) => a.startTime.localeCompare(b.startTime));
-  },
+  getEntriesForDay: (day) => getWeeklyClasses(get().entries, day),
 
   loadEntries: (entries) => set({ entries }),
   clearEntries: () => set({ entries: [] }),
@@ -86,94 +82,40 @@ export const useTimetableStore = create<TimetableState>()(
 )
 );
 
-// Derived hook: get today's classes enriched with subject data
-export function useTodayClasses(): TimetableEntryWithSubject[] {
-  const entries = useTimetableStore((s) => s.entries);
-  const activeSubjects = useActiveSubjects();
-  const profile = useProfileStore((s) => s.profile);
-  const today = getCurrentDayOfWeek();
-  const todayDateStr = format(new Date(), 'yyyy-MM-dd');
-
-  return entries
-    .filter((e) => {
-      if (profile?.semesterStartDate && profile?.semesterEndDate) {
-        if (todayDateStr < profile.semesterStartDate || todayDateStr > profile.semesterEndDate) {
-          return false;
-        }
-      }
-      return e.dayOfWeek === today && activeSubjects.some(s => s.id === e.subjectId);
-    })
-    .sort((a, b) => a.startTime.localeCompare(b.startTime))
-    .map((entry) => {
-      const subject = activeSubjects.find((s) => s.id === entry.subjectId);
-      return {
-        ...entry,
-        subjectName: subject?.name || 'Unknown',
-        subjectShortName: subject?.shortName || '??',
-        subjectColor: entry.color || subject?.color || '#7C5CFC',
-        subjectIcon: subject?.icon,
-        faculty: subject?.faculty || '',
-      };
-    });
+/** Keeps the classes of the given subjects and adds what the UI shows about each subject. */
+export function withSubjects(entries: TimetableEntry[], subjects: Subject[]): TimetableEntryWithSubject[] {
+  return entries.flatMap((entry) => {
+    const subject = subjects.find((s) => s.id === entry.subjectId);
+    if (!subject) return [];
+    return {
+      ...entry,
+      subjectName: subject.name,
+      subjectShortName: subject.shortName,
+      subjectColor: entry.color || subject.color,
+      subjectIcon: subject.icon,
+      faculty: subject.faculty,
+    };
+  });
 }
 
-// Get enriched entries for any day
+/** Classes on a date: weekly and extra ones. Empty on holidays, exam days and outside the semester. */
+export function useClassesForDate(date: string): TimetableEntryWithSubject[] {
+  const entries = useTimetableStore((s) => s.entries);
+  const events = useTimetableStore((s) => s.events);
+  const activeSubjects = useActiveSubjects();
+  const semester = useProfileStore((s) => s.profile);
+
+  return withSubjects(getClassesOnDate(entries, date, { semester, events }), activeSubjects);
+}
+
+export function useTodayClasses(): TimetableEntryWithSubject[] {
+  return useClassesForDate(toDateString(useCurrentMinute()));
+}
+
+/** The weekly timetable for a weekday. Extra classes belong to a date, so they are not part of it. */
 export function useClassesForDay(day: DayOfWeek): TimetableEntryWithSubject[] {
   const entries = useTimetableStore((s) => s.entries);
   const activeSubjects = useActiveSubjects();
 
-  return entries
-    .filter((e) => {
-      return e.dayOfWeek === day && activeSubjects.some(s => s.id === e.subjectId);
-    })
-    .sort((a, b) => a.startTime.localeCompare(b.startTime))
-    .map((entry) => {
-      const subject = activeSubjects.find((s) => s.id === entry.subjectId);
-      return {
-        ...entry,
-        subjectName: subject?.name || 'Unknown',
-        subjectShortName: subject?.shortName || '??',
-        subjectColor: entry.color || subject?.color || '#7C5CFC',
-        subjectIcon: subject?.icon,
-        faculty: subject?.faculty || '',
-      };
-    });
-}
-
-// Get enriched entries for a specific date (includes regular weekly classes + extra classes)
-export function useClassesForDate(dateString: string, day: DayOfWeek): TimetableEntryWithSubject[] {
-  const entries = useTimetableStore((s) => s.entries);
-  const events = useTimetableStore((s) => s.events);
-  const activeSubjects = useActiveSubjects();
-  const profile = useProfileStore((s) => s.profile);
-
-  // If the date is marked as a holiday or exam day, return no classes
-  if (events[dateString] === 'holiday' || events[dateString] === 'exam') {
-    return [];
-  }
-
-  // If the date is outside the semester bounds, return no classes
-  if (profile?.semesterStartDate && profile?.semesterEndDate) {
-    if (dateString < profile.semesterStartDate || dateString > profile.semesterEndDate) {
-      return [];
-    }
-  }
-
-  return entries
-    .filter((e) => {
-      const isActiveSubject = activeSubjects.some(s => s.id === e.subjectId);
-      return isActiveSubject && (e.date === dateString || (!e.date && e.dayOfWeek === day));
-    })
-    .sort((a, b) => a.startTime.localeCompare(b.startTime))
-    .map((entry) => {
-      const subject = activeSubjects.find((s) => s.id === entry.subjectId);
-      return {
-        ...entry,
-        subjectName: subject?.name || 'Unknown',
-        subjectShortName: subject?.shortName || '??',
-        subjectColor: entry.color || subject?.color || '#7C5CFC',
-        subjectIcon: subject?.icon,
-        faculty: subject?.faculty || '',
-      };
-    });
+  return withSubjects(getWeeklyClasses(entries, day), activeSubjects);
 }

@@ -1,10 +1,10 @@
 // CampusIQ — GPA Calculation Utilities
 
 import type { GradeEntry, GradeLetter, Subject, GradeScheme } from '@/types';
-
+import { getGradeBoundary } from './gradingEngine';
 
 // Calculate SGPA from grade entries
-export function calcSGPA(entries: GradeEntry[]): number {
+export function calcSGPA(entries: Pick<GradeEntry, 'gradePoint' | 'credits'>[]): number {
   if (entries.length === 0) return 0;
 
   let totalCredits = 0;
@@ -38,7 +38,7 @@ export function calcCGPA(semesters: { sgpa: number; credits: number }[]): number
 
 // Convert CGPA to percentage (approximate)
 export function cgpaToPercentage(cgpa: number): number {
-  return Math.round((cgpa - 0.75) * 10 * 100) / 100;
+  return Math.max(0, Math.round((cgpa - 0.75) * 10 * 100) / 100);
 }
 
 // Calculate required SGPA to hit a target CGPA given completed credits & current semester credits
@@ -57,11 +57,12 @@ export function calcTargetSGPA(
   const maxPossibleCGPA = Math.round(((currentCGPA * completedCredits + maxPossibleSGPA * currentSemesterCredits) / totalCredits) * 100) / 100;
   
   const requiredSGPA = (targetCGPA * totalCredits - currentCGPA * completedCredits) / currentSemesterCredits;
-  const roundedRequiredSGPA = Math.round(requiredSGPA * 100) / 100;
+  // Below zero means the target is already secured, whatever this semester brings.
+  const roundedRequiredSGPA = Math.max(0, Math.round(requiredSGPA * 100) / 100);
   
   return {
     requiredSGPA: roundedRequiredSGPA,
-    isAchievable: roundedRequiredSGPA <= maxPossibleSGPA && roundedRequiredSGPA >= 0,
+    isAchievable: roundedRequiredSGPA <= maxPossibleSGPA,
     maxPossibleCGPA
   };
 }
@@ -202,10 +203,7 @@ export function gradeToPoint(grade: GradeLetter, scheme?: GradeScheme): number {
 }
 
 export function marksToGradePoint(marks: number, scheme?: GradeScheme): number {
-  if (scheme) {
-    const { getGradeBoundary } = require('./gradingEngine');
-    return getGradeBoundary(scheme, marks).gradePoints;
-  }
+  if (scheme) return getGradeBoundary(scheme, marks).gradePoints;
   
   if (marks >= 90) return 10;
   if (marks >= 80) return 9;
@@ -239,7 +237,24 @@ export interface SubjectGoalTarget {
   totalSubjectMax: number;
 }
 
-// Calculate the easiest path to hit a target SGPA
+/** Keeps floating-point noise from asking for one more grade than the target needs. */
+const POINTS_TOLERANCE = 1e-6;
+
+/** Below this grade point a subject is failed on the 10-point scale. */
+const PASS_GRADE_POINT = 4;
+
+/** Marks still needed in the exam to reach a grade point. */
+function getRequiredExternal(existingMarks: number, totalSubjectMax: number, gradePoint: number, scheme: GradeScheme): number {
+  // Multiplied before dividing: (55 / 100) * 100 is 55.00000000000001, which would round up to 56.
+  const requiredTotal = Math.ceil((getMinMarksForGradePoint(gradePoint, scheme) * totalSubjectMax) / 100);
+  return Math.max(0, requiredTotal - existingMarks);
+}
+
+/**
+ * Exam marks each subject needs for a target SGPA. Every subject starts at a pass; then the grade that
+ * costs the fewest extra marks per grade point gained is raised, until the target is met.
+ * `requiredExternal` is Infinity for every subject when the target is out of reach.
+ */
 export function calculateRequiredExternals(
   subjects: { id: string; type: string; internalMarks: number; labMarks: number; credits: number }[],
   targetSGPA: number,
@@ -247,94 +262,50 @@ export function calculateRequiredExternals(
   gradeScheme: GradeScheme
 ): SubjectGoalTarget[] {
   if (subjects.length === 0) return [];
-  
-  const totalCredits = subjects.reduce((sum, s) => sum + s.credits, 0);
-  const requiredTotalPoints = targetSGPA * totalCredits;
-  
-  // Start everyone at minimum pass (Grade Point 4)
-  let targets = subjects.map(s => {
-    const totalSubjectMax = s.type === 'lab' 
-      ? (settings.labMaxInternalMarks + settings.labMaxExternalMarks) 
-      : (settings.maxInternalMarks + settings.maxExternalMarks);
-      
-    const minPercent = getMinMarksForGradePoint(4, gradeScheme); // Starting point (passing grade)
-    const minRequiredTotalMarks = Math.ceil((minPercent / 100) * totalSubjectMax);
-    
-    // Note: s.labMarks is kept for legacy compatibility but is now handled within internalMarks
-    const existingMarks = s.internalMarks + s.labMarks;
-    
+
+  const gradePoints = [...new Set(gradeScheme.boundaries.map((boundary) => boundary.gradePoints))].sort((a, b) => a - b);
+  const passGradePoint = gradePoints.find((gradePoint) => gradePoint >= PASS_GRADE_POINT) ?? PASS_GRADE_POINT;
+  const maxExternalOf = (type: string) => (type === 'lab' ? settings.labMaxExternalMarks : settings.maxExternalMarks);
+  const maxInternalOf = (type: string) => (type === 'lab' ? settings.labMaxInternalMarks : settings.maxInternalMarks);
+
+  const targets = subjects.map(({ id, type, internalMarks, labMarks, credits }) => {
+    const totalSubjectMax = maxInternalOf(type) + maxExternalOf(type);
     return {
-      subjectId: s.id,
-      internalMarks: s.internalMarks,
-      labMarks: s.labMarks,
-      credits: s.credits,
-      targetGradePoint: 4,
-      requiredExternal: Math.max(0, minRequiredTotalMarks - existingMarks),
+      subjectId: id,
+      internalMarks,
+      labMarks,
+      credits,
+      targetGradePoint: passGradePoint,
+      requiredExternal: getRequiredExternal(internalMarks + labMarks, totalSubjectMax, passGradePoint, gradeScheme),
       totalSubjectMax,
-      type: s.type
+      type,
     };
   });
-  
-  let currentTotalPoints = targets.reduce((sum, t) => sum + (t.targetGradePoint * t.credits), 0);
-  
-  const realGradePointsAsc = [...new Set(gradeScheme.boundaries.map(b => b.gradePoints))].sort((a, b) => a - b);
-  
-  // Greedy approach: upgrade the subject that requires the least additional marks
-  while (currentTotalPoints < requiredTotalPoints) {
-    let bestSubjectIndex = -1;
-    let minCost = Infinity;
-    
-    for (let i = 0; i < targets.length; i++) {
-      const t = targets[i];
-      const nextGradePoint = realGradePointsAsc.find(gp => gp > t.targetGradePoint);
-      if (nextGradePoint !== undefined) {
-        
-        const nextMinPercent = getMinMarksForGradePoint(nextGradePoint, gradeScheme);
-        const nextMinTotalMarks = Math.ceil((nextMinPercent / 100) * t.totalSubjectMax);
-        const existingMarks = t.internalMarks + t.labMarks;
-        const requiredExtForNext = Math.max(0, nextMinTotalMarks - existingMarks);
-        
-        const maxExternalForSubject = t.type === 'lab' ? settings.labMaxExternalMarks : settings.maxExternalMarks;
-        
-        // If this upgrade requires more external marks than mathematically possible, skip it
-        if (requiredExtForNext > maxExternalForSubject) {
-          continue;
-        }
-        
-        const cost = requiredExtForNext - t.requiredExternal;
-        
-        // We prioritize subjects with higher credits to maximize SGPA impact per mark,
-        // so cost per credit is the true metric.
-        const costPerCredit = cost / t.credits;
-        
-        if (costPerCredit < minCost) {
-          minCost = costPerCredit;
-          bestSubjectIndex = i;
-        }
-      }
+
+  /** The next grade up for a subject, or null when it is at the top or needs more than full exam marks. */
+  const getUpgrade = (target: (typeof targets)[number]) => {
+    const gradePoint = gradePoints.find((candidate) => candidate > target.targetGradePoint);
+    if (gradePoint === undefined || target.credits <= 0) return null;
+    const requiredExternal = getRequiredExternal(target.internalMarks + target.labMarks, target.totalSubjectMax, gradePoint, gradeScheme);
+    if (requiredExternal > maxExternalOf(target.type)) return null;
+    const pointsGained = (gradePoint - target.targetGradePoint) * target.credits;
+    return { target, gradePoint, requiredExternal, pointsGained, cost: (requiredExternal - target.requiredExternal) / pointsGained };
+  };
+
+  const requiredPoints = targetSGPA * subjects.reduce((sum, subject) => sum + subject.credits, 0);
+  let points = targets.reduce((sum, target) => sum + target.targetGradePoint * target.credits, 0);
+
+  while (points < requiredPoints - POINTS_TOLERANCE) {
+    const upgrades = targets.map(getUpgrade).filter((upgrade) => upgrade !== null);
+    if (upgrades.length === 0) {
+      targets.forEach((target) => { target.requiredExternal = Infinity; });
+      break;
     }
-    
-    // If we can't upgrade anymore (all at 10), we can't reach the goal mathematically
-    if (bestSubjectIndex === -1) break;
-    
-    // Upgrade the best subject
-    const best = targets[bestSubjectIndex];
-    const bestNextGP = realGradePointsAsc.find(gp => gp > best.targetGradePoint);
-    if (bestNextGP !== undefined) best.targetGradePoint = bestNextGP;
-    
-    const nextMinPercent = getMinMarksForGradePoint(best.targetGradePoint, gradeScheme);
-    const nextMinTotalMarks = Math.ceil((nextMinPercent / 100) * best.totalSubjectMax);
-    const existingMarks = best.internalMarks + best.labMarks;
-    
-    best.requiredExternal = Math.max(0, nextMinTotalMarks - existingMarks);
-    currentTotalPoints += best.credits;
+    const cheapest = upgrades.reduce((best, upgrade) => (upgrade.cost < best.cost ? upgrade : best));
+    cheapest.target.targetGradePoint = cheapest.gradePoint;
+    cheapest.target.requiredExternal = cheapest.requiredExternal;
+    points += cheapest.pointsGained;
   }
-  
-  // If we exhausted all possible upgrades and still can't reach the target SGPA,
-  // it is mathematically impossible. Mark all as impossible.
-  if (currentTotalPoints < requiredTotalPoints) {
-    targets.forEach(t => t.requiredExternal = Infinity);
-  }
-  
+
   return targets;
 }

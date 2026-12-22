@@ -24,7 +24,9 @@ export interface SubjectAttendance {
   absent: number;
   cancelled: number;
   holiday: number;
+  assumed: number;       // Classes in `present` that were never marked
   percentage: number;
+  target: number;        // The subject's own target, or the global one
   canMiss: number;       // How many more can be missed
   needToAttend: number;  // How many needed to reach target
   status: AttendanceHealthStatus;
@@ -38,11 +40,12 @@ export type AttendanceHealthStatus =
   | 'critical';    // below target
 
 export function getAttendanceStatus(percentage: number, target: number): AttendanceHealthStatus {
+  // Checked first: 86% is not "good" for a student whose target is 90%.
+  if (percentage < target) return 'critical';
   if (percentage >= 95) return 'excellent';
   if (percentage >= 85) return 'good';
   if (percentage >= target + 5) return 'above_target';
-  if (percentage >= target) return 'at_risk';
-  return 'critical';
+  return 'at_risk';
 }
 
 export function getAttendanceStatusLabel(status: AttendanceHealthStatus): string {
