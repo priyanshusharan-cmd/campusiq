@@ -4,6 +4,7 @@ type Rgb = readonly [number, number, number];
 
 const WHITE = '#FFFFFF';
 const INK = '#10192B';
+const BLACK = '#000000';
 /** WCAG AA contrast for normal-size text. */
 const AA_TEXT = 4.5;
 
@@ -44,10 +45,10 @@ export function contrastRatio(a: string, b: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-/** Text colour for a solid background. White wins when both are readable. */
+/** Text colour for a solid background. Every colour is readable with either white or black. */
 export function readableOn(background: string): string {
-  if (contrastRatio(WHITE, background) >= AA_TEXT) return WHITE;
-  return contrastRatio(INK, background) >= contrastRatio(WHITE, background) ? INK : WHITE;
+  const isReadable = (color: string) => contrastRatio(color, background) >= AA_TEXT;
+  return [WHITE, INK].find(isReadable) ?? BLACK;
 }
 
 /** Shifts a colour towards `towards` until it is readable as text on `background`. */
