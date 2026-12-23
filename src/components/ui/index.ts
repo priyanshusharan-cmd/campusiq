@@ -20,5 +20,6 @@ export { Sheet } from './Sheet';
 export { StatRow, type Stat } from './StatRow';
 export { Stepper } from './Stepper';
 export { Text, type TextProps } from './Text';
+export { shieldTaps, TapShield } from './TapShield';
 export { showToast, ToastHost } from './Toast';
 export { TrendChart, type TrendPoint } from './TrendChart';

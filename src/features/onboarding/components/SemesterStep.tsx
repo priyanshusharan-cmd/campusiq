@@ -10,6 +10,7 @@ import { spacing } from '@/theme';
 import { SegmentedControl } from '@/components/form';
 import { useSettingsStore } from '@/stores';
 import { OnboardingFrame } from './OnboardingFrame';
+import { RestoreLink } from './RestoreLink';
 import { SampleDataLink } from './SampleDataLink';
 
 const TARGETS = ['75', '80', '85', '90'].map((value) => ({ value, label: `${value}%` }));
@@ -31,12 +32,13 @@ export function SemesterStep({ onContinue, ...fields }: SemesterStepProps) {
       footer={
         <>
           <Button label="Continue" size="lg" block onPress={onContinue} />
-          <View style={styles.note}>
-            <Text variant="small" tone="secondary" align="center">
-              {`Saved only ${STORAGE_PLACE}.`}
-            </Text>
+          <View style={styles.links}>
+            <RestoreLink />
             <SampleDataLink />
           </View>
+          <Text variant="small" tone="secondary" align="center">
+            {`Everything is saved only ${STORAGE_PLACE}.`}
+          </Text>
         </>
       }
     >
@@ -65,7 +67,7 @@ export function SemesterStep({ onContinue, ...fields }: SemesterStepProps) {
 const styles = StyleSheet.create({
   fields: { gap: spacing.xl },
   dates: { gap: 6 },
-  note: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' },
+  links: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' },
   /** The disclosure brings its own side padding. */
   more: { marginHorizontal: -spacing.lg, marginTop: spacing.md },
 });

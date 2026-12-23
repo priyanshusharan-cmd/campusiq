@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, Screen, Text } from '@/components/ui';
+import { Button, Screen, shieldTaps, Text } from '@/components/ui';
 import { useLayout } from '@/hooks/useLayout';
 import { layout, spacing } from '@/theme';
 
@@ -21,6 +21,10 @@ interface FormScreenProps {
 /** The frame shared by the forms that add or edit one thing. */
 export function FormScreen({ title, subtitle, submitLabel, onSubmit, another, problem, remove, children }: FormScreenProps) {
   const { isWide } = useLayout();
+  const submit = () => {
+    shieldTaps();
+    onSubmit();
+  };
   return (
     <Screen
       title={title}
@@ -32,7 +36,7 @@ export function FormScreen({ title, subtitle, submitLabel, onSubmit, another, pr
               {problem}
             </Text>
           ) : null}
-          <Button label={submitLabel} size="lg" block onPress={onSubmit} />
+          <Button label={submitLabel} size="lg" block onPress={submit} />
           {another ? <Button label={another.label} variant="quiet" block onPress={another.onPress} /> : null}
         </>
       }

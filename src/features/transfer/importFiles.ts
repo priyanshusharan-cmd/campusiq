@@ -1,5 +1,4 @@
-import { getDocumentAsync } from 'expo-document-picker';
-import { EncodingType, readAsStringAsync } from '@/platform/fileSystem';
+import { pickTextFile } from '@/platform/pickTextFile';
 import type { TransferKind, TransferResult } from './index';
 import { confirmReplacement, replaceSemester } from './replaceSemester';
 import { parseTransferFile, type TransferFile } from './transferFile';
@@ -17,13 +16,6 @@ const WRONG_KIND: Record<TransferKind, string> = {
 
 const refuse = (reason: string): TransferResult => ({ status: 'failed', message: `${reason} Nothing was changed.` });
 
-/** The text of the file the student picks, or null when they pick none. */
-async function pickFile(): Promise<string | null> {
-  // Phones often do not recognise .json files by type, so any file can be picked and is checked after.
-  const { assets } = await getDocumentAsync({ type: '*/*', copyToCacheDirectory: true });
-  return assets?.[0] ? readAsStringAsync(assets[0].uri, { encoding: EncodingType.UTF8 }) : null;
-}
-
 function findMismatch({ kind, semester }: TransferFile, options: ImportOptions): string | null {
   if (options.expected && kind !== options.expected) return WRONG_KIND[kind];
   if (semester !== undefined && semester !== options.semester) return `This file is for semester ${semester}, but you are importing into semester ${options.semester}.`;
@@ -34,7 +26,7 @@ function findMismatch({ kind, semester }: TransferFile, options: ImportOptions):
 export async function importFromFile(options: ImportOptions): Promise<TransferResult> {
   let text: string | null;
   try {
-    text = await pickFile();
+    text = await pickTextFile();
   } catch {
     return refuse('The file could not be opened. Try choosing it again.');
   }

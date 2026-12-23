@@ -5,8 +5,10 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import { LogBox, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { ToastHost } from '@/components/ui';
+import { TapShield, ToastHost } from '@/components/ui';
 import MoreScreen from '@/features/more/MoreScreen';
+// The router shows this one when any screen fails.
+export { CrashScreen as ErrorBoundary } from '@/features/crash/CrashScreen';
 import { AppLockGate } from '@/features/security/AppLockGate';
 import { useStoresHydrated } from '@/hooks/useAppReady';
 import { useLayout } from '@/hooks/useLayout';
@@ -85,6 +87,7 @@ function Navigation() {
           <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
         </Stack>
       </Drawer>
+      <TapShield />
       <ToastHost />
     </>
   );

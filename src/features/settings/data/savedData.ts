@@ -19,7 +19,7 @@ export function getSavedData() {
   };
 }
 
-type SavedData = ReturnType<typeof getSavedData>;
+export type SavedData = ReturnType<typeof getSavedData>;
 
 const count = (items: readonly unknown[], one: string, many = `${one}s`) => (items.length === 0 ? null : `${items.length} ${items.length === 1 ? one : many}`);
 

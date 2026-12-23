@@ -23,9 +23,9 @@ export async function saveAvatarFile(photo: ImagePickerAsset): Promise<string> {
   return canvas.toDataURL('image/jpeg', 0.82);
 }
 
-/** Earlier versions saved blob URLs, which never survive a reload. */
+/** Only data URLs survive a reload. Blob URLs of earlier versions and files of a phone's backup do not open here. */
 export async function locateAvatarFile(uri: string): Promise<string | undefined> {
-  return uri.startsWith('blob:') ? undefined : uri;
+  return uri.startsWith('data:') ? uri : undefined;
 }
 
 export function deleteAvatarFile(_uri: string) {}
