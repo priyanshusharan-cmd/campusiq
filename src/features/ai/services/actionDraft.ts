@@ -1,3 +1,4 @@
+import { subjectColors } from '@/theme/colors';
 import type { Profile } from '@/stores/useProfileStore';
 import type { Subject, Semester, TimetableEntry, GradeEntry, Assignment, Exam, AttendanceRecord, GradeScheme, DayOfWeek, ClassType, ExamType, AttendanceStatus } from '@/types';
 
@@ -512,10 +513,9 @@ export function normalizeSubjectActions(draft: AcademicActionDraft, snapshot: Ac
   }
   // Only exact course aliases establish a related lab; a room named Lab is not evidence.
   const alias = (value: string) => key(value).replace(/[^a-z0-9]/g, '');
-  const palette = ['#10B981', '#6366F1', '#3B82F6', '#F59E0B', '#EC4899', '#06B6D4', '#8B5CF6', '#EF4444'];
   const colorsInUse = [...saved.map(subject => subject.color), ...rows.filter(row => !row.id && row.color).map(row => row.color)];
   const nextColor = () => {
-    const color = palette.reduce((best, candidate) => colorsInUse.filter(value => value?.toLowerCase() === candidate.toLowerCase()).length < colorsInUse.filter(value => value?.toLowerCase() === best.toLowerCase()).length ? candidate : best);
+    const color = subjectColors.reduce((best, candidate) => colorsInUse.filter(value => value?.toLowerCase() === candidate.toLowerCase()).length < colorsInUse.filter(value => value?.toLowerCase() === best.toLowerCase()).length ? candidate : best);
     colorsInUse.push(color);
     return color;
   };

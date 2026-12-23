@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
+import { createLoader } from './support/loadTs.mjs';
+
+const colors = createLoader()('src/theme/colors.ts');
 function load(path, dependencies, globals = {}) {
   const source = ts.transpileModule(readFileSync(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   const exports = {};
@@ -302,7 +305,7 @@ test('structured local actions use JSON format and larger extraction budget', as
 
 for (const mode of ['cloud', 'local', 'fallback']) {
   test(`${mode} timetable image reaches extraction and produces a valid duplicate-safe subject/class plan`, async () => {
-    const actions = load('src/features/ai/services/actionDraft.ts', {});
+    const actions = load('src/features/ai/services/actionDraft.ts', { '@/theme/colors': colors });
     const extracted = JSON.stringify({ subjects: [{ name: 'Mathematics', code: 'MA101', credits: null }], classes: [{ subject: 'MA101', day: 0, start: '09:00', end: '10:00', room: '201', type: 'lecture' }] });
     const image = { mimeType: 'image/png', data: 'iVBORw0KGgo=' };
     let calls = 0;
@@ -342,7 +345,7 @@ for (const mode of ['cloud', 'local', 'fallback']) {
 
 for (const mode of ['cloud', 'local', 'fallback']) {
   test(`${mode} prepares month attendance through the same action service with real saved class references`, async () => {
-    const actions = load('src/features/ai/services/actionDraft.ts', {});
+    const actions = load('src/features/ai/services/actionDraft.ts', { '@/theme/colors': colors });
     const before = { currentSemester: 2, subjects: [{ id: 'math', name: 'Math', code: 'MA101', semesterId: '2', credits: 3 }], entries: [{ id: 'monday', subjectId: 'math', dayOfWeek: 0, startTime: '09:00', endTime: '10:00' }], assignments: [], exams: [], records: [], events: {}, semesters: [], gradeEntries: [], gradeScheme: { boundaries: [] } };
     const extracted = JSON.stringify({ attendanceRanges: [{ subject: 'MA101', from: '2026-10-01', to: '2026-10-31', status: 'absent' }] });
     const ask = client({ ...settings, cloudAiEnabled: mode !== 'local' }, async (url, options) => {

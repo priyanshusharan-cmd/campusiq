@@ -73,6 +73,7 @@ function Navigation() {
       <StatusBar style={isDark || isHome ? 'light' : 'dark'} />
       <Drawer
         open={isOpen && !isWide}
+        overlayAccessibilityLabel="Close menu"
         onOpen={() => setDrawerOpen(true)}
         onClose={() => setDrawerOpen(false)}
         // Elsewhere an edge swipe means "go back".

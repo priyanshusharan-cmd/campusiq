@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
+import { createLoader } from './support/loadTs.mjs';
 function load(file, deps = {}) {
   const exports = {};
   vm.runInNewContext(ts.transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText,
     { exports, require: name => { if (!(name in deps)) throw new Error(name); return deps[name]; }, Date, Error, Set });
   return exports;
 }
-const actions = load('src/features/ai/services/actionDraft.ts');
+const actions = load('src/features/ai/services/actionDraft.ts', { '@/theme/colors': createLoader()('src/theme/colors.ts') });
 const draft = values => actions.parseActionDraft(JSON.stringify(values));
 let ids = 0;
 const id = () => `new-${++ids}`;

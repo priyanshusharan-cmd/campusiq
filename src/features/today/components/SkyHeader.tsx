@@ -25,7 +25,7 @@ const TYPICAL_CONTENT = 206;
 
 /** The day as a landscape, with the one line a student needs on top of it. */
 export function SkyHeader({ mode, headline, date, sun, profile, onOpenMenu, onAdd }: SkyHeaderProps) {
-  const { isDark } = useTheme();
+  const { colors, isDark } = useTheme();
   const { isWide, width } = useLayout();
   const topInset = useTopInset();
   // The headline wraps and grows with the student's text size, so the scene starts where it ends.
@@ -37,7 +37,7 @@ export function SkyHeader({ mode, headline, date, sun, profile, onOpenMenu, onAd
       <SkyScene mode={mode} width={width} height={height} sun={sun?.sun} stops={sun?.stops} dimmed={isDark && mode !== 'night'} />
       <View onLayout={(event) => setContentHeight(event.nativeEvent.layout.height)} style={{ paddingTop: topInset, paddingHorizontal: isWide ? spacing['3xl'] : layout.gutter }}>
         <View style={styles.bar}>
-          <Text variant="bodySemiBold" color="#FFFFFF" style={styles.date} numberOfLines={1}>
+          <Text variant="bodySemiBold" color={colors.white} style={styles.date} numberOfLines={1}>
             {date}
           </Text>
           <IconButton icon="add" label="Add a class, subject or deadline" variant={mode === 'night' ? 'nightSky' : 'sky'} onPress={onAdd} />
@@ -48,10 +48,10 @@ export function SkyHeader({ mode, headline, date, sun, profile, onOpenMenu, onAd
           )}
         </View>
         <View style={[styles.headline, isWide ? styles.wideHeadline : null]}>
-          <Text variant="hero" color="#FFFFFF" heading numberOfLines={3}>
+          <Text variant="hero" color={colors.white} heading numberOfLines={3}>
             {headline.title}
           </Text>
-          <Text variant="bodyMedium" color="#FFFFFF" style={styles.detail}>
+          <Text variant="bodyMedium" color={colors.white} style={styles.detail}>
             {headline.detail}
           </Text>
         </View>
