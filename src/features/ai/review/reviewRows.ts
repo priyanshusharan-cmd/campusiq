@@ -1,35 +1,23 @@
-import { formatDateShort, formatShortTime, formatTime } from '@/lib/dateUtils';
+import { formatShortTime } from '@/lib/dateUtils';
 import { DAY_NAMES, DAY_SHORT_NAMES, getExamTypeLabel } from '@/types';
 import type { AcademicActionDraft, ActionChange, ActionClass, ActionSnapshot, AttendanceRange } from '../services/actionDraft';
+import { describeFieldChange, isTime, showDate, showTime, showValue } from './changeText';
 import type { RowProblem } from './reviewProblems';
-import { getChangeField, SECTION_FIELDS, type ReviewField, type SectionKey } from './reviewFields';
+import { SECTION_FIELDS, type SectionKey } from './reviewFields';
 
 interface RowText {
   title: string;
   note: string;
 }
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const TIME = /^\d{2}:\d{2}$/;
-
 const join = (parts: readonly (string | null | false | undefined)[]) => parts.filter(Boolean).join(', ');
-const showDate = (date: string) => (DATE.test(date) ? formatDateShort(date) : 'no date');
-const showTime = (time: string) => (TIME.test(time) ? formatTime(time) : '?');
 
 /** "9:00 to 10:00 AM". The first period is left out when both are the same, because AM and PM are easy to misread in a photo. */
 export function showTimes(start: string, end: string): string {
-  if (!TIME.test(start) && !TIME.test(end)) return 'no times yet';
+  if (!isTime(start) && !isTime(end)) return 'no times yet';
   const [from, until] = [showTime(start), showTime(end)];
   const samePeriod = from.slice(-2) === until.slice(-2);
-  return `${samePeriod && TIME.test(start) ? formatShortTime(start) : from} to ${until}`;
-}
-
-/** The choice's own words, or the value as it is. */
-function showValue(field: ReviewField, value: string): string {
-  if (value === '') return 'empty';
-  if (field.kind === 'choice') return field.choices.find((choice) => choice.value === value)?.label ?? value;
-  if (field.kind === 'date') return showDate(value);
-  return field.kind === 'time' ? showTime(value) : value;
+  return `${samePeriod && isTime(start) ? formatShortTime(start) : from} to ${until}`;
 }
 
 const getFieldText = (section: Exclude<SectionKey, 'changes'>, key: string, value: string) => {
@@ -84,9 +72,7 @@ function findChanged({ target, id, field }: ActionChange, saved: ActionSnapshot)
 function describeChange(change: ActionChange, saved: ActionSnapshot): RowText {
   const { name, current } = findChanged(change, saved);
   if (change.operation === 'delete') return { title: name, note: change.target === 'calendar' ? 'Clear the holiday or exam day' : 'Delete' };
-  const field = getChangeField(change);
-  const next = showValue(field, change.value);
-  return { title: name, note: current ? `${field.label}: ${showValue(field, current)} → ${next}` : `${field.label}: ${next}` };
+  return { title: name, note: describeFieldChange(change, current) };
 }
 
 /** The note line of a row that needs a look: "Mon 11:00 AM, clashes with Physics". */
@@ -94,7 +80,7 @@ export function describeProblem(draft: AcademicActionDraft, { section, index, sh
   if (section !== 'classes') return short.charAt(0).toUpperCase() + short.slice(1);
   const { day, date, start } = draft.classes[index];
   const when = date ? showDate(date) : day === null ? null : DAY_SHORT_NAMES[day];
-  return join([join([when, TIME.test(start) && showTime(start)]).replace(', ', ' '), short]);
+  return join([join([when, isTime(start) && showTime(start)]).replace(', ', ' '), short]);
 }
 
 /** One name line and one note line for every kind of row. */

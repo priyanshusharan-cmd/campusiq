@@ -38,7 +38,7 @@ rows: every row under the header, from top to bottom.
 Look at the vertical lines to see where a merged cell starts and ends. Compare its left and right edge with the header.
 
 courses: every course in the list under or beside the table, or [] if there is none.
-- text: the course as printed, with its numbers and code: "Computer Networks 3-0-1 [23CS5PCCON]".
+- text: everything printed for the course except the teacher. If the list has columns, put " | " between them: "CN | Computer Networks | 23CS5PCCON | 4". If it is one text, copy it as it is: "Computer Networks 3-0-1 [23CS5PCCON]".
 - faculty: the teacher printed next to it, or "".
 
 semester: the semester number if it is printed, also as part of a class name such as "5A3" (5). Otherwise null.

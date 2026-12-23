@@ -3,9 +3,10 @@ import { countOf } from '@/lib/subjectData';
 import type { TimeSlot } from '@/types';
 import type { AcademicActionDraft, ActionChange, ActionClass, ActionSubject } from '../services/actionDraft';
 import type { TimetableGrid } from './grid';
-import { readTimetable, type ReadClass, type ReadSubject, type ReadTimetable, type SavedCourse } from './readTimetable';
+import type { Course } from './courses';
+import { readTimetable, type ReadClass, type ReadTimetable, type SavedCourse } from './readTimetable';
 
-const toSubject = ({ name, code, faculty, credits, shortName, hasLab }: ReadSubject): ActionSubject => ({
+const toSubject = ({ name, code, faculty, credits, shortName, hasLab }: Course): ActionSubject => ({
   id: '', name, code, faculty, credits, shortName, description: '', room: '', color: '', icon: '',
   type: hasLab ? 'lab' : '',
   typeEvidence: hasLab ? `${name} LAB` : '',

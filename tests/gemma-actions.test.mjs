@@ -11,7 +11,7 @@ const real = createLoader();
 /** Rules without a store or a device behind them, so there is no reason to replace them. */
 const isPure = name => /^@\/(lib|types|constants|theme\/colors|features\/classes\/classChange)(\/|$)/.test(name);
 /** Modules of the assistant that only turn words and data into others. */
-const isPlain = name => /^(\.\.\/timetable\/|\.\/(changePrompt|marksheetPrompt)$)/.test(name);
+const isPlain = name => /^(\.\.\/(timetable|review)\/|\.\/(changePrompt|marksheetPrompt)$)/.test(name);
 function load(file, deps = {}) {
   const exports = {};
   vm.runInNewContext(ts.transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText,
@@ -252,7 +252,7 @@ test('subject deletion previews dependent data removal and refuses to silently d
   const base = actions.planAcademicActions(draft({ subjects: [subject()], classes: [lesson()] }), snapshot(), 1, id);
   const plan = actions.planAcademicActions(draft({ changes: [change('subject', base.subjects[0].id, '', '', 'delete')] }), base, 1, id);
   assert.equal(plan.subjects.length, 0); assert.equal(plan.entries.length, 0);
-  assert.ok(plan.summary.some(s => s.includes('1 classes')));
+  assert.ok(plan.summary.some(s => s.includes('deleted, with 1 class,')));
   base.gradeEntries.push({ subjectId: base.subjects[0].id });
   assert.throws(() => actions.planAcademicActions(draft({ changes: [change('subject', base.subjects[0].id, '', '', 'delete')] }), base, 1, id), /has results/);
 });

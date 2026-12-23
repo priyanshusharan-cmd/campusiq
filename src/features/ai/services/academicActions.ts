@@ -3,7 +3,7 @@ import { useProfileStore } from '@/stores/useProfileStore';
 import { useSubjectStore } from '@/stores/useSubjectStore';
 import { parseGrid, TIMETABLE_PROMPT, timetableGridSchema } from '../timetable/grid';
 import { draftFromTimetable } from '../timetable/importTimetable';
-import { isTimetablePhoto } from '../timetable/isTimetablePhoto';
+import { isTimetablePhoto, wantsEarlierTimetable } from '../timetable/isTimetablePhoto';
 import { academicActionSchema, actionCount, cleanTimetableProposal, collegeHoursOf, constrainSubjectImport, editableFields, marksheetActionSchema, parseActionDraft, subjectActionsForReview, type AcademicActionDraft, type ActionSnapshot } from './actionDraft';
 import { askCampusIQAI, type AIImage, type AIProgress, type AIReply, type AIRequestOptions } from './aiService';
 import { actionSnapshot } from './applyAcademicActions';
@@ -105,6 +105,13 @@ function keepConfirmedLabs(draft: AcademicActionDraft, pendingDraft?: AcademicAc
   return { ...draft, classes };
 }
 
+/** The photo to read a timetable from: the one just sent, or the one before when the message is about it. */
+function findTimetablePhoto({ query, image, history, pendingDraft }: ChangeRequest): AIImage | undefined {
+  if (image) return !pendingDraft && isTimetablePhoto(query) ? image : undefined;
+  const earlier = history.findLast((turn) => turn.role === 'user' && turn.image);
+  return earlier?.image && wantsEarlierTimetable(query, earlier.content) ? earlier.image : undefined;
+}
+
 const WANTS_CHANGE = /\b(add|import|save|update|put|do|yes|yeah|apply)\b/i;
 const NAMES_MARKSHEET = /marks?\s*(card|sheet)|marksheet|grade\s*card/i;
 const ONLY_TOTAL = /\b(only|just)\s+(?:the\s+)?(?:total|sgpa|cgpa)\b|\b(?:set|save|update)\s+(?:the\s+)?sgpa\s+(?:to\s+)?\d/i;
@@ -116,8 +123,9 @@ export async function prepareAcademicActions(query: string, image?: AIImage, his
   const request: ChangeRequest = { query, image, history, signal, onProgress, pendingDraft, snapshot, semester };
   const forReview = (draft: AcademicActionDraft) => constrainSubjectImport(query, subjectActionsForReview(draft, snapshot, draft.semester ?? semester));
 
-  if (image && !pendingDraft && isTimetablePhoto(query)) {
-    const prepared = await importTimetable(request);
+  const timetablePhoto = findTimetablePhoto(request);
+  if (timetablePhoto) {
+    const prepared = await importTimetable({ ...request, image: timetablePhoto });
     return { ...prepared, draft: forReview(prepared.draft) };
   }
 

@@ -24,6 +24,7 @@ function setUp(grid) {
     stores,
     requests,
     prepare: async (query = REQUEST) => (await load('src/features/ai/services/academicActions.ts').prepareAcademicActions(query, { mimeType: 'image/png', data: 'iVBORw0KGgo=' }, [], undefined, () => {})).draft,
+    prepareWith: async (query, image, history) => (await load('src/features/ai/services/academicActions.ts').prepareAcademicActions(query, image, history, undefined, () => {})).draft,
     findProblems: (draft, options = {}) => problems.findProblems(draft, actionSnapshot(), { semester: draft.semester, replaceWeekly: false, replaceDated: false, ...options }).map(({ short }) => short),
     getOpenBatches: problems.getOpenBatches,
     save: (draft, replaceWeekly = false) => applyAcademicActions(draft, draft.semester, replaceWeekly),
@@ -57,7 +58,7 @@ test('the printed day corrects the college hours in Settings, which the student 
   assert.deepEqual(draft.changes.map(({ field, value }) => [field, value]), [['collegeStartTime', '08:00'], ['collegeEndTime', '17:40']]);
   assert.deepEqual(findProblems(draft), []);
   assert.deepEqual(findProblems({ ...draft, changes: [] }), ['check AM or PM']);
-  save(draft);
+  assert.deepEqual(save(draft).split('\n'), ['College day starts: 9:00 AM → 8:00 AM', 'College day ends: 5:00 PM → 5:40 PM', '11 new subjects in semester 5', '18 new classes in semester 5']);
   assert.equal(stores.useSettingsStore.getState().collegeStartTime, '08:00');
 });
 
@@ -98,6 +99,14 @@ test('a batch in the request is not asked again', async () => {
   const draft = await prepare("Add my timetable, I'm in batch B1");
   assert.deepEqual(getOpenBatches(draft), []);
   assert.deepEqual(draft.classes.map(({ subject }) => subject), ['Computer Networks', 'Object Oriented Modelling']);
+});
+
+test('"read it again" goes back to the photo and starts over', async () => {
+  const { requests, prepareWith } = setUp(BMSCE_GRID);
+  const image = { mimeType: 'image/png', data: 'iVBORw0KGgo=' };
+  const draft = await prepareWith('Some classes are missing, read it again', undefined, [{ role: 'user', content: REQUEST, image }, { role: 'assistant', content: 'I found 3 weekly classes.' }]);
+  assert.equal(draft.classes.length, 18);
+  assert.ok(JSON.stringify(requests[0]).includes(image.data), 'the photo is sent again');
 });
 
 test('asking for the subjects only leaves the classes out', async () => {

@@ -4,8 +4,10 @@ import { rangesOverlap, toMinuteRange } from '@/lib/classTime';
 import { getGradeBoundary } from '@/lib/gradingEngine';
 import { isWithinHours, toDateString } from '@/lib/schedule';
 import { summarizeScorecard } from '@/lib/scorecardRows';
-import { countOf } from '@/lib/subjectData';
+import { countOf, joinWithAnd } from '@/lib/subjectData';
 import { subjectColors } from '@/theme/colors';
+import { DAY_NAMES } from '@/types';
+import { describeFieldChange, showDate, showTime } from '../review/changeText';
 import type { Profile } from '@/stores/useProfileStore';
 import type { Subject, Semester, TimetableEntry, GradeEntry, Assignment, Exam, AttendanceRecord, GradeScheme, DayOfWeek, ClassType, ExamType, AttendanceStatus } from '@/types';
 
@@ -170,7 +172,7 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
       const shortenedCode = !!row.code && existing.code.startsWith(row.code) && row.code.length < existing.code.length;
       const updates = { name: shortenedName ? existing.name : row.name, code: shortenedCode ? existing.code : row.code || existing.code, faculty: row.faculty || existing.faculty, credits: row.credits ?? existing.credits,
         description: row.description || existing.description, room: row.room || existing.room, shortName: row.shortName || existing.shortName, type: row.type || existing.type, color: row.color || existing.color, icon: row.icon || existing.icon };
-      if (shortenedName || shortenedCode) plan.summary.push(`Keep the saved full name/code for ${existing.name}; the extracted label was shorter. Use an explicit subject edit if you intend to shorten it.`);
+      if (shortenedName || shortenedCode) plan.summary.push(`${existing.name} keeps its full name and code`);
       if (Object.entries(updates).some(([field, value]) => (existing as unknown as Record<string, unknown>)[field] !== value)) {
         plan.subjects = plan.subjects.map(s => s.id === existing.id ? { ...s, ...updates } : s);
         updatedSubjects++;
@@ -189,7 +191,7 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
     plan.entries.filter(e => activeIds.has(e.subjectId) && (replaceDated || !e.date)).forEach(entry => replacedClassIds.add(entry.id));
     const removed = replacedClassIds.size;
     plan.entries = plan.entries.filter(e => !replacedClassIds.has(e.id));
-    plan.summary.push(`Replace ${removed} existing ${replaceDated ? 'weekly and dated' : 'weekly'} classes in semester ${semester}.`);
+    plan.summary.push(`${countOf(removed, replaceDated ? 'old class' : 'old weekly class', replaceDated ? 'old classes' : 'old weekly classes')} replaced in semester ${semester}`);
   }
   applyRecordChanges(draft.changes.filter(change => change.target !== 'class' || !replacedClassIds.has(change.id)), plan, semester, id);
   for (let row of draft.classes) {
@@ -207,7 +209,7 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
     if (existingClass) {
       const updated = { ...existingClass, room: row.room || existingClass.room, color: row.color || existingClass.color, type: row.type || existingClass.type };
       plan.entries = plan.entries.map(e => e.id === existingClass.id ? updated : e);
-      if (updated.room !== existingClass.room || updated.color !== existingClass.color || updated.type !== existingClass.type) plan.summary.push(`Update room, type or color for ${s.name} ${row.start}–${row.end}; retain the saved class ID.`);
+      if (updated.room !== existingClass.room || updated.color !== existingClass.color || updated.type !== existingClass.type) plan.summary.push(`${s.name} at ${showTime(row.start)}: new room, type or colour`);
       continue;
     }
     const conflict = plan.entries.find(e => !e.endsOn && activeIds.has(e.subjectId) && classDatesOverlap(e, { dayOfWeek: row.day!, date: row.date || undefined }) && slotsOverlap(e, { startTime: row.start, endTime: row.end }, collegeHoursOf(snapshot)));
@@ -222,7 +224,7 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
     need(draft.reportedSgpa >= 0 && draft.reportedSgpa <= 10, 'SGPA must be between 0 and 10.');
     if (existing) plan.semesters = plan.semesters.map(s => s.id === existing.id ? { ...s, sgpa: draft.reportedSgpa!, totalCredits: credits } : s);
     else plan.semesters.push({ id: id(), number: semester, name: `Semester ${semester}`, isCurrent: snapshot.currentSemester === semester, sgpa: draft.reportedSgpa, totalCredits: credits });
-    plan.summary.push(`Save reported SGPA ${draft.reportedSgpa} with ${credits} credits in semester ${semester}. No subject grades are invented.`);
+    plan.summary.push(`SGPA ${draft.reportedSgpa} with ${credits} credits in semester ${semester}`);
   }
   if (draft.results.length) {
     let sem = plan.semesters.find(s => s.number === semester);
@@ -261,8 +263,8 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
     plan.calculatedSgpa = sgpa;
     plan.semesters = plan.semesters.map(s => s.id === sem!.id ? { ...s, sgpaSubjects: rows, hiddenSgpaSubjects: s.hiddenSgpaSubjects?.filter(hidden => !imported.has(hidden)), sgpa, totalCredits, backlogCount, backlogCredits } : s);
     plan.gradeEntries = plan.gradeEntries.filter(e => e.semesterId !== sem!.id);
-    plan.summary.push(`Update ${draft.results.length} results in semester ${semester}; SGPA ${sgpa.toFixed(2)} calculated from ${evaluated.length} entered subject results.`);
-    if (draft.reportedSgpa != null && Math.abs(draft.reportedSgpa - sgpa) > 0.02) plan.summary.push(`Document reports SGPA ${draft.reportedSgpa}; reviewed rows calculate ${sgpa}. Check credits and grade points.`);
+    plan.summary.push(`${countOf(draft.results.length, 'result')} in semester ${semester}. Your SGPA is ${sgpa.toFixed(2)}, from ${countOf(evaluated.length, 'subject')}`);
+    if (draft.reportedSgpa != null && Math.abs(draft.reportedSgpa - sgpa) > 0.02) plan.summary.push(`The marksheet says SGPA ${draft.reportedSgpa}, but these results give ${sgpa}. Check the credits and grade points`);
   }
   for (const row of draft.assignments) {
     const s = subject(row.subject);
@@ -270,7 +272,7 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
     const existingTask = plan.assignments.find(a => a.subjectId === s.id && key(a.title) === key(row.title) && a.dueDate === row.date);
     if (existingTask) {
       plan.assignments = plan.assignments.map(a => a.id === existingTask.id ? { ...a, notes: row.notes || a.notes, priority: row.priority || a.priority } : a);
-      if ((row.notes && row.notes !== existingTask.notes) || (row.priority && row.priority !== existingTask.priority)) plan.summary.push(`Update available notes and priority for ${row.title}; preserve completion status.`);
+      if ((row.notes && row.notes !== existingTask.notes) || (row.priority && row.priority !== existingTask.priority)) plan.summary.push(`${row.title}: new notes or priority`);
       continue;
     }
     plan.assignments.push({ id: id(), subjectId: s.id, title: row.title, dueDate: row.date, notes: row.notes, priority: row.priority || 'medium', status: 'pending', createdAt: new Date() }); tasks++;
@@ -282,7 +284,7 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
     if (existingExam) {
       const updated = { ...existingExam, startTime: row.start || existingExam.startTime, room: row.room || existingExam.room, notes: row.notes || existingExam.notes, syllabus: row.syllabus || existingExam.syllabus };
       plan.exams = plan.exams.map(e => e.id === existingExam.id ? updated : e);
-      if (updated.startTime !== existingExam.startTime || updated.room !== existingExam.room || updated.notes !== existingExam.notes || updated.syllabus !== existingExam.syllabus) plan.summary.push(`Update available exam details for ${s.name} on ${row.date}; retain the saved exam ID.`);
+      if (updated.startTime !== existingExam.startTime || updated.room !== existingExam.room || updated.notes !== existingExam.notes || updated.syllabus !== existingExam.syllabus) plan.summary.push(`${s.name} exam on ${showDate(row.date)}: new details`);
       continue;
     }
     plan.exams.push({ id: id(), subjectId: s.id, date: row.date, startTime: row.start || undefined, room: row.room, notes: row.notes, syllabus: row.syllabus, type: row.type }); exams++;
@@ -297,7 +299,7 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
       plan.records = plan.records.filter(r => !matches(r));
       plan.records.push({ id: existing?.id ?? id(), subjectId: entry.subjectId, date: change.id, timetableEntryId: entry.id, status: change.value === 'holiday' ? 'holiday' : 'cancelled', markedAt: new Date() });
     }
-    plan.summary.push(`Mark ${entries.length} scheduled classes ${change.value === 'holiday' ? 'holiday' : 'cancelled'} on ${change.id}. Clearing the calendar event later preserves these attendance records until explicitly changed.`);
+    plan.summary.push(`${countOf(entries.length, 'class', 'classes')} on ${showDate(change.id)} marked as ${change.value === 'holiday' ? 'holiday' : 'cancelled'}`);
   }
   applyAttendanceRanges(draft.attendanceRanges, plan, semester, id);
   for (const row of draft.attendance) {
@@ -322,8 +324,8 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
   if (draft.classes.length > newClasses) plan.summary.push(`${countOf(draft.classes.length - newClasses, 'class was', 'classes were')} already there`);
   if (draft.assignments.length) plan.summary.push(`${countOf(tasks, 'new assignment')}`);
   if (draft.exams.length) plan.summary.push(`${countOf(exams, 'new exam')}`);
-  if (attendance) plan.summary.push(`Mark ${attendance} scheduled attendance records.`);
-  if (!plan.summary.length) plan.summary.push('These subjects already exist; no new subjects to add.');
+  if (attendance) plan.summary.push(`${countOf(attendance, 'attendance mark')}`);
+  if (!plan.summary.length) plan.summary.push('Everything was already there');
   return plan;
 }
 
@@ -398,11 +400,11 @@ function applyRecordChanges(changes: ActionChange[], plan: ActionPlan, semester:
     need(!deleted.has(`${target}:${change.id}`), 'An item cannot be edited after it is deleted in the same request.');
     if (target === 'calendar') {
       need(validDate(change.id), 'Calendar changes need a YYYY-MM-DD date as the ID.');
-      if (operation === 'delete') { delete plan.events![change.id]; plan.summary.push(`Clear calendar event on ${change.id}.`); }
+      if (operation === 'delete') { delete plan.events![change.id]; plan.summary.push(`${showDate(change.id)} is a normal day again`); }
       else {
         need(field === 'type', 'Calendar changes support only the type field.');
         plan.events![change.id] = choice(value, ['holiday', 'exam']);
-        plan.summary.push(`Set ${change.id} as ${value}; scheduled classes on this date will be hidden.`);
+        plan.summary.push(`${showDate(change.id)} is ${value === 'exam' ? 'an exam day' : 'a holiday'}, without classes`);
       }
       continue;
     }
@@ -412,7 +414,7 @@ function applyRecordChanges(changes: ActionChange[], plan: ActionPlan, semester:
       if (target === 'profile') need(plan.profile, 'Create a profile before editing it through chat.');
       const values = (target === 'profile' ? plan.profile : plan.preferences) as Record<string, unknown>;
       const next = fieldValue(field, value);
-      plan.summary.push(`${target === 'profile' ? 'Profile' : 'Settings'} · ${field}: ${String(values[field] ?? 'unset')} → ${String(next)}.`);
+      plan.summary.push(describeFieldChange(change, values[field]));
       values[field] = next;
       continue;
     }
@@ -431,12 +433,13 @@ function applyRecordChanges(changes: ActionChange[], plan: ActionPlan, semester:
         plan.assignments = plan.assignments.filter(a => a.subjectId !== item.id);
         plan.exams = plan.exams.filter(e => e.subjectId !== item.id);
         plan.records = plan.records.filter(r => r.subjectId !== item.id);
-        plan.summary.push(`Delete ${name} and its ${counts[0]} classes, ${counts[1]} assignments, ${counts[2]} exams and ${counts[3]} attendance records.`);
+        plan.summary.push(`${name} deleted, with ${joinWithAnd([countOf(counts[0], 'class', 'classes'), countOf(counts[1], 'assignment'), countOf(counts[2], 'exam'), countOf(counts[3], 'attendance mark')])}`);
       } else {
         if (target === 'class') plan.entries = plan.entries.filter(e => e.id !== item.id);
         if (target === 'assignment') plan.assignments = plan.assignments.filter(a => a.id !== item.id);
         if (target === 'exam') plan.exams = plan.exams.filter(e => e.id !== item.id);
-        plan.summary.push(`Delete ${name} ${target} ${'title' in item ? item.title : 'startTime' in item ? `${'date' in item && item.date ? item.date : `weekday ${'dayOfWeek' in item ? item.dayOfWeek : ''}`} ${item.startTime ?? ''}` : ''}. Existing attendance history is retained.`);
+        const when = 'dayOfWeek' in item ? `${item.date ? showDate(item.date) : DAY_NAMES[item.dayOfWeek]} at ${showTime(item.startTime)}` : 'date' in item ? showDate(item.date) : 'title' in item ? item.title : name;
+        plan.summary.push(`${name} ${target} deleted: ${when}. Attendance you marked stays`);
       }
       deleted.add(`${target}:${change.id}`);
       continue;
@@ -457,7 +460,7 @@ function applyRecordChanges(changes: ActionChange[], plan: ActionPlan, semester:
       plan.assignments = plan.assignments.map(a => a.id === item.id ? assignment : a);
     }
     if (target === 'exam') plan.exams = plan.exams.map(e => e.id === item.id ? updated as Exam : e);
-    plan.summary.push(`${name} ${target} · ${field}: ${String((item as unknown as Record<string, unknown>)[field] ?? 'unset')} → ${String(next)}.`);
+    plan.summary.push(`${name}${target === 'subject' ? '' : ` ${target}`}, ${describeFieldChange(change, (item as unknown as Record<string, unknown>)[field])}`);
   }
   for (const entry of plan.entries.filter(e => touchedClasses.has(e.id))) {
     if (entry.date) {
@@ -502,12 +505,12 @@ function applyAttendanceRanges(ranges: AttendanceRange[], plan: ActionPlan, seme
         const previous = existing?.status ?? 'unmarked';
         plan.records = plan.records.filter(r => !matches(r));
         if (row.status !== 'unmarked') plan.records.push({ id: existing?.id ?? id(), subjectId: entry.subjectId, date: dateStr, timetableEntryId: entry.id, status: row.status, markedAt: new Date() });
-        plan.summary.push(`${dateStr} ${entry.startTime} · ${plan.subjects.find(s => s.id === entry.subjectId)?.name}: ${previous} → ${row.status}.`);
+        plan.summary.push(`${plan.subjects.find(s => s.id === entry.subjectId)?.name}, ${showDate(dateStr)} at ${showTime(entry.startTime)}: ${previous} → ${row.status}`);
         count++;
       }
     }
     need(count > 0, 'No scheduled classes match this attendance range. Check the subject, dates, semester, holidays and start time.');
-    plan.summary.push(`Review ${count} scheduled classes from ${row.from} to ${row.to}; ${row.status === 'unmarked' ? 'clear their explicit attendance' : `mark ${row.status}`}. Holidays, exam days and dates outside the semester are skipped.`);
+    plan.summary.push(`${countOf(count, 'class', 'classes')} from ${showDate(row.from)} to ${showDate(row.to)}: ${row.status === 'unmarked' ? 'marks cleared' : `marked ${row.status}`}. Holidays and exam days are left out`);
   }
 }
 

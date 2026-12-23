@@ -26,8 +26,8 @@ export const PRIVACY_SECTIONS: readonly InfoSection[] = [
   {
     title: 'What is sent when you use AI',
     paragraphs: [
-      'An AI request can include your message, recent conversation turns, the source image associated with the conversation and an academic summary. The summary can include subjects, attendance counts and targets, grades, semester totals and GPA information.',
-      'When you turn on “Change my data”, the request can additionally include relevant saved app state so the assistant can identify records to update. This can include subject details, class slots, tasks, exams, calendar events and supported profile or preference fields. Reading a timetable photo sends only the photo and the names and codes of your saved subjects. Reading a marksheet photo also sends the results you have already saved.',
+      'An AI request can include your message, recent conversation turns, the source image associated with the conversation and an academic summary. The summary can include subjects and their teachers, your timetable with rooms and holidays, attendance counts and targets, grades, semester totals and GPA information, coming exams and open assignments.',
+      'When you turn on “Change my data”, the request can additionally include relevant saved app state so the assistant can identify records to update. This can include subject details, class slots, tasks, exams, calendar events and supported profile or preference fields. Reading a timetable photo sends only the photo and your message. Reading a marksheet photo also sends the results you have already saved.',
     ],
   },
   {

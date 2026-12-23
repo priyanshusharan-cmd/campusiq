@@ -1,7 +1,7 @@
 import { joinWithAnd } from '@/lib/subjectData';
 import { DAY_NAMES, type DayOfWeek, type TimeSlot } from '@/types';
 import { readCell, type CellClass } from './cells';
-import { findCourse, readCourse, type Course } from './courses';
+import { findCourse, LTP, readCourses, type Course } from './courses';
 import type { TimetableGrid } from './grid';
 import { readTable, type Span } from './table';
 import { formatPeriod, readPeriods, type Period } from './times';
@@ -19,13 +19,9 @@ export interface ReadClass {
   printed: string;
 }
 
-export interface ReadSubject extends Course {
-  shortName: string;
-}
-
 export interface ReadTimetable {
   semester: number | null;
-  subjects: ReadSubject[];
+  subjects: Course[];
   classes: ReadClass[];
   /** From the first printed period to the last. */
   hours: TimeSlot | null;
@@ -44,7 +40,7 @@ const toShortName = (label: string) => (label.length <= LONGEST_SHORT_NAME ? lab
 
 /** Collects the subjects of a timetable. The printed list decides what a label means, then the student's saved subjects. */
 class SubjectList {
-  readonly subjects = new Map<string, ReadSubject>();
+  readonly subjects = new Map<string, Course>();
   /** Labels that are not explained anywhere. */
   readonly unlisted = new Set<string>();
 
@@ -61,7 +57,7 @@ class SubjectList {
     const known = findCourse(course.name, this.saved) ?? (course.code ? findCourse(course.code, this.saved) : undefined);
     const name = known?.name ?? course.name;
     const existing = this.subjects.get(name);
-    this.subjects.set(name, { ...course, ...existing, name, hasLab: course.hasLab || isLab || (existing?.hasLab ?? false), shortName: existing?.shortName || shortName });
+    this.subjects.set(name, { ...course, ...existing, name, hasLab: course.hasLab || isLab || (existing?.hasLab ?? false), shortName: existing?.shortName || course.shortName || shortName });
     return name;
   }
 
@@ -71,7 +67,7 @@ class SubjectList {
     if (course) return this.add(course, toShortName(label), isLab);
     const known = findCourse(label, this.saved);
     if (!known && this.printed.length > 0) this.unlisted.add(isLab ? `${label} Lab` : label);
-    return this.add({ name: known?.name ?? label, code: known?.code ?? '', credits: null, faculty: '', hasLab: isLab }, known?.shortName ?? toShortName(label), isLab);
+    return this.add({ name: known?.name ?? label, code: known?.code ?? '', credits: null, faculty: '', hasLab: isLab, shortName: known?.shortName ?? toShortName(label) }, '', isLab);
   }
 }
 
@@ -90,7 +86,7 @@ function getTimes(periods: readonly (Period | null)[], { first, last }: Span): P
 export function readTimetable(grid: TimetableGrid, saved: readonly SavedCourse[] = []): ReadTimetable {
   const { header, days } = readTable(grid);
   const periods = readPeriods(header);
-  const courses = grid.courses.map(readCourse).filter((course) => course !== null);
+  const courses = readCourses(grid.courses);
   const subjects = new SubjectList(courses, saved);
   const classes: ReadClass[] = [];
   const activities: string[] = [];
@@ -113,7 +109,7 @@ export function readTimetable(grid: TimetableGrid, saved: readonly SavedCourse[]
     unevenDays.length > 0 ? `Compare the times on ${joinWithAnd(unevenDays)} with your timetable. The columns were hard to count there.` : null,
     unlisted.size > 0 ? `${joinWithAnd([...unlisted])} ${unlisted.size === 1 ? "isn't in the list of courses, so it became its own subject. Tap it to give it its full name." : "aren't in the list of courses, so each became its own subject. Tap one to give it its full name."}` : null,
     activities.length > 0 ? `Left out because ${activities.length === 1 ? "it isn't a subject" : "they aren't subjects"}: ${joinWithAnd(activities)}.` : null,
-    courses.some(({ credits }) => credits !== null) ? 'Credits were worked out from numbers such as 3-0-1 next to the courses.' : null,
+    grid.courses.some(({ text }) => LTP.test(text)) ? 'Credits come from the numbers next to the courses. 3-0-1 counts as 4.' : null,
   ].filter((note) => note !== null);
   return { semester: grid.semester, subjects: [...subjects.subjects.values()], classes, hours: getHours(periods), notes };
 }

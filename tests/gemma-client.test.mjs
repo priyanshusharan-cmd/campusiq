@@ -10,10 +10,10 @@ import { createLoader } from './support/loadTs.mjs';
 
 const real = createLoader();
 /** Rules without a store or a device behind them, so there is no reason to replace them. */
-const isPure = name => /^@\/(lib|constants|theme\/colors|features\/classes\/classChange)(\/|$)/.test(name);
+const isPure = name => /^@\/(lib|types|constants|theme\/colors|features\/classes\/classChange)(\/|$)/.test(name);
 
 /** Modules of the assistant that only turn words and data into others. */
-const isPlain = name => /^(\.\.\/timetable\/|\.\/(changePrompt|marksheetPrompt)$)/.test(name);
+const isPlain = name => /^(\.\.\/(timetable|review)\/|\.\/(changePrompt|marksheetPrompt)$)/.test(name);
 function load(path, dependencies, globals = {}) {
   const source = ts.transpileModule(readFileSync(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   const exports = {};

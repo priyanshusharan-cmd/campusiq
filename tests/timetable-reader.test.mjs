@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { BATCHES_GRID } from './fixtures/batches-timetable.mjs';
 import { BMSCE_GRID, HEADER } from './fixtures/bmsce-timetable.mjs';
 import { createLoader } from './support/loadTs.mjs';
 
@@ -8,7 +9,7 @@ const { parseGrid } = load('src/features/ai/timetable/grid.ts');
 const { readTimetable } = load('src/features/ai/timetable/readTimetable.ts');
 const { readPeriods, formatPeriod } = load('src/features/ai/timetable/times.ts');
 const { readCell } = load('src/features/ai/timetable/cells.ts');
-const { isTimetablePhoto } = load('src/features/ai/timetable/isTimetablePhoto.ts');
+const { isTimetablePhoto, wantsEarlierTimetable } = load('src/features/ai/timetable/isTimetablePhoto.ts');
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const describe = ({ classes }) => classes.map(({ day, start, end, subject, isLab, room }) => `${DAYS[day]} ${start}-${end} ${subject}${isLab ? ' lab' : ''} ${room}`.trim());
@@ -50,6 +51,29 @@ test('its list of courses gives names, codes, credits and teachers', () => {
   assert.equal(subjects.length, 11);
   assert.match(notes.join(' '), /CC Lab isn't in the list of courses/);
   assert.match(notes.join(' '), /Seminar \/ Workshop \/ Proctor Meet on Friday/);
+});
+
+test('another college: credits in their own column, breaks between classes and two batches', () => {
+  const read = readTimetable(BATCHES_GRID);
+  assert.equal(read.classes.length, 28);
+  assert.deepEqual(read.subjects.map(({ name, shortName, credits }) => [name, shortName, credits]), [
+    ['Computer Networks', 'CN', 4], ['Artificial Intelligence', 'AI', 4], ['Theoretical Foundations of Computations', 'TFC', 4], ['Software Engineering and Project Management', 'SEP', 3],
+    ['Research Methodology and IPR', 'RM', 2], ['Environmental Studies', 'EVS', 1], ['Project Work 1', '', 2],
+  ]);
+  assert.deepEqual(read.classes.filter(({ batch }) => batch).map(({ day, start, end, subject, batch }) => [DAYS[day], start, end, subject, batch]), [
+    ['Mon', '13:45', '15:35', 'Computer Networks', 'B1'], ['Mon', '13:45', '15:35', 'Artificial Intelligence', 'B2'],
+    ['Wed', '09:00', '10:50', 'Artificial Intelligence', 'B1'], ['Wed', '09:00', '10:50', 'Computer Networks', 'B2'],
+  ]);
+  assert.ok(describe(read).includes('Thu 13:45-16:30 Project Work 1'));
+  assert.deepEqual(read.notes, []);
+});
+
+test('lists of courses in columns, in any order', () => {
+  const read = (...texts) => readTimetable({ ...BMSCE_GRID, rows: [], courses: texts.map((text) => ({ text, faculty: '' })) }).subjects.map(({ name, code, credits, shortName }) => [name, code, credits, shortName]);
+  assert.deepEqual(read('CN | Computer Networks | 23CS5PCCON | 4'), [['Computer Networks', '23CS5PCCON', 4, 'CN']]);
+  assert.deepEqual(read('1 | CS301 | Database Systems | 3-0-2'), [['Database Systems', 'CS301', 4, '']]);
+  assert.deepEqual(read('CS301 Database Systems', 'CS302 Operating Systems'), [['Database Systems', 'CS301', null, ''], ['Operating Systems', 'CS302', null, '']]);
+  assert.deepEqual(read('Mathematics 3 [MA301]', 'Physics [PH101]'), [['Mathematics 3', 'MA301', null, ''], ['Physics', 'PH101', null, '']], 'a number that belongs to the name stays');
 });
 
 test('subjects that are saved already keep their names', () => {
@@ -116,6 +140,14 @@ test('answers around the table, or without one, are handled', () => {
   assert.equal(parseGrid(`Here it is:\n\`\`\`json\n${JSON.stringify(BMSCE_GRID)}\n\`\`\``).rows.length, 6);
   assert.throws(() => parseGrid('{"header":["9:00-10:00"],"rows":[{"label":"MO'), /cut short/);
   assert.throws(() => parseGrid('{"header":[],"rows":[]}'), /no timetable to read/);
+});
+
+test('which messages go back to the timetable photo sent before', () => {
+  const sent = 'Add the subjects and weekly classes from this timetable.';
+  for (const message of ['read it again', 'some classes are missing', 'Try again please', 'the labs are missing']) assert.equal(wantsEarlierTimetable(message, sent), true, message);
+  for (const message of ['now add these classes to my app', 'yes add it', 'put this timetable in my app']) assert.equal(wantsEarlierTimetable(message, 'What is in this timetable?'), true, message);
+  for (const message of ['move the CN class to Monday', 'add a DBMS class at 10', 'mark me absent again', 'rename that subject', 'add my exams too', 'thanks']) assert.equal(wantsEarlierTimetable(message, sent), false, message);
+  assert.equal(wantsEarlierTimetable('read it again', 'Import the results from this marksheet.'), false);
 });
 
 test('which photos are read as a timetable', () => {
