@@ -22,7 +22,7 @@ The idea: **your college day as a forecast.** The sky shows where you are in the
 - **Marks have one name each:** Attended, Missed, Cancelled, Holiday. A class still to come is Going or Skipping. `getMarkLabel` decides.
 - **Colour:** blue means pressable or selected. The selected part of a control uses `raised`, which is lighter than its track in both themes. Sun yellow and rain blue-grey belong to attendance. Red means a problem. A subject's own colour appears only in its small `SubjectTile` and as a thin marker in the timetable.
 - **Type:** Figtree through `Text` variants. One `figure` per screen. Never set `fontSize`, `fontWeight` or `fontFamily` in a screen.
-- **Surfaces:** cards are flat, 22 radius, on a pale ground. A card is never inside another card. Rows in a card are separated by hairlines (`RowGroup`).
+- **Surfaces:** every page has the same ground, `colors.bg`, in light and in dark. Cards are flat, 22 radius, in `colors.surface`. A card is never inside another card. Rows in a card are separated by hairlines (`RowGroup`).
 - **Spacing:** tokens only. Text starts 20 from the edge, cards 12. Blocks are 24 apart, a title is 8 from its content.
 - **Motion:** only to answer a press or show what changed, under 300 ms. No entrance animations on screens or lists. Reduced motion is respected.
 - **Not used:** gradients (apart from the sky), shadows on cards, coloured side bars on cards, uppercase labels, badges for decoration, floating buttons.
@@ -48,7 +48,7 @@ The idea: **your college day as a forecast.** The sky shows where you are in the
 | Something deleted or replaced, or a failure the screen does not show | `showToast`, with Undo when possible. Never for a change the student can see |
 | Adding anything | `AddButton` at the top of the screen. More than one way to add: it opens an `ActionMenu` |
 | Cannot be undone | `confirmAction` |
-| Any action in words | `Button`: `primary` for the one main action, `secondary` for the rest, `danger` for removing. Never bare coloured text |
+| Any action in words | `Button`: `primary` for the one main action, `secondary` for the rest, `danger` for removing. Never bare coloured text, except for the other choices on an empty screen |
 | Nothing here yet | `EmptyState` with the next step as its button, and `others` for more ways |
 
 Desktop: `useLayout().isWide` switches to the side navigation. Use the width with two columns where it helps comparison. Forms and reading stay in one column.

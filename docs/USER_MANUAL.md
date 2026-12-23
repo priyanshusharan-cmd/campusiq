@@ -328,7 +328,7 @@ A subject's marks page shows the final exam marks each grade needs, and how much
 
 ## 10. Reminders
 
-In the Android and iOS app, turn on *Class reminders* and the *Weekly digest* in Settings. Both are off until you do.
+In the Android and iOS app, turn on *Class reminders* and the *Weekly digest* in Settings. Both are off until you do. You are only reminded about classes that take place: not on a holiday, not for a class you marked as cancelled or missed ahead of time, and not outside the semester. Up to 60 reminders are planned at a time, and the plan is renewed whenever you open the app.
 
 [↑ Back to contents](#top)
 
@@ -370,7 +370,7 @@ The list goes from first to last, and the arrows change the order. If the first 
 
 ### Asking
 
-A new chat has a few suggestions above the message. Tap one to put it in, change it if you like, then send. Or ask in your own words:
+A new chat has a few suggestions under the title, which go away when you write. Tap one to put it in, change it if you like, then send. Or ask in your own words:
 
 - *“How many classes can I skip in Computer Networks?”*
 - *“What do I need in the finals to get an 8.5 SGPA?”*
@@ -388,7 +388,7 @@ The clock at the top opens your last 50 chats. Tap one to continue it, or delete
 
 ## 13. Adding a timetable or marksheet from a photo
 
-1. For a timetable, open **Timetable**, tap **+** and choose **Read it from a photo**. Your photos open right away, and saving brings you back. You can also open **Ask**, tap **+** next to the message and choose **Add my timetable from a photo** or **Add my results from a marksheet**. You can also attach, paste or, on the web, drop a photo. JPEG, PNG and WebP up to 3 MB work.
+1. For a timetable, open **Timetable**, tap **+** and choose **Read it from a photo**. Your photos open right away, and saving brings you back. You can also open **Ask**, tap **+** next to the message and choose **Add my timetable from a photo** or **Add my results from a marksheet**. You can also attach, paste or, on the web, drop a photo. JPEG, PNG and WebP photos work, and large ones are made smaller first.
 2. To ask for other changes in your own words, tap **+** and choose **Change my data** first. Without it, the chat only answers questions.
 3. **Check the review.** Everything it read is on one screen, and rows that need a look come first. Tap a row to fix it. **Good to know** lists what was left out or could not be named.
 4. **Say which batch you are in** if labs for different batches run at the same time. You can also write it with the photo: “add my timetable, I'm in batch B2”.
@@ -475,7 +475,7 @@ The message says why:
 <details>
 <summary><strong>A photo isn't read well</strong></summary>
 
-Crop it to the timetable or marksheet and take it straight on, in good light. JPEG, PNG and WebP up to 3 MB work. If it still fails, try another provider or a more capable model.
+Crop it to the timetable or marksheet and take it straight on, in good light. JPEG, PNG and WebP photos work, and large ones are made smaller first. If it still fails, try another provider or a more capable model.
 </details>
 
 <details>
