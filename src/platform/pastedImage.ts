@@ -15,11 +15,3 @@ export function parsePastedImage(rawUri: string): AIImage & { uri: string } {
   if (!mimeType || mimeType !== declaredType || data.length % 4 !== 0) throw new Error('Could not read this image. Try Add photo instead.');
   return { uri, data, mimeType };
 }
-
-/** A photo from the phone's library, which gives its bytes without saying what they are. */
-export function photoFromBase64(data: string): AIImage & { uri: string } {
-  const mimeType = getImageType(data);
-  if (!mimeType) throw new Error('Choose a JPEG, PNG or WebP photo.');
-  if (data.length > MAX_BASE64) throw new Error('This photo is larger than 3 MB. Crop it, or take a screenshot of it, and try again.');
-  return { uri: `data:${mimeType};base64,${data}`, data, mimeType };
-}

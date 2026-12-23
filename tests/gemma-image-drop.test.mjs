@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
+import { createLoader } from './support/loadTs.mjs';
 function loader(result = 'data:image/png;base64,iVBORw0KGgoAAA==', fail = false) {
   const exports = {};
   let reads = 0;
@@ -109,28 +110,55 @@ test('native clipboard data URLs become bounded model images and composer previe
 });
 
 
-function nativeImageReader({ size = 100, exists = true, data = '/9j/AA==' } = {}) {
-  const exports = {}; let reads = 0;
-  class File { constructor(uri) { this.uri = uri; this.size = size; this.exists = exists; } async base64() { reads++; return data; } }
-  vm.runInNewContext(ts.transpileModule(readFileSync('src/platform/nativePastedImage.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, {
-    exports, require: name => name === 'expo-file-system' ? { File } : { parsePastedImage: pastedImageParser() },
+/** Stands in for a phone, with one photo of the given size. */
+function phonePhotos({ width = 1200, height = 900, exists = true, readable = true } = {}) {
+  const resized = [];
+  const saved = [];
+  const context = {
+    size: { width, height },
+    resize(size) { resized.push(size); const scale = size.width ? size.width / width : size.height / height; this.size = { width: width * scale, height: height * scale }; return this; },
+    async renderAsync() {
+      if (!readable) throw new Error('native decoding error');
+      return { ...this.size, saveAsync: async (options) => { saved.push(options); return { base64: '/9j/AA==' }; } };
+    },
+  };
+  const load = createLoader({
+    'expo-file-system': { File: class { exists = exists; } },
+    'expo-image-manipulator': { ImageManipulator: { manipulate: () => context }, SaveFormat: { JPEG: 'jpeg' } },
   });
-  return { read: exports.readNativePastedImage, reads: () => reads };
+  return { resized, saved, readPhoto: load('src/platform/readPhoto.ts').readPhoto, readPasted: load('src/platform/nativePastedImage.ts').readNativePastedImage };
 }
+
+test('a photo from the camera is shrunk instead of refused', async () => {
+  const wide = phonePhotos({ width: 5712, height: 4284 });
+  const photo = await wide.readPhoto('file:///IMG_0001.HEIC');
+  assert.deepEqual(wide.resized.map((size) => ({ ...size })), [{ width: 2400 }]);
+  assert.equal(wide.saved[0].format, 'jpeg');
+  assert.deepEqual([photo.mimeType, photo.data, photo.uri], ['image/jpeg', '/9j/AA==', 'data:image/jpeg;base64,/9j/AA==']);
+  const tall = phonePhotos({ width: 4284, height: 5712 });
+  await tall.readPhoto('file:///IMG_0002.HEIC');
+  assert.deepEqual(tall.resized.map((size) => ({ ...size })), [{ height: 2400 }]);
+});
+
+test('a small photo keeps its size, and an unreadable one says so', async () => {
+  const small = phonePhotos();
+  await small.readPhoto('file:///screenshot.png');
+  assert.equal(small.resized.length, 0);
+  await assert.rejects(phonePhotos({ readable: false }).readPhoto('file:///broken.jpg'), /Try another one/);
+});
+
 test('keyboard image files become a preview and provider-ready image without a separate paste button', async () => {
-  const { read } = nativeImageReader();
-  const photo = await read(['file:///tmp/keyboard-photo.jpeg']);
-  assert.equal(photo.mimeType, 'image/jpeg'); assert.equal(photo.data, '/9j/AA==');
+  const photo = await phonePhotos().readPasted(['file:///tmp/keyboard-photo.jpeg']);
+  assert.equal(photo.mimeType, 'image/jpeg');
   assert.equal(photo.uri, 'data:image/jpeg;base64,/9j/AA==');
 });
-test('native paste rejects remote, multiple, missing or oversized files before reading them', async () => {
-  const reader = nativeImageReader();
-  await assert.rejects(reader.read(['https://example.com/photo.jpg']), /local/);
-  await assert.rejects(reader.read(['file:///a.png', 'file:///b.png']), /one image/);
-  assert.equal(reader.reads(), 0);
-  const large = nativeImageReader({ size: 4 * 1024 * 1024 });
-  await assert.rejects(large.read(['file:///a.png']), /3 MB/); assert.equal(large.reads(), 0);
-  await assert.rejects(nativeImageReader({ exists: false }).read(['file:///a.png']), /no longer available/);
+
+test('native paste rejects remote, multiple or missing files before reading them', async () => {
+  const phone = phonePhotos();
+  await assert.rejects(phone.readPasted(['https://example.com/photo.jpg']), /local/);
+  await assert.rejects(phone.readPasted(['file:///a.png', 'file:///b.png']), /one image/);
+  await assert.rejects(phonePhotos({ exists: false }).readPasted(['file:///a.png']), /no longer available/);
+  assert.equal(phone.saved.length, 0);
 });
 
 function keyboardWrapper(disabled = false, available = true, reader = async () => ({ uri: 'preview', mimeType: 'image/jpeg', data: '/9j/AA==' })) {
