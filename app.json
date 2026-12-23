@@ -9,6 +9,7 @@
     "scheme": "campusiq",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "icon": "./assets/images/AppIcon.icon",
       "requireFullScreen": true,
       "supportsTablet": true,
       "bundleIdentifier": "com.priyanshusharan.campusiq",
@@ -23,11 +24,17 @@
     },
     "android": {
       "predictiveBackGestureEnabled": false,
-      "package": "com.priyanshusharan.campusiq"
+      "package": "com.priyanshusharan.campusiq",
+      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW"],
+      "adaptiveIcon": {
+        "backgroundImage": "./assets/images/android-background.png",
+        "foregroundImage": "./assets/images/android-foreground.png",
+        "monochromeImage": "./assets/images/android-monochrome.png"
+      }
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/images/logo-transparent.png"
+      "favicon": "./assets/images/logo-light.png"
     },
     "plugins": [
       "./strip-push-plugin.js",
@@ -36,12 +43,12 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#F1F5FA",
-          "image": "./assets/images/logo-transparent.png",
-          "imageWidth": 200,
+          "image": "./assets/images/logo-light.png",
+          "imageWidth": 128,
           "dark": {
             "backgroundColor": "#0C1124",
-            "image": "./assets/images/logo-transparent.png",
-            "imageWidth": 200
+            "image": "./assets/images/logo-dark.png",
+            "imageWidth": 128
           }
         }
       ],
@@ -70,6 +77,14 @@
             "deploymentTarget": "16.4",
             "enableSceneSupport": true
           }
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo of your timetable or marksheet, or a picture for your profile.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ],
       "expo-asset",
