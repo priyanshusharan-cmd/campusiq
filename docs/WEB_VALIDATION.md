@@ -19,12 +19,11 @@ At 390 × 844, verified:
 - Fresh-profile onboarding end to end, including browser date selection.
 - Class form validation, subject/day selection, browser time selection, saving, and persistence after reload.
 - Attendance calendar status edits, updated totals, and persistence after reload.
-- Assignment creation and appearance in the saved list.
 - GPA forecast mark editing, saving, and reopening the saved value.
 - Assistant attendance responses, matching tracker counts and the configured target, with clear local-demo labeling.
 - Direct-link navigation and the Back fallback to Home.
 - Appearance action menu and selecting Light Mode.
-- Profile, exams, GPA, analytics, settings, and timetable rendering.
+- Profile, GPA, analytics, settings, and timetable rendering.
 - Subjects JSON download and re-import parsing up to its confirmation dialog (cancelled to preserve the test dataset).
 - No runtime errors recorded during the checked browser flows.
 

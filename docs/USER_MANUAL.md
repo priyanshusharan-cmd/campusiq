@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="../assets/images/logo-transparent.png" alt="CampusIQ logo" width="96" />
+<img src="../assets/images/logo-light.png" alt="CampusIQ logo" width="96" />
 
 # CampusIQ User Manual
 
@@ -27,7 +27,7 @@
 7. [Attendance](#7-attendance)
 8. [Grades: SGPA, CGPA and scorecards](#8-grades-sgpa-cgpa-and-scorecards)
 9. [Goals and what you need in the finals](#9-goals-and-what-you-need-in-the-finals)
-10. [Assignments and exams](#10-assignments-and-exams)
+10. [Reminders](#10-reminders)
 11. [Analytics and exports](#11-analytics-and-exports)
 12. [Ask, and the AI behind it](#12-ask-and-the-ai-behind-it)
 13. [Adding a timetable or marksheet from a photo](#13-adding-a-timetable-or-marksheet-from-a-photo)
@@ -136,7 +136,7 @@ On the web, **Try sample data** fills the app with an example semester so you ca
 
 ### The menu
 
-Tap your **profile picture** on Home. The menu has your profile, *Subjects*, *Classes*, *Assignments*, *Exams* and *Analytics*, then how your college works (*Attendance target*, *College timings*, *Grading setup*, *Pass mark*, *Import subjects*), then *Settings*, *Privacy* and *About*.
+Tap your **profile picture** on Home. The menu has your profile, *Subjects*, *Classes* and *Analytics*, then how your college works (*Attendance target*, *College timings*, *Grading setup*), then *Settings* and *About*, which also has the privacy policy.
 
 On a laptop these places are always visible on the left. **More** opens the rest.
 
@@ -189,13 +189,13 @@ Open a subject and tap **Edit**. Deleting a subject lists everything that goes w
 
 ### Day, week and month
 
-- **Day** shows your classes on a timeline, with the time now. Tap a class to mark it, open its subject, edit or delete it.
+- **Day** shows your classes on a timeline, with the time now. Tap a class to mark it, open its subject, edit or delete it. **Mark the whole day** is below the last class.
 - **Week** shows all your days side by side.
-- **Month** shows what you attended and missed. Tap a day to mark all its classes at once, or to make it a holiday or exam day.
+- **Month** shows what you attended and missed. Tap a day to mark all its classes at once.
 
 ### Adding a class
 
-Tap **Add class** and choose:
+Tap **+**, then **Add a class**, and choose:
 
 - **Weekly class:** repeats on the same day until your semester ends.
 - **Extra class:** happens on one date only, and counts like any other class.
@@ -210,11 +210,11 @@ Once the semester has begun, **Counts from** decides what happens to the past. *
 
 ### Sharing a timetable
 
-In **Timetable**, the **…** button shares your subjects and classes as a file, without your attendance or marks. A classmate can import it. Importing shows what it adds and what it replaces before anything changes.
+In **Timetable**, tap **+**, then **Share my timetable**. It makes a file of your subjects and classes, without your attendance or marks. A classmate can bring it in with **+**, then **Import a classmate's timetable**. Importing shows what it adds and what it replaces before anything changes.
 
-### Holidays and exam days
+### Marking a whole day
 
-Regular classes on these days are off and don't count towards your attendance. Mark a whole day in the month view, or with **… → Mark the whole day** in the day view.
+Use **Mark the whole day** below the last class in the day view, or tap a date in the month view. The buttons are the same as for one class. Choose **Cancelled** when classes are off for exams or an event, and **Holiday** for a holiday. Neither counts towards your attendance.
 
 [↑ Back to contents](#top)
 
@@ -233,7 +233,7 @@ You can mark a class from Home, the timetable, **Mark today** in Attendance, or 
 | **Cancelled** | Not held, so it doesn't change your percentage |
 | **Holiday** | Not held, so it doesn't change your percentage |
 
-Every mark can be undone. **A class you never mark counts as attended once it is over**, so you only need to mark the ones you miss. The app says so wherever it matters.
+To take a mark back, tap the same button again. **A class you never mark counts as attended once it is over**, so you only need to mark the ones you miss. The app says so wherever it matters.
 
 You can also plan ahead: mark a coming class as *I'll miss it* or *It's cancelled*.
 
@@ -326,12 +326,9 @@ A subject's marks page shows the final exam marks each grade needs, and how much
 
 ---
 
-## 10. Assignments and exams
+## 10. Reminders
 
-- **Assignments** in the menu lists what to hand in, soonest first. Tick one when it's done. *Completed* keeps the finished ones.
-- **Exams** counts down to your next one. The time, room and syllabus are optional until you know them.
-- Home shows what is coming up.
-- **Reminders:** in the Android and iOS app, turn on *Class reminders* and the *Weekly digest* in Settings.
+In the Android and iOS app, turn on *Class reminders* and the *Weekly digest* in Settings. Both are off until you do.
 
 [↑ Back to contents](#top)
 
@@ -373,7 +370,7 @@ The list goes from first to last, and the arrows change the order. If the first 
 
 ### Asking
 
-Ask in plain words:
+A new chat has a few suggestions above the message. Tap one to put it in, change it if you like, then send. Or ask in your own words:
 
 - *“How many classes can I skip in Computer Networks?”*
 - *“What do I need in the finals to get an 8.5 SGPA?”*
@@ -383,7 +380,7 @@ Every answer says who gave it. You can look at another tab while an answer is be
 
 ### Past chats
 
-The clock at the top opens your last 50 chats. Tap one to continue it, or delete it. The plus starts a new chat. Chats are saved on your device only, without the photos you sent.
+The clock at the top opens your last 50 chats. Tap one to continue it, or delete it. The pencil starts a new chat. Chats are saved on your device only, without the photos you sent.
 
 [↑ Back to contents](#top)
 
@@ -391,8 +388,8 @@ The clock at the top opens your last 50 chats. Tap one to continue it, or delete
 
 ## 13. Adding a timetable or marksheet from a photo
 
-1. Open **Ask** and choose **Add my timetable from a photo** or **Add my results from a marksheet**. You can also attach, paste or, on the web, drop a photo. JPEG, PNG and WebP up to 3 MB work.
-2. To ask for other changes in your own words, turn on **Change my data** first. Without it, the chat only answers questions.
+1. For a timetable, open **Timetable**, tap **+** and choose **Read it from a photo**. Your photos open right away, and saving brings you back. You can also open **Ask**, tap **+** next to the message and choose **Add my timetable from a photo** or **Add my results from a marksheet**. You can also attach, paste or, on the web, drop a photo. JPEG, PNG and WebP up to 3 MB work.
+2. To ask for other changes in your own words, tap **+** and choose **Change my data** first. Without it, the chat only answers questions.
 3. **Check the review.** Everything it read is on one screen, and rows that need a look come first. Tap a row to fix it. **Good to know** lists what was left out or could not be named.
 4. **Say which batch you are in** if labs for different batches run at the same time. You can also write it with the photo: “add my timetable, I'm in batch B2”.
 5. **Choose what gets replaced** when it is a timetable: only weekly classes, or extra classes too. It only touches the semester you pick. If you already have a timetable that clashes, one button replaces it.
@@ -439,9 +436,10 @@ The clock at the top opens your last 50 chats. Tap one to continue it, or delete
 ## 15. Your data: storage, backups and deletion
 
 - **Where it lives:** in the app on your phone, or in your browser on the web. There is **no CampusIQ server**, so nobody else, including the developer, can see your records.
-- **Keeping a copy:** *Export all data* saves a backup file, and *Restore a backup* in Settings or on the welcome screen brings it back. It replaces what is there, after asking, and you can undo it right away. AI keys aren't in the file. Without a backup, uninstalling the app or clearing your browser's data deletes your records for good.
+- **Automatic backups:** on a phone, CampusIQ keeps a copy of each day for a week. It never asks or reminds you. *Restore a backup* in Settings lists them. They are on the same phone, so they are gone when you delete the app.
+- **Your own copy:** *Export all data* saves a backup file you can keep anywhere, and *Restore a backup* in Settings or on the welcome screen brings it back. It replaces what is there, after asking, and you can undo it right away. AI keys aren't in the file. Without an exported file, uninstalling the app or clearing your browser's data deletes your records for good.
 - **Deleting everything:** *Delete all data* in Settings lists what goes, asks once more, then returns to setup. It doesn't cancel your keys with their providers or delete files you exported.
-- **What AI sends:** only when you use it, and only to the providers you set up: your message, the recent chat, a summary of your subjects, timetable, attendance, grades, exams and assignments, and any photo you attached. Reading a timetable photo sends just the photo and your message.
+- **What AI sends:** only when you use it, and only to the providers you set up: your message, the recent chat, a summary of your subjects, timetable, attendance and grades, and any photo you attached. Reading a timetable photo sends just the photo and your message.
 
 Read the full **[Privacy Policy](PRIVACY_POLICY.md)** for details.
 

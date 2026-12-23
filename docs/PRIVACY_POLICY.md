@@ -47,7 +47,7 @@ CampusIQ is developed by Priyanshu Sharan. It is a student planning tool, not an
 
 ## 2. Information you choose to add
 
-Profile information can include your name, student identifier, college, branch, semester, semester dates and profile image. Academic records can include subject names and codes, faculty, credits, course types, rooms, timetable entries, attendance, assessment marks, grade points, semester results, assignments, exams and notes.
+Profile information can include your name, student identifier, college, branch, semester, semester dates and profile image. Academic records can include subject names and codes, faculty, credits, course types, rooms, timetable entries, attendance, assessment marks, grade points, semester results and notes.
 
 The app also saves preferences such as appearance, attendance targets, college timings, grading configuration, notification choices and AI connection settings. You control the content of these records through the relevant app screens.
 
@@ -59,9 +59,9 @@ General academic records are not stored in the same secure credential store as n
 
 ## 4. What is sent when you use AI
 
-An AI request can include your message, recent conversation turns, the source image associated with the conversation and an academic summary. The summary can include subjects and their teachers, your timetable with rooms and holidays, attendance counts and targets, grades, semester totals and GPA information, coming exams and open assignments.
+An AI request can include your message, recent conversation turns, the source image associated with the conversation and an academic summary. The summary can include subjects and their teachers, your timetable with rooms and holidays, attendance counts and targets, grades, semester totals and GPA information.
 
-When you turn on “Change my data”, the request can additionally include relevant saved app state so the assistant can identify records to update. This can include subject details, class slots, tasks, exams, calendar events and supported profile or preference fields. Reading a timetable photo sends only the photo and your message. Reading a marksheet photo also sends the results you have already saved.
+When you turn on “Change my data”, the request can additionally include relevant saved app state so the assistant can identify records to update. This can include subject details, class slots, calendar events and supported profile or preference fields. Reading a timetable photo sends only the photo and your message. Reading a marksheet photo also sends the results you have already saved.
 
 ## 5. Google, Anthropic and OpenAI
 
@@ -115,13 +115,15 @@ If you enable device authentication, the operating system performs authenticatio
 
 When you export or share records, a file or report is created and passed to the destination you choose. The receiving application, person or storage service then controls its copy. Such copies are not automatically updated when you edit or delete the original record.
 
+On a phone, CampusIQ also keeps a copy of your records for each of the last seven days you used it, in its own folder on that device. On an iPhone you can see this folder in the Files app. These copies are not sent anywhere, do not contain your API keys, and are removed when you delete all data or uninstall the app.
+
 Keep backups somewhere you trust and review a file before sharing it. Browser downloads, operating-system backups, photo libraries, clipboard managers and files copied to another device can outlive the CampusIQ record that created them.
 
 ## 14. Retention and deletion
 
 Saved academic records remain in app or browser storage until you change them, remove them or clear the app’s data. Some deletion actions also remove linked academic records, as described in the app’s confirmation dialog.
 
-The Settings deletion flow clears the main local stores, profile, preferences, past chats and saved API keys, then returns to onboarding. It does not revoke provider credentials or erase provider logs, exported files, original photos, backups or another device’s copies. Clearing browser site data or uninstalling an app can remove local records without providing a recovery option.
+The Settings deletion flow clears the main local stores, profile, preferences, past chats, automatic backups and saved API keys, then returns to onboarding. It does not revoke provider credentials or erase provider logs, exported files, original photos, device-wide backups or another device’s copies. Clearing browser site data or uninstalling an app can remove local records without providing a recovery option.
 
 ## 15. Service limits and third-party links
 

@@ -131,7 +131,6 @@ Add information by hand, or let AI prepare an import from a photo — then **rev
 | 📊 **SGPA & CGPA** | See your expected SGPA, keep every semester's results and follow your CGPA. |
 | 🎯 **Finals planner** | Pick the SGPA you want and see the marks each subject needs, by equal effort or fewest marks. |
 | ✨ **Ask** | Ask about your semester, or let AI read a timetable or marksheet photo for you to check. Past chats stay on your device. |
-| 📝 **Assignments & exams** | Track what is due and count down to exams, with reminders on Android and iOS. |
 | 📤 **Reports & exports** | Save a PDF report, share your subjects or timetable, or export everything. |
 | 🎨 **Personalization** | Light or dark, accent colour, subject colours and icons, college timings, targets and grading rules. |
 
@@ -162,7 +161,7 @@ Setup asks only for your semester. Grading setup matches your college's tests, e
 | **Imports marksheet course rows independently** of the current Subjects list, including printed zero-credit courses | Zero-credit courses are recorded but don't affect GPA weighting. |
 | **Uses recent chat context and the latest shared image** for follow-ups | *“Now do the lab batches too”* just works, and past chats can be continued. |
 
-Supported proposals also include class edits, attendance ranges, assignment and exam updates, semester results, calendar exceptions and allowlisted profile/preference changes. **Credentials, security controls, sharing, app-wide resets and custom grading configuration stay outside chat control.**
+Supported proposals also include class edits, attendance ranges, semester results, calendar exceptions and allowlisted profile/preference changes. **Credentials, security controls, sharing, app-wide resets and custom grading configuration stay outside chat control.**
 
 > [!WARNING]
 > **AI can make mistakes.** A section, batch, merged cell, faculty name or grading rule can be misread. CampusIQ leaves genuine ambiguities for review rather than claiming every document is understood perfectly. A chat explanation is not proof that data was saved.
@@ -381,7 +380,7 @@ campusiq/
 │   ├── features/
 │   │   ├── today/            Home: the next class and whether you can skip it
 │   │   ├── timetable/        Day, week and month views
-│   │   ├── classes/ subjects/ assignments/ exams/ create/   Lists and forms
+│   │   ├── classes/ subjects/ create/   Lists and forms
 │   │   ├── attendance/       Subject forecasts, calendars, what-if
 │   │   ├── academics/ grading/ analytics/   SGPA, CGPA, finals planner, reports
 │   │   ├── ai/               Chat, photo reading, review and saving

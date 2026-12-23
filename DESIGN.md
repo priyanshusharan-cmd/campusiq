@@ -12,6 +12,8 @@ The idea: **your college day as a forecast.** The sky shows where you are in the
 4. **Say what a number assumes.** Estimates name their basis. No data shows "–" or says so, never 0% or 100%.
 5. **Nothing hidden.** Every swipe or long-press action also has a visible button.
 6. **Nothing lost.** Undo for anything reversible. Confirm only what cannot be undone, and list everything it removes.
+7. **Once.** Each feature has one home. No second button, menu entry or line of text for something the screen already shows.
+8. **Quiet.** The app never asks, reminds or reports on its own unless something would be lost otherwise.
 
 ## Look
 
@@ -42,10 +44,12 @@ The idea: **your college day as a forecast.** The sky shows where you are in the
 | More than one action on an item | `IconButton` "ellipsis-horizontal" + `ActionMenu` |
 | Short task over a screen | `Sheet` |
 | Adding or editing one thing | `FormScreen`, guarded by `useLeaveForm` |
-| Marking a class | `AttendanceStatusSheet` |
-| Something happened | `showToast`, with Undo when possible |
+| Marking a class or a whole day | `StatusChoices`. A second tap takes the mark back |
+| Something deleted or replaced, or a failure the screen does not show | `showToast`, with Undo when possible. Never for a change the student can see |
+| Adding anything | `AddButton` at the top of the screen. More than one way to add: it opens an `ActionMenu` |
 | Cannot be undone | `confirmAction` |
-| Nothing here yet | `EmptyState` with the next step as its button |
+| Any action in words | `Button`: `primary` for the one main action, `secondary` for the rest, `danger` for removing. Never bare coloured text |
+| Nothing here yet | `EmptyState` with the next step as its button, and `others` for more ways |
 
 Desktop: `useLayout().isWide` switches to the side navigation. Use the width with two columns where it helps comparison. Forms and reading stay in one column.
 

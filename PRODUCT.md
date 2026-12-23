@@ -24,7 +24,7 @@ The answers are computed on the device from the student's own timetable, records
 
 - Opened many times a day for a few seconds each, one-handed, in corridors and classrooms, in daylight and at night.
 - Timetables arrive as photos in group chats; results arrive as marksheets.
-- Theory and lab attendance are separate concerns. Extra classes, holidays and exam days change the count.
+- Theory and lab attendance are separate concerns. Extra classes, holidays and cancelled days change the count.
 - Runs on iOS, Android and the web (GitHub Pages, under the `/campusiq` base path). `/?demo=1` loads sample data.
 
 ## Capabilities and Constraints
@@ -39,7 +39,7 @@ The answers are computed on the device from the student's own timetable, records
 
 ## Brand Commitments
 
-The product is called CampusIQ. The graduation-cap logo exists at `assets/images/logo-transparent.png`. Everything else about the look and structure is open. (Confirmed 22 Dec 2026.)
+The product is called CampusIQ. Its logo is the campus in the morning, and at night in dark mode. The layered original for Apple's Icon Composer is `assets/images/AppIcon.icon`. Everything else about the look and structure is open. (Confirmed 22 Dec 2026.)
 
 ## Evidence on Hand
 
