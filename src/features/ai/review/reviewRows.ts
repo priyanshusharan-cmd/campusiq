@@ -18,6 +18,7 @@ const showTime = (time: string) => (TIME.test(time) ? formatTime(time) : '?');
 
 /** "9:00 to 10:00 AM". The first period is left out when both are the same, because AM and PM are easy to misread in a photo. */
 export function showTimes(start: string, end: string): string {
+  if (!TIME.test(start) && !TIME.test(end)) return 'no times yet';
   const [from, until] = [showTime(start), showTime(end)];
   const samePeriod = from.slice(-2) === until.slice(-2);
   return `${samePeriod && TIME.test(start) ? formatShortTime(start) : from} to ${until}`;

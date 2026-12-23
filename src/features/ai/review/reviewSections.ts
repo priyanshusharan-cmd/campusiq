@@ -1,3 +1,4 @@
+import { joinWithAnd } from '@/lib/subjectData';
 import type { AcademicActionDraft } from '../services/actionDraft';
 import type { SectionKey } from './reviewFields';
 
@@ -20,15 +21,13 @@ export const REVIEW_SECTIONS: readonly SectionName[] = [
   { key: 'exams', title: 'Exams', one: 'exam', many: 'exams' },
 ];
 
-const joinWords = (words: readonly string[]) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : (words[0] ?? ''));
-
 /** What a proposal holds, such as "8 subjects and 18 classes". */
 export function describeContents(draft: AcademicActionDraft): string {
   const counts = REVIEW_SECTIONS.flatMap(({ key, one, many }) => {
     const { length } = draft[key];
     return length > 0 ? [`${length} ${length === 1 ? one : many}`] : [];
   });
-  return joinWords(draft.reportedSgpa !== null && draft.results.length === 0 ? [...counts, 'a semester SGPA'] : counts);
+  return joinWithAnd(draft.reportedSgpa !== null && draft.results.length === 0 ? [...counts, 'a semester SGPA'] : counts);
 }
 
 /** Where the student can see what was just saved. */

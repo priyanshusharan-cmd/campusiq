@@ -19,7 +19,7 @@ test('the assistant sees the same attendance as the app, and none for older seme
   store('useAttendanceStore').setState({ records: ['present', 'present', 'present', 'absent'].map((status, index) => ({ id: `r${index}`, subjectId: now.id, date: `2026-01-0${index + 1}`, status, markedAt: new Date() })) });
 
   const { subjects } = load('src/features/ai/services/contextBuilder.ts').buildAcademicContext();
-  assert.deepEqual({ ...subjects[0].attendance }, { present: 3, absent: 1, totalClasses: 4, percentage: 75, target: 85 });
+  assert.deepEqual({ ...subjects[0].attendance }, { present: 3, absent: 1, totalClasses: 4, percentage: 75, target: 85, canStillSkip: 0, mustAttendInARow: 3 });
   assert.equal(subjects[1].attendance, null);
 });
 

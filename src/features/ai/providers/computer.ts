@@ -37,7 +37,7 @@ export const askComputer: AskModel = async ({ turns, json, onText, signal }, { c
     stream: true,
     think: false,
     ...(json ? { format: json.schema ?? 'json' } : {}),
-    options: { temperature: json ? 0 : 0.3, num_predict: json ? 8192 : 512, num_ctx: json || turns.length > 1 ? 16384 : 4096 },
+    options: { temperature: json ? 0 : 0.3, num_predict: json ? 8192 : 512, num_ctx: json || turns.length > 1 ? 16384 : 8192 },
     keep_alive: '5m',
   };
   const text = await streamAnswer({ url: `${normalizeAddress(credential)}/api/chat`, body, readEvent, framing: 'lines', timeout: json ? 180_000 : 90_000, needsAll: json !== undefined, onText, signal });

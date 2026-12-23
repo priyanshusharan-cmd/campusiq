@@ -2,16 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import * as dateFns from 'date-fns';
 import ts from 'typescript';
 import { createLoader } from './support/loadTs.mjs';
 
 const real = createLoader();
 /** Rules without a store or a device behind them, so there is no reason to replace them. */
-const isPure = name => /^@\/(lib|constants|theme\/colors|features\/classes\/classChange)(\/|$)/.test(name);
+const isPure = name => /^@\/(lib|types|constants|theme\/colors|features\/classes\/classChange)(\/|$)/.test(name);
+/** Modules of the assistant that only turn words and data into others. */
+const isPlain = name => /^(\.\.\/timetable\/|\.\/(changePrompt|marksheetPrompt)$)/.test(name);
 function load(file, deps = {}) {
   const exports = {};
   vm.runInNewContext(ts.transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText,
-    { exports, require: name => { if (name in deps) return deps[name]; if (name === './photoPrompts') return real('src/features/ai/services/photoPrompts.ts'); if (name === '@/features/profile/semesters') return {}; if (isPure(name)) return real(`src/${name.slice(2)}`); throw new Error(name); }, Date, Error, Set });
+    { exports, require: name => { if (name in deps) return deps[name]; if (name === 'date-fns') return dateFns; if (isPlain(name)) return real(join('src/features/ai/services', name)); if (name === '@/features/profile/semesters') return {}; if (isPure(name)) return real(`src/${name.slice(2)}`); throw new Error(name); }, Date, Error, Set });
   return exports;
 }
 const actions = load('src/features/ai/services/actionDraft.ts');
@@ -156,6 +160,8 @@ test('saved imported results are available to subsequent academic questions', ()
   const context = load('src/features/ai/services/contextBuilder.ts', {
     '@/stores/useAcademicStore': { useAcademicStore: { getState: () => ({ ...plan, getCGPA: () => 9 }) } },
     '@/stores/useAttendanceStore': { useAttendanceStore: { getState: () => ({ records: [] }) } },
+    '@/stores/useAssignmentStore': { useAssignmentStore: { getState: () => ({ assignments: [] }) } },
+    '@/stores/useExamStore': { useExamStore: { getState: () => ({ exams: [] }) } },
     '@/stores/useSubjectStore': { useSubjectStore: { getState: () => ({ subjects: plan.subjects }) } },
     '@/stores/useProfileStore': { useProfileStore: { getState: () => ({ profile: { currentSemester: 4 } }) } },
     '@/stores/useSettingsStore': { useSettingsStore: { getState: () => ({ attendanceTarget: 85 }) } },
@@ -590,7 +596,7 @@ test('a second empty promise reports failure honestly instead of an imaginary ne
   const client = preparationClient(snapshot(), [promise, promise]);
   const result = await client.prepare('Go ahead');
   assert.equal(client.calls(), 2);
-  assert.match(result.draft.message, /did not return a usable change draft/);
+  assert.match(result.draft.message, /didn't prepare them, so nothing was changed/);
   assert.equal(result.draft.classes.length, 0);
 });
 
@@ -608,11 +614,11 @@ test('follow-up corrections include the actual pending proposal and retain it ho
   const pending = draft({ classes: [{ ...lesson('Math', '02:55', '03:50'), type: 'lab', sourceLabel: 'MATH LAB', mappedFrom: 'MATH LAB', mappingConfirmed: true }] });
   const client = preparationClient(snapshot(), [{ message: 'Which time should I change?' }, { message: 'No changes.' }]);
   const result = await client.prepare('Check the AM and PM properly', undefined, [], undefined, undefined, pending);
-  assert.ok(client.instructions[0].includes('CURRENT UNSAVED REVIEW PROPOSAL'));
+  assert.ok(client.instructions[0].includes('CHANGES THE STUDENT IS STILL CHECKING'));
   assert.ok(client.instructions[0].includes('02:55'));
   assert.equal(result.draft.classes.length, 1);
   assert.equal(result.draft.classes[0].mappingConfirmed, true);
-  assert.match(result.draft.message, /not been newly verified/);
+  assert.match(result.draft.message, /couldn't make that correction/);
 });
 
 test('ordered time headers resolve noon rollover and merged afternoon lab spans', () => {
@@ -712,5 +718,5 @@ test('missing marksheet rows cannot silently save a summary-only import', async 
   const result = await client.prepare('Import this marksheet into semester 3');
   assert.equal(result.draft.reportedSgpa, null);
   assert.equal(actions.actionCount(result.draft), 0);
-  assert.match(result.draft.message, /not the requested course rows/);
+  assert.match(result.draft.message, /only read the semester total/);
 });

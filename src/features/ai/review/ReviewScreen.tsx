@@ -7,10 +7,12 @@ import { spacing } from '@/theme';
 import { triggerHaptic } from '@/utils/haptics';
 import { actionCount, type AcademicActionDraft } from '../services/actionDraft';
 import { actionSnapshot, restoreSnapshot } from '../services/applyAcademicActions';
+import { BatchCard } from './components/BatchCard';
 import { LabMatchCard } from './components/LabMatchCard';
+import { NotesCard } from './components/NotesCard';
 import { ReviewOptionsCard } from './components/ReviewOptionsCard';
 import { RowEditor, type OpenRow } from './components/RowEditor';
-import { confirmLabMatch, toReadable, type LabMatch, type RowProblem } from './reviewProblems';
+import { confirmLabMatch, countClashes, toReadable, type LabMatch, type RowProblem } from './reviewProblems';
 import { describeProblem, describeRow } from './reviewRows';
 import { describeContents } from './reviewSections';
 import { groupRows } from './rowGroups';
@@ -28,7 +30,7 @@ interface ReviewScreenProps {
 /** Everything the assistant wants to change: what needs a look first, then the rest. Nothing is saved before the button. */
 export function ReviewScreen({ draft: initial, onChangeDraft, onClose, onSaved }: ReviewScreenProps) {
   const review = useReview(initial, onChangeDraft);
-  const { draft, saved, problems, labMatches, summary, blocker } = review;
+  const { draft, saved, options, problems, batches, labMatches, summary, blocker } = review;
   const [open, setOpen] = useState<(OpenRow & { isNew?: boolean }) | null>(null);
   const [onlyProblems, setOnlyProblems] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -36,7 +38,9 @@ export function ReviewScreen({ draft: initial, onChangeDraft, onClose, onSaved }
   usePreventRemove(true, onClose);
 
   const total = actionCount(draft);
-  const questions = problems.length + labMatches.length;
+  const questions = problems.length + labMatches.length + (batches.length > 0 ? 1 : 0);
+  // Clashes with the old timetable have one answer, not one for each class.
+  const canReplaceOld = !options.replaceWeekly && countClashes(problems) > 1;
   const isProblem = ({ section, index }: OpenRow) => problems.some((problem) => problem.section === section && problem.index === index);
   const editMatch = ({ label }: LabMatch) => setOpen({ section: 'classes', index: draft.classes.findIndex(({ mappedFrom }) => mappedFrom === label) });
   const add = (section: 'subjects' | 'classes') => setOpen({ section, index: review.addRow(section), isNew: true });
@@ -75,7 +79,13 @@ export function ReviewScreen({ draft: initial, onChangeDraft, onClose, onSaved }
               {saveError}
             </Text>
           ) : null}
-          {problems.length > 0 ? (
+          {batches.length > 0 ? (
+            <Text variant="small" tone="secondary" align="center">
+              Choose your batch above. Then you can save.
+            </Text>
+          ) : canReplaceOld ? (
+            <Button label="Replace my old timetable" size="lg" block onPress={() => review.setReplaceWeekly(true)} />
+          ) : problems.length > 0 ? (
             <Button label={`Fix ${countOf(problems.length, 'problem')} first`} size="lg" block onPress={() => setOpen({ section: problems[0].section, index: problems[0].index })} />
           ) : (
             <Button label={total === 1 ? 'Save this change' : `Save all ${total}`} size="lg" block disabled={total === 0} onPress={save} />
@@ -89,6 +99,8 @@ export function ReviewScreen({ draft: initial, onChangeDraft, onClose, onSaved }
         detail={describeContents(draft) || 'Nothing left to save'}
       />
       <ReviewOptionsCard review={review} />
+      {batches.length > 0 ? <BatchCard batches={batches} onChoose={review.chooseBatch} /> : null}
+      {draft.notes?.length ? <NotesCard notes={draft.notes} /> : null}
       {labMatches.map((match) => (
         <LabMatchCard key={`${match.label}-${match.subject}`} match={match} onConfirm={() => review.update(confirmLabMatch(draft, match))} onCorrect={() => editMatch(match)} />
       ))}

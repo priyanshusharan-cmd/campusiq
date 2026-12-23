@@ -7,7 +7,7 @@ import type { ModelRequest } from '../providers/types';
 import { buildAcademicContext } from './contextBuilder';
 import { buildAIConversation, readActionMessage, type AIConversationTurn } from './conversation';
 import { askLocalAssistant } from './localAssistant';
-import { getExtractionPrompt, getQuestionPrompt, withInstruction } from './prompts';
+import { getChangeRequestPrompt, getExtractionPrompt, getQuestionPrompt } from './prompts';
 import { throwIfCancelled } from './requestControl';
 
 export interface AIImage {
@@ -67,8 +67,7 @@ function prepareQuestion(query: string, image: AIImage | undefined, { history = 
     if (isExtraction && structuredInstruction) return getExtractionPrompt(query, structuredInstruction);
     const context = JSON.stringify(buildAcademicContext());
     if (context.length > MAX_CONTEXT) throw new Error('You have too much saved data for one question. Ask about fewer subjects.');
-    const prompt = getQuestionPrompt({ query, context, hasImage });
-    return structuredInstruction ? withInstruction(prompt, structuredInstruction) : prompt;
+    return structuredInstruction ? getChangeRequestPrompt({ query, context }, structuredInstruction) : getQuestionPrompt({ query, context, hasImage });
   };
   const prompt = getPrompt();
   const last = conversation.length - 1;

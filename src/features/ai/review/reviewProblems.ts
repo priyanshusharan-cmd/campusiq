@@ -43,7 +43,7 @@ const SHORT_PROBLEMS: readonly (readonly [pattern: RegExp, short: string])[] = [
   [/^Time is outside/, 'check AM or PM'],
   [/^Choose an existing subject/, 'choose a subject'],
   [/^Choose a weekday/, 'choose a day'],
-  [/^Set valid start/, 'check the times'],
+  [/^Choose when this class/, 'choose the times'],
   [/^Choose Theory Only/, 'say if it has a lab'],
   [/^The selected subject .*no longer exists/, 'choose which subject you mean'],
   [/^The selected .*no longer exists/, 'not in your data any more'],
@@ -75,7 +75,8 @@ export function findProblems(draft: AcademicActionDraft, saved: ActionSnapshot, 
   return REVIEW_SECTIONS.flatMap(({ key }): RowProblem[] => {
     if (key === 'classes') {
       return classIssues.flatMap((all, index) => {
-        const issues = all.filter((issue) => !LAB_QUESTION.test(issue));
+        // Labs of different batches overlap until the student chooses a batch, which is asked once.
+        const issues = all.filter((issue) => !LAB_QUESTION.test(issue) && !(draft.classes[index].batch && /^Overlaps proposed/.test(issue)));
         return issues.length > 0 ? [{ section: key, index, message: toReadable(issues.join(' ')), short: shortenProblem(issues[0]) }] : [];
       });
     }
@@ -91,6 +92,11 @@ export function findProblems(draft: AcademicActionDraft, saved: ActionSnapshot, 
 export function dependsOnSemester(draft: AcademicActionDraft): boolean {
   const general = draft.changes.filter(({ target }) => target === 'settings' || target === 'profile' || target === 'calendar');
   return actionCount(draft) > general.length;
+}
+
+/** The batches of classes that run at the same time, while the student has not said which one is theirs. */
+export function getOpenBatches({ classes }: AcademicActionDraft): string[] {
+  return [...new Set(classes.map(({ batch }) => batch ?? '').filter(Boolean))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
 }
 
 export interface LabMatch {

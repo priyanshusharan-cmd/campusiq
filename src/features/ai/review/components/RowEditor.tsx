@@ -29,6 +29,16 @@ function getFields(review: Review, { section, index }: OpenRow): readonly Review
   return [...(isKnown ? [] : [{ key: 'id', label: 'Which subject?', kind: 'savedSubject' } as const]), ...(change.operation === 'delete' ? [] : [getChangeField(change)])];
 }
 
+/** The start and the end of a class belong together, so they share a line. */
+function groupFields(fields: readonly ReviewField[]): ReviewField[][] {
+  return fields.reduce<ReviewField[][]>((lines, field) => {
+    const previous = lines.at(-1);
+    if (field.key === 'end' && previous?.[0].key === 'start') previous.push(field);
+    else lines.push([field]);
+    return lines;
+  }, []);
+}
+
 function getSubjectChoices({ draft, saved, options }: Review): { byName: Choice[]; byId: Choice[] } {
   const semesterSubjects = saved.subjects.filter(({ semesterId }) => semesterId === String(options.semester));
   const names = new Set([...semesterSubjects, ...draft.subjects].map(({ name }) => name).filter(Boolean));
@@ -75,8 +85,14 @@ export function RowEditor({ review, row, title, problem, onDone, onCancel }: Row
       }
     >
       <View style={styles.fields}>
-        {fields.map((field) => (
-          <FieldEditor key={field.key} field={field} value={values[field.key]} onChange={(value) => setValues((current) => ({ ...current, [field.key]: value }))} subjects={subjects.byName} savedSubjects={subjects.byId} />
+        {groupFields(fields).map((line) => (
+          <View key={line[0].key} style={styles.line}>
+            {line.map((field) => (
+              <View key={field.key} style={styles.field}>
+                <FieldEditor field={field} value={values[field.key]} onChange={(value) => setValues((current) => ({ ...current, [field.key]: value }))} subjects={subjects.byName} savedSubjects={subjects.byId} />
+              </View>
+            ))}
+          </View>
         ))}
       </View>
     </Sheet>
@@ -85,4 +101,6 @@ export function RowEditor({ review, row, title, problem, onDone, onCancel }: Row
 
 const styles = StyleSheet.create({
   fields: { gap: spacing.lg },
+  line: { flexDirection: 'row', gap: spacing.md },
+  field: { flex: 1, minWidth: 0 },
 });

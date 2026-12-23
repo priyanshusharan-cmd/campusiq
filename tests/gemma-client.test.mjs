@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import * as dateFns from 'date-fns';
 import ts from 'typescript';
 import { streamed } from './support/aiStreams.mjs';
 import { createLoader } from './support/loadTs.mjs';
@@ -10,10 +12,12 @@ const real = createLoader();
 /** Rules without a store or a device behind them, so there is no reason to replace them. */
 const isPure = name => /^@\/(lib|constants|theme\/colors|features\/classes\/classChange)(\/|$)/.test(name);
 
+/** Modules of the assistant that only turn words and data into others. */
+const isPlain = name => /^(\.\.\/timetable\/|\.\/(changePrompt|marksheetPrompt)$)/.test(name);
 function load(path, dependencies, globals = {}) {
   const source = ts.transpileModule(readFileSync(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   const exports = {};
-  vm.runInNewContext(source, { exports, require: name => { if (name in dependencies) return dependencies[name]; if (name === './photoPrompts') return real('src/features/ai/services/photoPrompts.ts'); if (isPure(name)) return real(`src/${name.slice(2)}`); throw new Error(`Unexpected import: ${name}`); }, Error, URL, AbortController, setTimeout, clearTimeout, ...globals });
+  vm.runInNewContext(source, { exports, require: name => { if (name in dependencies) return dependencies[name]; if (name === 'date-fns') return dateFns; if (isPlain(name)) return real(join('src/features/ai/services', name)); if (isPure(name)) return real(`src/${name.slice(2)}`); throw new Error(`Unexpected import: ${name}`); }, Error, URL, AbortController, setTimeout, clearTimeout, ...globals });
   return exports;
 }
 const settings = { macOllamaUrl: 'http://192.168.1.52:11434', cloudAiEnabled: true, useOfflineAIFallback: true, basicOfflineHelp: true };
