@@ -9,6 +9,7 @@ import { spacing } from '@/theme';
 import type { Subject } from '@/types';
 import { triggerHaptic } from '@/utils/haptics';
 import { formatMarks } from '@/lib/assessments';
+import { capitalise } from '@/lib/text';
 import { BASIS_WORDS, withArticle } from '../gradeWords';
 import { useMarksDraft } from '../hooks/useMarksDraft';
 import { describeCourse } from '../resultGrade';
@@ -30,7 +31,7 @@ export function SubjectMarksEditor({ subject }: { subject: Subject }) {
   const semesterSubjects = useSubjectsForSemester(Number(subject.semesterId));
   const editor = useMarksDraft(subject);
   const hasProblems = Object.keys(editor.problems).length > 0;
-  const leave = useLeaveGuard({ hasChanges: editor.hasChanges, save: hasProblems ? undefined : editor.save, fallback: '/gpa' });
+  const leave = useLeaveGuard({ hasChanges: editor.hasChanges, save: hasProblems ? undefined : editor.save, asks: false, fallback: '/gpa' });
   const [showProblems, setShowProblems] = useState(false);
 
   const needs = getSubjectNeeds({ ...subject, ...editor.current }, scheme, settings);
@@ -51,7 +52,7 @@ export function SubjectMarksEditor({ subject }: { subject: Subject }) {
     <FigureSummary
       value={expected ? formatMarks(expected.percent) : null}
       title={expected ? `${needs.open === 0 ? 'You have' : 'Heading for'} ${withArticle(expected.grade.gradeLetter)}` : 'No marks yet'}
-      detail={expected ? `out of 100, ${BASIS_WORDS[expected.basis]}` : BASIS_WORDS.none}
+      detail={expected ? `out of 100, ${BASIS_WORDS[expected.basis]}` : capitalise(BASIS_WORDS.none)}
     />
   );
   const range = <ScoreRange needs={needs} />;

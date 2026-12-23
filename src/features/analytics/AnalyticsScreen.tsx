@@ -2,7 +2,8 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Button, EmptyState, Screen, showToast } from '@/components/ui';
 import { shareReport } from '@/lib/pdfGenerator';
-import { buildAnalyticsReport } from './analyticsReport';
+import { usePerformanceReport } from '@/features/academics/hooks/usePerformanceReport';
+import { buildAnalyticsReport, combineReports } from './analyticsReport';
 import { AttendanceTab } from './components/AttendanceTab';
 import { GradesTab } from './components/GradesTab';
 import { MarksTab } from './components/MarksTab';
@@ -23,6 +24,7 @@ const TAB_ORDER: readonly AnalyticsTab[] = ['overview', 'marks', 'grades', 'atte
 export default function AnalyticsScreen() {
   const router = useRouter();
   const analytics = useAnalytics();
+  const buildPerformance = usePerformanceReport(analytics.outlook);
   const [tab, setTab] = useState<AnalyticsTab>('overview');
   const [isSharing, setIsSharing] = useState(false);
   // Results stay readable between semesters, when there are no subjects yet.
@@ -32,7 +34,7 @@ export default function AnalyticsScreen() {
   const savePdf = async () => {
     setIsSharing(true);
     try {
-      await shareReport(buildAnalyticsReport(analytics));
+      await shareReport(combineReports(buildPerformance(), buildAnalyticsReport(analytics)));
     } catch {
       showToast("The PDF couldn't be created. Try again.");
     } finally {

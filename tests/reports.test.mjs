@@ -11,7 +11,7 @@ const load = createLoader({
 });
 const { renderReport, shareReport } = load('src/lib/pdfGenerator.ts');
 const { buildPerformanceReport } = load('src/features/academics/performanceReport.ts');
-const { buildAnalyticsReport } = load('src/features/analytics/analyticsReport.ts');
+const { buildAnalyticsReport, combineReports } = load('src/features/analytics/analyticsReport.ts');
 const { getSubjectNeeds } = load('src/features/academics/subjectNeeds.ts');
 const { projectSgpa } = load('src/lib/sgpaProjection.ts');
 const scheme = load('src/types/grading.ts').DEFAULT_GRADE_SCHEME;
@@ -78,4 +78,11 @@ test('sharing prints one PDF, and fails loudly where files cannot be shared', as
   assert.deepEqual(shared, [{ uri: 'file://report.pdf', UTI: '.pdf', mimeType: 'application/pdf', dialogTitle: 'CampusIQ Performance report' }]);
   canShare = false;
   await assert.rejects(shareReport(report), /cannot share/);
+});
+
+test('one PDF holds the marks of each subject, attendance and earlier results', () => {
+  const analytics = buildAnalyticsReport({ cgpa: 8.6, overall: { total: 25, percentage: 80, assumed: 0 }, attendance: [], semesters: [] });
+  const { figures, sections } = combineReports(buildPerformanceReport(performance()), analytics);
+  assert.deepEqual(sections.map(({ title }) => title), ['Subjects', 'Attendance by subject', 'SGPA by semester']);
+  assert.deepEqual(figures.map(({ label }) => label), ['Expected SGPA', 'Credits', 'CGPA', 'Attendance']);
 });

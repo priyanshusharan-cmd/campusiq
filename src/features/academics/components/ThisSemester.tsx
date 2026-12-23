@@ -11,7 +11,6 @@ import type { TargetPlan } from '../hooks/useTargetPlan';
 import type { SubjectNeeds } from '../subjectNeeds';
 import { CgpaRow } from './CgpaRow';
 import { FigureSummary } from '@/components/ui/FigureSummary';
-import { GradeTools } from './GradeTools';
 import { PlanCard } from './PlanCard';
 import { SemesterResults } from './SemesterResults';
 import { SubjectForecasts } from './SubjectForecasts';
@@ -69,10 +68,9 @@ export function ThisSemester({ outlook, targetPlan, onShowAll }: ThisSemesterPro
   );
   // With every mark in there is nothing left to plan.
   const plan = projection.best !== null && projection.basis !== 'final' ? <PlanCard targetPlan={targetPlan} onOpenSubject={openSubject} /> : null;
-  const tools = <GradeTools outlook={outlook} />;
 
   if (isWide) {
-    return <TwoColumns main={<>{answer}{cgpa}</>} side={<>{plan}{tools}</>} />;
+    return <TwoColumns main={<>{answer}{cgpa}</>} side={plan} />;
   }
   return (
     <>
@@ -81,7 +79,6 @@ export function ThisSemester({ outlook, targetPlan, onShowAll }: ThisSemesterPro
         {cgpa}
       </View>
       {plan}
-      {tools}
     </>
   );
 }

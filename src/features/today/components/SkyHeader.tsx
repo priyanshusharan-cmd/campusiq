@@ -40,7 +40,7 @@ export function SkyHeader({ mode, headline, date, sun, profile, onOpenMenu, onAd
           <Text variant="bodySemiBold" color={colors.white} style={styles.date} numberOfLines={1}>
             {date}
           </Text>
-          <IconButton icon="add" label="Add a class, subject or deadline" variant={mode === 'night' ? 'nightSky' : 'sky'} onPress={onAdd} />
+          <IconButton icon="add" label="Add a class, subject or marks" variant={mode === 'night' ? 'nightSky' : 'sky'} onPress={onAdd} />
           {isWide ? null : (
             <PressableScale accessibilityLabel="Menu and profile" onPress={onOpenMenu} style={styles.avatar}>
               <Avatar name={profile.name} uri={profile.avatarUri} size={MIN_TOUCH} onSky />

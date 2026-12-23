@@ -70,7 +70,8 @@ function Navigation() {
   const { colors, isDark } = useTheme();
   const { isWide } = useLayout();
   // The clock and battery are white on the sky, which these screens start with.
-  const hasSky = ['/', '/welcome'].includes(usePathname());
+  const path = usePathname();
+  const hasSky = path === '/' || path === '/welcome';
   const isOpen = useDrawerStore((s) => s.isOpen);
   const setDrawerOpen = useDrawerStore((s) => s.setDrawerOpen);
 
@@ -82,8 +83,8 @@ function Navigation() {
         overlayAccessibilityLabel="Close menu"
         onOpen={() => setDrawerOpen(true)}
         onClose={() => setDrawerOpen(false)}
-        // A swipe closes the menu but never opens it. From the left edge it always means "go back".
-        swipeEnabled={isOpen && !isWide}
+        // A swipe from the left edge opens the menu on Home, where there is nothing to go back to. Everywhere else it goes back.
+        swipeEnabled={!isWide && (isOpen || path === '/')}
         renderDrawerContent={() => <MoreScreen />}
       >
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: isWide ? 'none' : 'default' }}>

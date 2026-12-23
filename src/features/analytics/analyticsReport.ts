@@ -44,3 +44,14 @@ export function buildAnalyticsReport({ cgpa, overall, attendance, semesters }: A
     ],
   };
 }
+
+/** One PDF for everything: this semester's marks and grades first, then attendance and earlier results. */
+export function combineReports(performance: Report, analytics: Report): Report {
+  return {
+    ...analytics,
+    subtitle: performance.subtitle,
+    figures: [...performance.figures, ...analytics.figures],
+    note: [performance.note, analytics.note].filter(Boolean).join(' ') || undefined,
+    sections: [...performance.sections, ...analytics.sections],
+  };
+}

@@ -3,7 +3,6 @@ import { RowGroup, Section } from '@/components/ui';
 import type { AssessmentComponent } from '@/types';
 import { formatMarks, getBestOf } from '@/lib/assessments';
 import type { MarksEditor } from '../hooks/useMarksDraft';
-import { getPace } from '../marksDraft';
 import { MarkRow } from './MarkRow';
 
 interface TestGroup {
@@ -48,8 +47,7 @@ interface MarksListProps {
 }
 
 export function MarksList({ editor, showProblems }: MarksListProps) {
-  const { components, draft, setTest, current, problems } = editor;
-  const pace = getPace(current);
+  const { components, draft, setTest, problems } = editor;
   const groups = groupTests(components);
 
   return (
@@ -58,7 +56,7 @@ export function MarksList({ editor, showProblems }: MarksListProps) {
         <Section key={key} title={title} footnote={[note, index === groups.length - 1 ? HOW_TO : null].filter(Boolean).join(' ') || undefined}>
           <RowGroup>
             {tests.map((test) => (
-              <MarkRow key={test.id} test={test} draft={draft[test.id]} pace={pace} problem={showProblems ? problems[test.id] : undefined} onChange={(next) => setTest(test.id, next)} />
+              <MarkRow key={test.id} test={test} draft={draft[test.id]} problem={showProblems ? problems[test.id] : undefined} onChange={(next) => setTest(test.id, next)} />
             ))}
           </RowGroup>
         </Section>

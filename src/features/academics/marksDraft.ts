@@ -1,6 +1,5 @@
 /** Editing a subject's marks: what is typed, and how it is saved. */
 
-import { projectSubjectScore } from '@/lib/gradingEngine';
 import type { AssessmentComponent } from '@/types';
 import { isMarked, listTests } from '@/lib/assessments';
 
@@ -59,16 +58,3 @@ export function findProblems(components: readonly AssessmentComponent[], draft: 
 
 export const isSameDraft = (a: MarksDraft, b: MarksDraft) =>
   Object.keys({ ...a, ...b }).every((id) => a[id]?.isDone === b[id]?.isDone && a[id]?.marks === b[id]?.marks);
-
-/** A test nobody can sit, only used to read the pace off a projection. */
-const PROBE: AssessmentComponent = { id: 'pace-probe', name: '', type: 'standalone', maxMarks: 1, weight: 1 };
-
-/**
- * The share of marks the projection gives to a test without a mark or a target, from 0 to 1.
- * Null when there is nothing to go on.
- */
-export function getPace({ components, targetMarks }: SubjectMarks): number | null {
-  const projection = projectSubjectScore(components, targetMarks);
-  const withProbe = projectSubjectScore([...components, PROBE], targetMarks);
-  return projection && withProbe ? withProbe.score - projection.score : null;
-}

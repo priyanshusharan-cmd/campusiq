@@ -103,13 +103,6 @@ test('a marks draft saves done tests as marks and the rest as targets', () => {
   assert.deepEqual(marks.findProblems(saved.components, { ...draft, lab: { isDone: true, marks: 26 } }), { lab: 'At most 25' });
 });
 
-test('the pace of a test without a mark matches the projection', () => {
-  const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} is not ${expected}`);
-  near(marks.getPace({ components: [single('cie', 50, 38), single('see', 50)], targetMarks: {} }), 0.76);
-  near(marks.getPace({ components: [single('cie', 50), single('see', 50)], targetMarks: { cie: 40 } }), 0.8);
-  assert.equal(marks.getPace({ components: [single('see', 50)], targetMarks: {} }), null);
-});
-
 test('typing into an empty field ticks the test, correcting a target does not', () => {
   assert.deepEqual(marks.typeMark({ isDone: false, marks: undefined }, 1), { isDone: true, marks: 1 });
   assert.deepEqual(marks.typeMark({ isDone: true, marks: 1 }, 17), { isDone: true, marks: 17 });

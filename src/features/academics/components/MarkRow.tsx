@@ -6,37 +6,32 @@ import { MIN_TOUCH, spacing, useTheme } from '@/theme';
 import type { AssessmentComponent } from '@/types';
 import { triggerHaptic } from '@/utils/haptics';
 import { formatMarks } from '@/lib/assessments';
-import { formatWholeMarks } from '../gradeWords';
 import { typeMark, type TestDraft } from '../marksDraft';
 import { MarkInput } from './MarkInput';
 
 interface MarkRowProps {
   test: AssessmentComponent;
   draft: TestDraft;
-  /** The share of marks to expect while there is neither a mark nor a target, from 0 to 1. */
-  pace: number | null;
   problem?: string;
   onChange: (draft: TestDraft) => void;
 }
 
 const STEP = 0.5;
 
-function describeState({ isDone, marks }: TestDraft, pace: number | null): string {
+function describeState({ isDone, marks }: TestDraft): string {
   if (isDone) return 'I have this mark';
-  if (marks !== undefined) return "I'm aiming for this";
-  return pace === null ? 'No mark yet' : 'Estimate';
+  return marks === undefined ? 'No mark yet' : "I'm aiming for this";
 }
 
 /** One test: its mark by typing or dragging, and a tick once the student has it. */
-export function MarkRow({ test, draft, pace, problem, onChange }: MarkRowProps) {
+export function MarkRow({ test, draft, problem, onChange }: MarkRowProps) {
   const { colors } = useTheme();
   const field = useRef<TextInput>(null);
   const { isDone, marks } = draft;
   const { name, maxMarks, weight } = test;
-  const estimate = pace === null ? undefined : pace * maxMarks;
-  const shown = Math.min(marks ?? estimate ?? 0, maxMarks);
+  const shown = Math.min(marks ?? 0, maxMarks);
   // Only worth saying when a paper out of 100 counts for less, or more.
-  const contribution = maxMarks !== weight && maxMarks > 0 ? `adds ${formatMarks((shown / maxMarks) * weight)} of ${formatMarks(weight)}` : null;
+  const contribution = marks !== undefined && maxMarks !== weight && maxMarks > 0 ? `adds ${formatMarks((shown / maxMarks) * weight)} of ${formatMarks(weight)}` : null;
   const accent = marks === undefined ? colors.cloud : colors.primary;
 
   const toggleDone = () => {
@@ -59,7 +54,7 @@ export function MarkRow({ test, draft, pace, problem, onChange }: MarkRowProps) 
           <View style={styles.names}>
             <Text variant="bodySemiBold">{name}</Text>
             <Text variant="small" tone={problem ? 'danger' : 'secondary'} accessibilityLiveRegion={problem ? 'polite' : 'none'}>
-              {problem ?? [describeState(draft, pace), contribution].filter(Boolean).join(', ')}
+              {problem ?? [describeState(draft), contribution].filter(Boolean).join(', ')}
             </Text>
           </View>
         </Pressable>
@@ -68,7 +63,7 @@ export function MarkRow({ test, draft, pace, problem, onChange }: MarkRowProps) 
           label={`${name}, out of ${formatMarks(maxMarks)}`}
           value={marks}
           onChange={(value) => onChange(typeMark(draft, value))}
-          placeholder={estimate === undefined ? '–' : formatWholeMarks(estimate)}
+          placeholder="–"
           hasProblem={problem !== undefined}
         />
         <Text variant="small" tone="secondary" tabular style={styles.max}>
@@ -81,7 +76,10 @@ export function MarkRow({ test, draft, pace, problem, onChange }: MarkRowProps) 
         maximumValue={maxMarks}
         step={STEP}
         value={shown}
-        onValueChange={(value) => onChange({ isDone, marks: value })}
+        onValueChange={(value) => {
+          // iPhones also report a value that the app itself has set.
+          if (value !== shown) onChange({ isDone, marks: value });
+        }}
         minimumTrackTintColor={accent}
         maximumTrackTintColor={colors.track}
         thumbTintColor={accent}

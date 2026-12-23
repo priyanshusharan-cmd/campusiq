@@ -136,7 +136,7 @@ On the web, **Try sample data** fills the app with an example semester so you ca
 
 ### The menu
 
-Tap your **profile picture** on Home. The menu has your profile, *Subjects*, *Classes* and *Analytics*, then how your college works (*Attendance target*, *College timings*, *Grading setup*), then *Settings* and *About*, which also has the privacy policy.
+Tap your **profile picture** on Home, or swipe in from the left edge. The menu has your profile, *Subjects*, *Classes* and *Analytics*, then how your college works (*Attendance target*, *College timings*, *Grading setup*), then *Settings* and *About*, which also has the privacy policy.
 
 On a laptop these places are always visible on the left. **More** opens the rest.
 
@@ -266,7 +266,7 @@ Set it under **Attendance target** in the menu. Each subject can also have its o
 
 ### Check your grading setup first
 
-Open **Grading setup** from the menu or from Grades. It has four parts:
+Open **Grading setup** from the menu. It has four parts:
 
 - **Theory** and **Lab:** how many tests count, and the marks for tests, assignments and the final exam
 - **Grades:** which marks earn which grade and points
@@ -337,7 +337,7 @@ In the Android and iOS app, turn on *Class reminders* and the *Weekly digest* in
 ## 11. Analytics and exports
 
 - **Analytics** compares your marks, grades and attendance across subjects and semesters.
-- **Save as PDF** in Analytics or Grades makes a report on your device, with no internet needed.
+- **Save as PDF** in Analytics puts your marks, grades and attendance in one report. It is made on your device, with no internet needed.
 - **Export all data** in Settings saves everything as one file. **Restore a backup** brings that file back, also on another phone or in another browser.
 - Once you share a file, the app or person you sent it to controls that copy.
 
