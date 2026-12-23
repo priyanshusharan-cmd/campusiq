@@ -22,7 +22,7 @@ export function Disclosure({ title, children, open: controlled, onToggle }: Disc
     <View>
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         onPress={() => {
           setUncontrolled(!open);
           onToggle?.(!open);

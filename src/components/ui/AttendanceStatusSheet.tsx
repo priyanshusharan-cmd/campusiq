@@ -37,7 +37,7 @@ export function AttendanceStatusSheet({ visible, onClose, subjectName, when, cur
             <Pressable
               key={status}
               accessibilityRole="radio"
-              accessibilityState={{ checked: selected }}
+              aria-checked={selected}
               onPress={() => {
                 triggerHaptic('success');
                 onSelect(status);

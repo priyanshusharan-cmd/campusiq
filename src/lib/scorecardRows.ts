@@ -11,15 +11,6 @@ export function mergeScorecardRows(saved: ScorecardRow[], courses: { id: string;
   }
   return rows;
 }
-export function reconcileScorecardEdits(incoming: ScorecardRow[], local: ScorecardRow[], dirty: Map<string, Set<keyof ScorecardRow>>): ScorecardRow[] {
-  return incoming.map(row => {
-    const previous = local.find(item => item.id === row.id);
-    if (!previous) return row;
-    const next = { ...row };
-    for (const field of dirty.get(row.id) ?? []) next[field] = previous[field];
-    return next;
-  });
-}
 
 /** Credits, marks and grade points are saved as typed text; blank or unreadable text counts as 0. */
 const toNumber = (text: string) => parseFloat(text) || 0;

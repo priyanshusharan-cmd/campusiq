@@ -7,7 +7,7 @@ interface CardProps {
   children: React.ReactNode;
   onPress?: () => void;
   accessibilityLabel?: string;
-  /** Rows bring their own padding, so row groups use 0. */
+  /** Rows bring their own padding, so row groups use 0. With 0, `style` may set it instead. */
   padding?: number;
   style?: StyleProp<ViewStyle>;
 }
@@ -15,7 +15,7 @@ interface CardProps {
 /** A flat rounded surface. Never put a card inside a card. */
 export function Card({ children, onPress, accessibilityLabel, padding = spacing.lg, style }: CardProps) {
   const { colors } = useTheme();
-  const cardStyle = [styles.card, { backgroundColor: colors.surface, padding }, style];
+  const cardStyle = [styles.card, { backgroundColor: colors.surface }, padding > 0 ? { padding } : null, style];
 
   return onPress ? (
     <PressableScale onPress={onPress} accessibilityLabel={accessibilityLabel} style={cardStyle}>

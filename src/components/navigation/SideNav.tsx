@@ -22,7 +22,7 @@ function NavItem({ destination }: { destination: Destination }) {
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityState={{ selected: active }}
+      aria-selected={active}
       onPress={() => router.navigate(destination.href as Href)}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
         styles.item,

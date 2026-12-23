@@ -42,7 +42,7 @@ export function ColorPicker({ label = 'Colour', colors: choices = subjectColors,
               key={color}
               accessibilityRole="radio"
               accessibilityLabel={COLOR_NAMES[color] ?? 'Current colour'}
-              accessibilityState={{ checked: selected }}
+              aria-checked={selected}
               onPress={() => onChange(color)}
               style={({ pressed }) => [styles.swatch, { borderColor: selected ? colors.textPrimary : 'transparent', opacity: pressed ? 0.7 : 1 }]}
             >

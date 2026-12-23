@@ -49,16 +49,3 @@ export const GRADE_SCALE: Record<GradeLetter, number> = {
 } as const;
 
 export const GRADE_LETTERS: GradeLetter[] = ['O', 'A+', 'A', 'B+', 'B', 'C', 'P', 'F'];
-
-export function getGradeColor(grade: GradeLetter): string {
-  switch (grade) {
-    case 'O': return '#10B981';   // Emerald
-    case 'A+': return '#059669';  // Emerald dark
-    case 'A': return '#0EA5E9';   // Sky
-    case 'B+': return '#7C5CFC'; // Violet
-    case 'B': return '#F59E0B';   // Amber
-    case 'C': return '#F97316';   // Orange
-    case 'P': return '#EF4444';   // Red
-    case 'F': return '#DC2626';   // Red dark
-  }
-}

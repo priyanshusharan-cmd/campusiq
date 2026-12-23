@@ -21,7 +21,7 @@ export function AssignmentRow({ assignment, subject, now, onToggle, onOpen }: As
     <View style={styles.row}>
       <Pressable
         accessibilityRole="checkbox"
-        accessibilityState={{ checked: isDone }}
+        aria-checked={isDone}
         accessibilityLabel={`${title}, done`}
         onPress={onToggle}
         style={({ pressed }) => [styles.check, pressed ? styles.pressed : null]}

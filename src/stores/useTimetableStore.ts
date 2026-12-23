@@ -111,11 +111,3 @@ export function useClassesForDate(date: string): TimetableEntryWithSubject[] {
 export function useTodayClasses(): TimetableEntryWithSubject[] {
   return useClassesForDate(toDateString(useCurrentMinute()));
 }
-
-/** The weekly timetable for a weekday. Extra classes belong to a date, so they are not part of it. */
-export function useClassesForDay(day: DayOfWeek): TimetableEntryWithSubject[] {
-  const entries = useTimetableStore((s) => s.entries);
-  const activeSubjects = useActiveSubjects();
-
-  return withSubjects(getWeeklyClasses(entries, day), activeSubjects);
-}

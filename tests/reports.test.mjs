@@ -43,7 +43,7 @@ test('the performance report shows marks so far and never rounds a grade up', ()
   const { figures, note, sections } = buildPerformanceReport(performance());
   // 79.8% is still a B.
   assert.deepEqual(sections[0].rows, [['EC"1"', 'Signals & <Systems>', '4', '39.9 of 100', 'B', '8'], ['–', 'New subject', '2', '0 of 100', '–', '–']]);
-  assert.deepEqual(figures, [{ value: '8.00', label: 'Expected SGPA' }, { value: '6', label: 'Credits' }]);
+  assert.deepEqual(figures, [{ value: '8.0', label: 'Expected SGPA' }, { value: '6', label: 'Credits' }]);
   assert.equal(note, 'Expected SGPA: at your current scores in 1 of 2 subjects, 9.3 at best.');
 });
 

@@ -178,15 +178,6 @@ test('getSkipVerdict separates every situation', () => {
   assert.equal(verdict(0, 0).ifSkipped, 0);
 });
 
-test('the insight never says "at the target" to a student who is below it', () => {
-  assert.equal(lib.getAttendanceInsight(14, 20, 75), 'You are at 70%. Attend the next 4 classes to reach 75%.');
-  assert.equal(lib.getAttendanceInsight(15, 20, 75), 'You are at 75%. Missing the next class takes you below 75%.');
-  assert.equal(lib.getAttendanceInsight(16, 20, 75), 'You are at 80%. You can miss 1 class and stay at or above 75%.');
-  assert.match(lib.getAttendanceInsight(9, 10, 100), /can no longer reach 100%/);
-  assert.match(lib.getAttendanceInsight(9, 10, 0), /no limit/);
-  assert.equal(lib.getAttendanceInsight(0, 0, 75), 'No classes counted yet.');
-});
-
 test('getDayStatus follows a student through the day', () => {
   const classes = [weekly('a', 0, '9:00', '10:00'), weekly('b', 0, '11:00', '12:00'), weekly('c', 0, '23:00', '00:30')];
   const status = now => {
@@ -217,27 +208,11 @@ test('getRecentHistory lists the last classes, oldest first', () => {
   assert.deepEqual(lib.getRecentHistory('maths', sources, 1), [{ date: MONDAY, entryId: 'monday', status: 'assumed' }]);
 });
 
-test('due dates and countdowns use calendar days', () => {
+test('due dates use calendar days', () => {
   const now = at(MONDAY, '10:00');
   const urgency = date => lib.getDueUrgency(date, now);
   assert.deepEqual(['2026-12-20', MONDAY, '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28', '2026-12-29'].map(urgency),
     ['danger', 'danger', 'warning', 'warning', 'info', 'info', 'success']);
-  assert.equal(lib.getRelativeTime(MONDAY, now), 'Today');
-  assert.equal(lib.getRelativeTime('2026-12-22', now), 'Tomorrow');
-  assert.equal(lib.getRelativeTime('2026-12-23', now), 'in 2 days');
-  assert.equal(lib.getRelativeTime('2026-12-21T12:30:00', now), 'in 2h');
-  assert.deepEqual(lib.getCountdown('2026-12-22', undefined, now), { days: 1, hours: 0, minutes: 0, isPast: false });
-  assert.equal(lib.getCountdown(MONDAY, undefined, now).isPast, false);
-  assert.equal(lib.getCountdown('2026-12-20', undefined, now).isPast, true);
-  assert.deepEqual(lib.getCountdown('2026-12-22', '9:30', now), { days: 0, hours: 23, minutes: 30, isPast: false });
-  assert.equal(lib.getCountdown(MONDAY, '09:00', now).isPast, true);
-});
-
-test('time ranges handle single-digit hours and midnight', () => {
-  assert.equal(lib.isTimeInRange('9:00', '10:00', '09:30'), true);
-  assert.equal(lib.isTimeInRange('23:00', '01:00', '00:30'), true);
-  assert.equal(lib.isTimeInRange('23:00', '01:00', '01:00'), false);
-  assert.equal(lib.isTimePast('9:00', '10:00'), true);
 });
 
 test('attendance below the target is critical however high it is', () => {
@@ -326,4 +301,10 @@ test('CGPA ignores semesters without a result, but keeps a real zero', () => {
   assert.equal(cgpa([{ sgpa: 8, totalCredits: 20 }, { totalCredits: 22 }]), 8);
   assert.equal(cgpa([{ sgpa: 8, totalCredits: 20 }, { sgpa: 0, totalCredits: 4, sgpaSubjects: [blank] }]), 8);
   assert.equal(cgpa([{ sgpa: 8, totalCredits: 20 }, { sgpa: 0, totalCredits: 20, sgpaSubjects: [{ ...blank, gradePoint: '0' }] }]), 4);
+});
+
+test('an unreadable saved date is shown as missing instead of crashing the list', () => {
+  assert.equal(lib.formatDate('not a date'), 'No date');
+  assert.equal(lib.formatDateShort(''), 'No date');
+  assert.equal(lib.formatDateShort('2026-12-22'), 'Tue 22 Dec');
 });

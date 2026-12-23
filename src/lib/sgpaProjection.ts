@@ -87,3 +87,15 @@ export function projectSgpa({ subjects, scheme, settings, finalSgpa }: SgpaProje
     ...counts,
   };
 }
+
+/** An estimate with one decimal. Cut off, not rounded, so it never promises more than there is. */
+export function formatEstimate(sgpa: number): string {
+  const cut = Math.floor(sgpa * 10 + 1e-9) / 10;
+  return cut === 10 ? '10' : cut.toFixed(1);
+}
+
+/** This semester's SGPA as every screen and report shows it: exact once it is final, otherwise an estimate. */
+export function formatProjectedSgpa({ value, basis }: Pick<SgpaProjection, 'value' | 'basis'>): string {
+  if (value === null) return '–';
+  return basis === 'final' ? value.toFixed(2) : formatEstimate(value);
+}

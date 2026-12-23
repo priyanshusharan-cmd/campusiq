@@ -67,7 +67,7 @@ export function IconPicker({ label = 'Icon', value, onChange, selectedColor, pre
                     key={icon}
                     accessibilityRole="button"
                     accessibilityLabel={readable(icon)}
-                    accessibilityState={{ selected }}
+                    aria-selected={selected}
                     onPress={() => pick(icon)}
                     style={({ pressed }) => [styles.icon, { backgroundColor: selected ? selectedColor : pressed ? colors.border : colors.surfaceMuted }]}
                   >

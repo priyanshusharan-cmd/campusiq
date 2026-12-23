@@ -73,25 +73,3 @@ test('calcTargetSGPA treats an already secured target as achievable', () => {
   assert.equal(secured.requiredSGPA, 0);
   assert.equal(secured.isAchievable, true);
 });
-
-test('calculateRequiredExternals counts the full gain of each grade step', () => {
-  const settings = { maxInternalMarks: 50, maxExternalMarks: 50, labMaxInternalMarks: 50, labMaxExternalMarks: 50 };
-  const scheme = load('src/types/grading.ts').DEFAULT_GRADE_SCHEME;
-  const subject = (internalMarks, credits = 4) => ({ id: `${internalMarks}`, type: 'theory', internalMarks, labMarks: 0, credits });
-  const required = (subjects, target) => grades.calculateRequiredExternals(subjects, target, settings, scheme).map(t => t.requiredExternal);
-
-  // Grade points go 4, 6, 7, 8, 9, 10, so a perfect SGPA is reachable with full internals.
-  assert.deepEqual(required([subject(50)], 10), [40]);
-  assert.deepEqual(required([subject(50)], 6), [0]);
-  // Two subjects at grade point 8, or one at 10 and one at 6: either way 70 exam marks in total.
-  assert.equal(required([subject(40), subject(30)], 8).reduce((sum, marks) => sum + marks), 70);
-  assert.deepEqual(required([subject(30)], 10), [Infinity]);
-  assert.deepEqual(required([subject(40, 0)], 9), [0]); // a course without credits needs nothing
-});
-
-test('a grade needing 55% asks for 55 marks, not 56', () => {
-  const settings = { maxInternalMarks: 50, maxExternalMarks: 50 };
-  const scheme = { boundaries: [{ minMarks: 55, gradePoints: 6 }, { minMarks: 40, gradePoints: 4 }, { minMarks: 0, gradePoints: 0 }] };
-  const [target] = grades.calculateRequiredExternals([{ id: 'a', type: 'theory', internalMarks: 30, labMarks: 0, credits: 4 }], 6, settings, scheme);
-  assert.equal(target.requiredExternal, 25);
-});

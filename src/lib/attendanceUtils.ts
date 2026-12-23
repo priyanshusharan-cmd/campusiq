@@ -92,30 +92,6 @@ export function getSkipVerdict({ present, total, target }: AttendanceCount): Ski
 
 const countClasses = (count: number) => (count === 1 ? '1 class' : `${count} classes`);
 
-export function getAttendanceInsight(
-  present: number,
-  total: number,
-  target: number = DEFAULTS.attendanceTarget
-): string {
-  const { kind, canMiss, needToAttend, percentage } = getSkipVerdict({ present, total, target });
-
-  switch (kind) {
-    case 'new':
-      return 'No classes counted yet.';
-    case 'recover':
-      return Number.isFinite(needToAttend)
-        ? `You are at ${percentage}%. Attend the next ${countClasses(needToAttend)} to reach ${target}%.`
-        : `You are at ${percentage}%. You can no longer reach ${target}%, so every class counts.`;
-    case 'locked':
-      return `You are at ${percentage}%. Missing the next class takes you below ${target}%.`;
-    case 'last':
-    case 'safe':
-      return Number.isFinite(canMiss)
-        ? `You are at ${percentage}%. You can miss ${countClasses(canMiss)} and stay at or above ${target}%.`
-        : `You are at ${percentage}%. Your target is ${target}%, so there is no limit on misses.`;
-  }
-}
-
 /** Classes of a subject that are over, from the semester start. Holidays and exam days are left out. */
 export function getPastScheduledClasses(
   subjectId: ID,

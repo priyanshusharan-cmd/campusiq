@@ -25,7 +25,7 @@ export function PresetReview({ courses, chosen, onToggle }: PresetReviewProps) {
             <Pressable
               key={`${course.code}-${course.name}`}
               accessibilityRole="checkbox"
-              accessibilityState={{ checked: isChosen }}
+              aria-checked={isChosen}
               accessibilityLabel={`${course.name}, ${countOf(course.credits, 'credit')}`}
               onPress={() => onToggle(course)}
               style={({ pressed }) => [styles.row, pressed ? { backgroundColor: colors.surfacePressed } : null]}

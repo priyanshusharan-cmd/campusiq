@@ -47,13 +47,3 @@ export function getAttendanceStatus(percentage: number, target: number): Attenda
   if (percentage >= target + 5) return 'above_target';
   return 'at_risk';
 }
-
-export function getAttendanceStatusLabel(status: AttendanceHealthStatus): string {
-  switch (status) {
-    case 'excellent': return 'Excellent';
-    case 'good': return 'Good';
-    case 'above_target': return 'Above Target';
-    case 'at_risk': return 'At Risk';
-    case 'critical': return 'Critical';
-  }
-}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { Platform, StyleSheet, Switch, View } from 'react-native';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { spacing, useTheme } from '@/theme';
@@ -15,6 +15,8 @@ interface SwitchRowProps {
 
 export function SwitchRow({ title, subtitle, icon, value, onChange, disabled = false }: SwitchRowProps) {
   const { colors } = useTheme();
+  // The web switch ignores thumbColor while it is on.
+  const webThumb = Platform.OS === 'web' ? { activeThumbColor: colors.onPrimary } : null;
   return (
     <View style={styles.row}>
       {icon ? <Icon name={icon} size={23} color={colors.primary} /> : null}
@@ -37,6 +39,7 @@ export function SwitchRow({ title, subtitle, icon, value, onChange, disabled = f
         trackColor={{ false: colors.border, true: colors.primary }}
         thumbColor={value ? colors.onPrimary : colors.white}
         ios_backgroundColor={colors.border}
+        {...webThumb}
       />
     </View>
   );

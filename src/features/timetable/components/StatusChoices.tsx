@@ -33,7 +33,7 @@ export function StatusChoices({ choices, current, onSelect }: StatusChoicesProps
             key={status}
             accessibilityRole="radio"
             accessibilityLabel={label}
-            accessibilityState={{ checked: isSelected }}
+            aria-checked={isSelected}
             onPress={() => onSelect(status)}
             style={({ pressed }) => [styles.choice, { backgroundColor: isSelected ? colors[look.background] : colors.surfaceMuted, borderColor: isSelected ? colors[look.color] : 'transparent' }, pressed ? styles.pressed : null]}
           >

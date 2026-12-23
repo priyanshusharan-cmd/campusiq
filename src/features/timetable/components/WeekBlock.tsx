@@ -40,7 +40,7 @@ export function WeekBlock({ item, shortLabel, isToday, height, isRoomy, onPress 
       onPress={onPress}
       style={({ pressed }) => [styles.block, isTiny ? styles.tiny : null, { height, backgroundColor: background }, pressed ? styles.pressed : null]}
     >
-      <Text variant={isTiny ? 'captionBold' : 'smallSemiBold'} color={text} numberOfLines={showsDetails ? 2 : 1} maxFontSizeMultiplier={1.15} style={isOff ? styles.off : null}>
+      <Text variant={isRoomy ? 'smallSemiBold' : 'captionBold'} color={text} numberOfLines={showsDetails ? 2 : 1} maxFontSizeMultiplier={1.15} style={isOff ? styles.off : null}>
         {isRoomy ? entry.subjectName : shortLabel}
       </Text>
       {showsDetails ? (
@@ -53,7 +53,7 @@ export function WeekBlock({ item, shortLabel, isToday, height, isRoomy, onPress 
 }
 
 const styles = StyleSheet.create({
-  block: { borderRadius: 13, borderCurve: 'continuous', paddingLeft: 8, paddingRight: 2, paddingVertical: 6, overflow: 'hidden' },
+  block: { borderRadius: 13, borderCurve: 'continuous', paddingLeft: 6, paddingRight: 1, paddingVertical: 6, overflow: 'hidden' },
   tiny: { paddingLeft: 5, paddingRight: 0 },
   off: { textDecorationLine: 'line-through' },
   pressed: { opacity: 0.7 },

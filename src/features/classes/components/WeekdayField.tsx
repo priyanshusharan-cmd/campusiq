@@ -26,7 +26,7 @@ export function WeekdayField({ value, onChange, error }: WeekdayFieldProps) {
               key={day}
               accessibilityRole="radio"
               accessibilityLabel={DAY_NAMES[day]}
-              accessibilityState={{ checked: isSelected }}
+              aria-checked={isSelected}
               onPress={() => onChange(day)}
               style={({ pressed }) => [
                 styles.day,

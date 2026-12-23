@@ -3,7 +3,7 @@ export { useSettingsStore } from './useSettingsStore';
 export { useProfileStore, type Profile } from './useProfileStore';
 export { useSubjectStore, useActiveSubjects, useSubjectsForSemester, getActiveSubjects } from './useSubjectStore';
 export { useCurrentMinute } from './useCurrentMinute';
-export { useTimetableStore, useTodayClasses, useClassesForDay, useClassesForDate, withSubjects } from './useTimetableStore';
+export { useTimetableStore, useTodayClasses, useClassesForDate, withSubjects } from './useTimetableStore';
 export { useAttendanceStore, useSubjectAttendance, useOverallAttendance } from './useAttendanceStore';
 export { useAcademicStore } from './useAcademicStore';
 export { useAssignmentStore } from './useAssignmentStore';

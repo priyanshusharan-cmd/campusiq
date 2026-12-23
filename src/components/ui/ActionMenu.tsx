@@ -35,7 +35,7 @@ export function ActionMenu({ visible, onClose, title, message, actions }: Action
             accessibilityRole="button"
             accessibilityLabel={action.label}
             accessibilityHint={action.description}
-            accessibilityState={{ disabled: action.disabled }}
+            aria-disabled={action.disabled}
             disabled={action.disabled}
             onPress={() => {
               onClose();

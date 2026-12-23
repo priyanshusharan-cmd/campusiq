@@ -21,7 +21,7 @@ export function Chip({ label, onPress, selected = false, icon }: ChipProps) {
       onPress={onPress}
       hitSlop={4}
       accessibilityLabel={label}
-      accessibilityState={{ selected }}
+      aria-selected={selected}
       style={[styles.chip, { backgroundColor: selected ? colors.primary : colors.surface, borderColor: selected ? colors.primary : colors.border }]}
     >
       {icon ? <Icon name={icon} size={16} color={textColor} /> : null}

@@ -35,7 +35,7 @@ export function Select<Value extends string>({ placeholder, value, options, onCh
         accessibilityRole="button"
         accessibilityLabel={`${frame.label}, ${selected?.label ?? placeholder}`}
         accessibilityHint="Opens a list of choices"
-        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         onPress={() => {
           Keyboard.dismiss();
           setOpen(true);
@@ -73,7 +73,7 @@ export function Select<Value extends string>({ placeholder, value, options, onCh
               <Pressable
                 key={option.value}
                 accessibilityRole="radio"
-                accessibilityState={{ checked: isSelected }}
+                aria-checked={isSelected}
                 onPress={() => {
                   onChange(option.value);
                   setOpen(false);

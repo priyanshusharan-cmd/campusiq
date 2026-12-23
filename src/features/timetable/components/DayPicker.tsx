@@ -37,7 +37,7 @@ export function DayPicker({ days, selected, onSelect }: DayPickerProps) {
           <Pressable
             key={date}
             accessibilityRole="radio"
-            accessibilityState={{ checked: isSelected }}
+            aria-checked={isSelected}
             accessibilityLabel={[format(day, 'EEEE d MMMM'), isToday ? 'today' : null, event ? EVENT_LABELS[event] : countClasses(classes.length)].filter(Boolean).join(', ')}
             onPress={() => onSelect(date)}
             style={({ pressed }) => [

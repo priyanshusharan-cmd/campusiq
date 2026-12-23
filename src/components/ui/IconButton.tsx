@@ -22,7 +22,7 @@ export function IconButton({ icon, label, onPress, variant = 'plain', color, dis
   const iconColor = disabled ? colors.textTertiary : (color ?? (variant === 'sky' || variant === 'nightSky' ? colors.white : colors.textPrimary));
 
   return (
-    <PressableScale onPress={onPress} disabled={disabled} accessibilityLabel={label} accessibilityState={{ disabled }} style={[styles.button, { backgroundColor: background }, style]}>
+    <PressableScale onPress={onPress} disabled={disabled} accessibilityLabel={label} aria-disabled={disabled} style={[styles.button, { backgroundColor: background }, style]}>
       <Icon name={icon} size={22} color={iconColor} />
     </PressableScale>
   );

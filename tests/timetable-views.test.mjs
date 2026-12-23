@@ -83,10 +83,12 @@ test('the week leaves out a weekend day with nothing on it', () => {
 test('week labels stay short but never stand for two subjects', () => {
   const { getShortLabels } = load('src/features/timetable/subjectLabels.ts');
   const subject = (id, name, shortName, code = '') => ({ id, name, shortName, code });
-  const labels = getShortLabels([subject('a', 'Data Structures', 'DS'), subject('b', 'Database Systems', 'DS'), subject('c', 'Computer Networks', 'CN')]);
-  assert.deepEqual([...labels.values()], ['Data', 'Datab', 'CN']);
+  const labels = getShortLabels([subject('a', 'Data Structures', 'DS'), subject('b', 'Database Systems', 'DS', 'CS302'), subject('c', 'Computer Networks', 'CN')]);
+  assert.deepEqual([...labels.values()], ['Data', 'CS302', 'CN']);
   const twins = getShortLabels([subject('a', 'Engineering Physics', 'EP', 'PH101'), subject('b', 'Engineering Practice', 'EP')]);
   assert.deepEqual([...twins.values()], ['PH101', 'EP']);
+  const longNames = getShortLabels([subject('a', 'Electromagnetism Laboratory', 'EL', 'PH102'), subject('b', 'Electronics Laboratory', 'EL')]);
+  assert.deepEqual([...longNames.values()], ['PH102', 'EL']);
 });
 
 const entry = (id, startTime, endTime, extra = {}) => ({ id, subjectId: 'maths', dayOfWeek: 1, startTime, endTime, room: '', type: 'lecture', ...extra });

@@ -6,7 +6,7 @@ const memory = new Map();
 const load = createLoader({
   './storage': { zustandStorage: { getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value), removeItem: (key) => memory.delete(key) } },
 });
-const results = load('src/features/academics/semesterResults.ts');
+const results = load('src/lib/semesterResults.ts');
 const draft = load('src/features/academics/scorecardDraft.ts');
 const { getResultGrade, describeCourse } = load('src/features/academics/resultGrade.ts');
 const { getSgpaEffect } = load('src/features/academics/sgpaEffect.ts');

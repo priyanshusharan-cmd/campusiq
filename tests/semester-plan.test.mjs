@@ -6,6 +6,7 @@ const load = createLoader();
 const { getSubjectNeeds } = load('src/features/academics/subjectNeeds.ts');
 const { planSemester, suggestTarget, getTargetLimit } = load('src/features/academics/semesterPlan.ts');
 const words = load('src/features/academics/gradeWords.ts');
+const sgpa = load('src/lib/sgpaProjection.ts');
 const { planCgpa, suggestCgpaTarget } = load('src/features/academics/cgpaPlan.ts');
 const scheme = load('src/types/grading.ts').DEFAULT_GRADE_SCHEME;
 
@@ -122,11 +123,14 @@ test('plans the SGPA a target CGPA needs', () => {
 });
 
 test('estimates are cut off, so they never promise more than there is', () => {
-  assert.equal(words.formatEstimate(8.46), '8.4');
-  assert.equal(words.formatEstimate(8.99), '8.9');
-  assert.equal(words.formatEstimate(9), '9.0');
-  assert.equal(words.formatEstimate(10), '10');
+  assert.equal(sgpa.formatEstimate(8.46), '8.4');
+  assert.equal(sgpa.formatEstimate(8.99), '8.9');
+  assert.equal(sgpa.formatEstimate(9), '9.0');
+  assert.equal(sgpa.formatEstimate(10), '10');
   assert.equal(words.formatWholeMarks(89.96), '89');
+  assert.equal(sgpa.formatProjectedSgpa({ value: 8.43, basis: 'pace' }), '8.4');
+  assert.equal(sgpa.formatProjectedSgpa({ value: 8.43, basis: 'final' }), '8.43');
+  assert.equal(sgpa.formatProjectedSgpa({ value: null, basis: 'none' }), '–');
 });
 
 test('says in one line what an expected SGPA rests on', () => {

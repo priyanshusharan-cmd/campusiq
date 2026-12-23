@@ -46,7 +46,7 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
       hitSlop={Math.max(0, (MIN_TOUCH - height) / 2)}
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled: inactive, busy: loading }}
+      aria-disabled={inactive} aria-busy={loading}
       style={[styles.button, { minHeight: height, paddingHorizontal: size === 'sm' ? 16 : 20, backgroundColor }, block ? styles.block : styles.hug, style]}
     >
       {loading ? <ActivityIndicator size="small" color={textColor} /> : icon ? <Icon name={icon} size={size === 'sm' ? 17 : 20} color={textColor} /> : null}

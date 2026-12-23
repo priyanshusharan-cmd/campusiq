@@ -30,7 +30,7 @@ export function SegmentedControl<Value extends string>({ options, value, onChang
           <Pressable
             key={option.value}
             accessibilityRole="radio"
-            accessibilityState={{ checked: selected }}
+            aria-checked={selected}
             onPress={() => {
               if (selected) return;
               triggerHaptic('selection');

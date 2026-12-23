@@ -1,11 +1,8 @@
-// Campora — useTodayData Hook
-// Aggregates all data relevant to the Today screen
-
 import { useMemo } from 'react';
 import { useProfileStore, useActiveSubjects, useTodayClasses, useOverallAttendance, useAssignmentStore, useExamStore, useAcademicStore, useSettingsStore, useAttendanceStore, useTimetableStore, useCurrentMinute } from '@/stores';
 import { findClassRecord, projectSgpa, toDateString, type OverallAttendance, type SgpaProjection } from '@/lib';
-import { isScorecardComplete, mergeScorecardRows } from '@/lib/scorecardRows';
-import type { AttendanceStatus, Semester, Subject, TimetableEntryWithSubject } from '@/types';
+import { getFinalSgpa } from '@/lib/semesterResults';
+import type { AttendanceStatus, TimetableEntryWithSubject } from '@/types';
 
 export interface TodayData {
   firstName: string;
@@ -22,14 +19,6 @@ export interface TodayData {
   streakCount: number;
   getClassAttendanceStatus: (entryId: string) => AttendanceStatus | undefined;
   markClassAttendance: (subjectId: string, entryId: string, status: AttendanceStatus) => void;
-}
-
-/** The semester's SGPA once every course has a result. A total saved without courses counts as complete. */
-function getFinalSgpa(semester: Semester | undefined, subjects: Subject[]): number | undefined {
-  if (!semester?.sgpa) return undefined;
-  const rows = semester.sgpaSubjects ?? [];
-  const isComplete = rows.length === 0 || isScorecardComplete(mergeScorecardRows(rows, subjects));
-  return isComplete ? semester.sgpa : undefined;
 }
 
 export function useTodayData(): TodayData {

@@ -667,19 +667,13 @@ test('subject-only requests cannot accidentally add classes or results', () => {
 });
 
 test('scorecard screen preserves AI-only courses and does not duplicate matching tracker courses', () => {
-  const { mergeScorecardRows, reconcileScorecardEdits } = load('src/lib/scorecardRows.ts');
+  const { mergeScorecardRows } = load('src/lib/scorecardRows.ts');
   const saved = [{ id: 'ai-course', name: 'Mathematics', code: 'MA101', credits: '4', totalMarks: '90', gradePoint: '9' }, { id: 'music', name: 'Music', code: 'NC1', credits: '0', totalMarks: '100', gradePoint: '0' }];
   assert.equal(mergeScorecardRows(saved, []).length, 2);
   const rows = mergeScorecardRows(saved, [{ id: 'tracker-course', name: 'Math', code: 'MA101', credits: 4 }, { id: 'physics', name: 'Physics', code: 'PH101', credits: 3 }]);
   assert.equal(rows.length, 3);
   assert.equal(rows[0].gradePoint, '9');
   assert.equal(rows[1].credits, '0');
-  const updated = [{ ...saved[0], gradePoint: '10', totalMarks: '100' }, saved[1]];
-  const refreshed = reconcileScorecardEdits(updated, saved, new Map());
-  assert.equal(refreshed[0].gradePoint, '10');
-  const edited = reconcileScorecardEdits(updated, [{ ...saved[0], totalMarks: '85' }, saved[1]], new Map([['ai-course', new Set(['totalMarks'])]]));
-  assert.equal(edited[0].totalMarks, '85');
-  assert.equal(edited[0].gradePoint, '10');
 });
 
 test('marksheet follow-ups use the compact results path and update course codes without duplicates', async () => {

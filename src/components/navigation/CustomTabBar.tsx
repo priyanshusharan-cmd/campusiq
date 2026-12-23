@@ -25,7 +25,7 @@ function TabItem({ destination, active, role, onPress }: TabItemProps) {
     <Pressable
       accessibilityRole={role}
       accessibilityLabel={destination.label}
-      accessibilityState={role === 'tab' ? { selected: active } : undefined}
+      aria-selected={role === 'tab' ? active : undefined}
       onPress={onPress}
       style={({ pressed }) => [styles.item, pressed ? styles.pressed : null]}
     >

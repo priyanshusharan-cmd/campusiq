@@ -53,10 +53,6 @@ export function calculateComponentScore(component: AssessmentComponent, useMaxPo
   });
 }
 
-export function calculateTotalSubjectScore(components: AssessmentComponent[], useMaxPossible: boolean = false): number {
-  return components.reduce((sum, comp) => sum + calculateComponentScore(comp, useMaxPossible), 0);
-}
-
 /** A score as an unrounded percentage of what the course is marked out of. */
 export function calculateSubjectPercentage(components: AssessmentComponent[], score: number): number {
   const courseTotal = components.reduce((sum, component) => sum + component.weight, 0);
@@ -260,64 +256,3 @@ export function getSubjectComponents(subject: Subject, settings?: GradingSetting
     subject.cieMarks, subject.aatMarks, subject.labInternalMarks, settings, subject.type === 'lab'
   );
 }
-
-// Predefined Semester Templates (Abstracted generic models for Semester Wizard)
-export const SEMESTER_TEMPLATES = [
-  {
-    id: 'template-eng-sem4',
-    name: 'Engineering Semester (Type A)',
-    totalCredits: 22,
-    generateSubjects: (semesterId: string): Partial<Subject>[] => {
-      const createTheoryA = (): AssessmentComponent[] => [
-        {
-          id: 'cie_group', name: 'CIE', type: 'grouped', maxMarks: 60, weight: 40, selectionRule: 'best_2',
-          children: [
-            { id: 'cie1', name: 'CIE 1', type: 'standalone', maxMarks: 50, weight: 20 },
-            { id: 'cie2', name: 'CIE 2', type: 'standalone', maxMarks: 50, weight: 20 },
-            { id: 'cie3', name: 'CIE 3', type: 'standalone', maxMarks: 50, weight: 20 },
-          ]
-        },
-        { id: 'aat', name: 'AAT', type: 'standalone', maxMarks: 10, weight: 10 },
-        { id: 'see', name: 'Final Exam', type: 'standalone', maxMarks: 100, weight: 50 },
-      ];
-
-      const createIntegrated = (): AssessmentComponent[] => [
-        {
-          id: 'cie_group', name: 'CIE', type: 'grouped', maxMarks: 30, weight: 20, selectionRule: 'best_2',
-          children: [
-            { id: 'cie1', name: 'CIE 1', type: 'standalone', maxMarks: 50, weight: 10 },
-            { id: 'cie2', name: 'CIE 2', type: 'standalone', maxMarks: 50, weight: 10 },
-            { id: 'cie3', name: 'CIE 3', type: 'standalone', maxMarks: 50, weight: 10 },
-          ]
-        },
-        { id: 'aat', name: 'AAT', type: 'standalone', maxMarks: 5, weight: 5 },
-        { id: 'lab', name: 'Lab Internal', type: 'standalone', maxMarks: 25, weight: 25 },
-        { id: 'see', name: 'Final Exam', type: 'standalone', maxMarks: 100, weight: 50 },
-      ];
-
-      return [
-        { name: 'Core Subject 1', code: 'CS1', credits: 4, type: 'theory', color: '#4F46E5', components: createIntegrated(), semesterId },
-        { name: 'Core Subject 2', code: 'CS2', credits: 4, type: 'theory', color: '#10B981', components: createIntegrated(), semesterId },
-        { name: 'Elective A', code: 'EA1', credits: 3, type: 'theory', color: '#F59E0B', components: createTheoryA(), semesterId },
-        { name: 'Elective B', code: 'EB1', credits: 3, type: 'theory', color: '#EC4899', components: createTheoryA(), semesterId },
-      ];
-    }
-  },
-  {
-    id: 'template-eng-sem1',
-    name: 'Standard First Year (Type B)',
-    totalCredits: 20,
-    generateSubjects: (semesterId: string): Partial<Subject>[] => {
-      const standardComps = (): AssessmentComponent[] => [
-        { id: 'internal', name: 'Internal Marks', type: 'standalone', maxMarks: 50, weight: 50 },
-        { id: 'see', name: 'External Exam', type: 'standalone', maxMarks: 100, weight: 50 },
-      ];
-
-      return [
-        { name: 'Mathematics I', code: 'MATH1', credits: 4, type: 'theory', color: '#3B82F6', components: standardComps(), semesterId },
-        { name: 'Physics I', code: 'PHY1', credits: 4, type: 'theory', color: '#EF4444', components: standardComps(), semesterId },
-        { name: 'Computer Science Basics', code: 'CSB', credits: 4, type: 'theory', color: '#8B5CF6', components: standardComps(), semesterId },
-      ];
-    }
-  }
-];

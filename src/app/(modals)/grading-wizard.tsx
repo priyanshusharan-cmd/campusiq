@@ -1,6 +1,7 @@
+import { Redirect } from 'expo-router';
 import React from 'react';
-import { GradingWizardScreen } from '@/features/academics/screens/GradingWizardScreen';
 
-export default function GradingWizardModal() {
-  return <GradingWizardScreen />;
+/** Kept for links from earlier versions. */
+export default function GradingWizardRoute() {
+  return <Redirect href="/grading-setup?section=scale" />;
 }
