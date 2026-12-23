@@ -1,178 +1,96 @@
+/** Printable reports: one document style for every PDF the app makes. */
+
+import { format } from 'date-fns';
 import * as Print from '@/platform/print';
 import * as Sharing from '@/platform/sharing';
-import type { Semester, Subject, GradeScheme } from '@/types';
-import type { GradingSettings } from './gradeUtils';
-import {
-  calculateTotalSubjectScore,
-  getSubjectComponents,
-  getSubjectGrade,
-  projectSubjectScore,
-} from './gradingEngine';
-import { projectSgpa, type SgpaProjection } from './sgpaProjection';
+import { lightColors as colors } from '@/theme/colors';
 
-interface PDFReportData {
-  semester: Semester;
-  subjects: Subject[];
-  scheme: GradeScheme;
-  /** The student's marking scheme, for subjects saved without their own components. */
-  settings?: GradingSettings;
+interface ReportColumn {
+  label: string;
+  /** Numbers read best when they line up on the right. */
+  align?: 'right';
 }
 
-const ASSUMPTIONS: Record<SgpaProjection['basis'], string> = {
-  final: 'Every assessment is marked.',
-  targets: 'Assumes your target marks. Other pending assessments follow your marks so far.',
-  pace: 'Assumes pending assessments go like the ones already marked.',
-  none: 'Add marks or targets to get an estimate.',
-};
-
-const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
-const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (character) => HTML_ESCAPES[character]);
-
-function describeAssumption({ basis, includedSubjects, totalSubjects }: SgpaProjection): string {
-  const isPartial = includedSubjects > 0 && includedSubjects < totalSubjects;
-  return isPartial ? `${ASSUMPTIONS[basis]} Based on ${includedSubjects} of ${totalSubjects} subjects.` : ASSUMPTIONS[basis];
+export interface ReportSection {
+  title: string;
+  columns: readonly ReportColumn[];
+  rows: readonly (readonly string[])[];
+  /** Shown instead of the table when there are no rows. */
+  empty: string;
 }
 
-function renderSubjectRow(subject: Subject, scheme: GradeScheme, settings?: GradingSettings): string {
-  const components = getSubjectComponents(subject, settings);
-  const projection = projectSubjectScore(components, subject.targetMarks);
-  const grade = projection && getSubjectGrade(components, projection.score, scheme);
-  return `
-      <tr>
-        <td>${escapeHtml(subject.code)}</td>
-        <td>${escapeHtml(subject.name)}</td>
-        <td>${subject.credits}</td>
-        <td>${calculateTotalSubjectScore(components).toFixed(1)}</td>
-        <td style="font-weight: bold; color: #4F46E5;">${grade ? escapeHtml(grade.gradeLetter) : '–'}</td>
-        <td>${grade ? grade.gradePoints : '–'}</td>
-      </tr>
-    `;
+export interface Report {
+  title: string;
+  subtitle: string;
+  /** The first figure is the headline number. */
+  figures: readonly { value: string; label: string }[];
+  /** What the figures assume. */
+  note?: string;
+  sections: readonly ReportSection[];
 }
 
-export async function generatePDFReport({ semester, subjects, scheme, settings }: PDFReportData) {
-  const projection = projectSgpa({ subjects, scheme, settings });
-  const tableRows = subjects.map((subject) => renderSubjectRow(subject, scheme, settings)).join('');
-  const totalCredits = subjects.reduce((sum, subject) => sum + subject.credits, 0);
+const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (character) => HTML_ESCAPES[character]);
 
-  const htmlContent = `
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Academic Report</title>
-      <style>
-        
-        body {
-          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-          color: #1F2937;
-          background-color: #F9FAFB;
-          margin: 0;
-          padding: 40px;
-        }
-        .header {
-          text-align: center;
-          margin-bottom: 40px;
-          border-bottom: 2px solid #E5E7EB;
-          padding-bottom: 20px;
-        }
-        .header h1 {
-          font-size: 32px;
-          color: #111827;
-          margin: 0 0 10px 0;
-        }
-        .header p {
-          color: #6B7280;
-          font-size: 18px;
-          margin: 0;
-        }
-        .summary-box {
-          background: #EEF2FF;
-          border: 1px solid #C7D2FE;
-          border-radius: 12px;
-          padding: 20px;
-          text-align: center;
-          margin-bottom: 40px;
-        }
-        .summary-box h2 {
-          color: #4338CA;
-          margin: 0;
-          font-size: 24px;
-        }
-        .summary-box .sgpa {
-          font-size: 48px;
-          font-weight: 700;
-          color: #312E81;
-          margin: 10px 0 0 0;
-        }
-        table {
-          width: 100%;
-          border-collapse: collapse;
-          background: #FFFFFF;
-          border-radius: 12px;
-          overflow: hidden;
-          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        }
-        th, td {
-          padding: 16px;
-          text-align: left;
-          border-bottom: 1px solid #E5E7EB;
-        }
-        th {
-          background-color: #F3F4F6;
-          font-weight: 600;
-          color: #374151;
-        }
-        tr:last-child td {
-          border-bottom: none;
-        }
-        .footer {
-          margin-top: 60px;
-          text-align: center;
-          color: #9CA3AF;
-          font-size: 14px;
-        }
-      </style>
-    </head>
-    <body>
-      <div class="header">
-        <h1>CampusIQ Performance Report</h1>
-        <p>${escapeHtml(semester.name)} • Scheme: ${escapeHtml(scheme.name)}</p>
-      </div>
+const STYLES = `
+  @page { size: A4; margin: 16mm; }
+  * { box-sizing: border-box; margin: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body { font: 400 14px/1.45 Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: ${colors.textPrimary}; background: ${colors.surface}; }
+  .brand { font-size: 13px; font-weight: 700; color: ${colors.primary}; }
+  h1 { margin-top: 18px; font-size: 28px; line-height: 1.2; font-weight: 800; letter-spacing: -0.5px; }
+  .muted { color: ${colors.textSecondary}; }
+  .figures { display: flex; gap: 32px; align-items: flex-end; margin-top: 24px; padding: 18px 20px; border-radius: 16px; background: ${colors.bg}; }
+  .value { font-size: 24px; line-height: 1.15; font-weight: 800; letter-spacing: -0.3px; }
+  .figures div:first-child .value { font-size: 46px; line-height: 1; letter-spacing: -1.5px; }
+  .note { margin-top: 10px; font-size: 13px; }
+  h2 { margin: 28px 0 6px; font-size: 18px; line-height: 1.3; font-weight: 700; break-after: avoid; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { font-size: 12px; font-weight: 600; text-align: left; color: ${colors.textSecondary}; }
+  th, td { padding: 9px 12px 9px 0; border-bottom: 1px solid ${colors.divider}; vertical-align: top; }
+  th:last-child, td:last-child { padding-right: 0; }
+  tr { break-inside: avoid; }
+  .right { text-align: right; white-space: nowrap; }
+  footer { margin-top: 32px; font-size: 12px; }
+`;
 
-      <div class="summary-box">
-        <h2>Predicted SGPA</h2>
-        <div class="sgpa">${projection.value?.toFixed(2) ?? '–'}</div>
-        <p style="margin-top: 8px; color: #4F46E5;">${describeAssumption(projection)}</p>
-        <p style="margin-top: 8px; color: #4F46E5;">Total Credits: ${totalCredits}</p>
-      </div>
+const alignClass = (column: ReportColumn) => (column.align === 'right' ? ' class="right"' : '');
 
-      <table>
-        <thead>
-          <tr>
-            <th>Code</th>
-            <th>Subject</th>
-            <th>Credits</th>
-            <th>Marks so far</th>
-            <th>Predicted grade</th>
-            <th>Points</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${tableRows}
-        </tbody>
-      </table>
+function renderSection({ title, columns, rows, empty }: ReportSection): string {
+  const heading = `<h2>${escapeHtml(title)}</h2>`;
+  if (rows.length === 0) return `${heading}<p class="muted">${escapeHtml(empty)}</p>`;
+  const head = columns.map((column) => `<th${alignClass(column)}>${escapeHtml(column.label)}</th>`).join('');
+  const body = rows
+    .map((row) => `<tr>${row.map((cell, index) => `<td${alignClass(columns[index])}>${escapeHtml(cell)}</td>`).join('')}</tr>`)
+    .join('');
+  return `${heading}<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
 
-      <div class="footer">
-        Generated securely by CampusIQ on ${new Date().toLocaleDateString()}
-      </div>
-    </body>
-    </html>
-  `;
+/** The report as a web page ready to print. All text is escaped here, so callers pass it as it is. */
+export function renderReport({ title, subtitle, figures, note, sections }: Report, createdOn: Date): string {
+  const figureList = figures.map(({ value, label }) => `<div><p class="value">${escapeHtml(value)}</p><p class="muted">${escapeHtml(label)}</p></div>`).join('');
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusIQ ${escapeHtml(title)}</title>
+<style>${STYLES}</style>
+</head>
+<body>
+<p class="brand">CampusIQ</p>
+<h1>${escapeHtml(title)}</h1>
+<p class="muted">${escapeHtml(subtitle)}</p>
+<div class="figures">${figureList}</div>
+${note ? `<p class="muted note">${escapeHtml(note)}</p>` : ''}
+${sections.map(renderSection).join('\n')}
+<footer class="muted">Made with CampusIQ on ${format(createdOn, 'd MMMM yyyy')} from the marks and records you entered. Not an official document.</footer>
+</body>
+</html>`;
+}
 
-  const { uri } = await Print.printToFileAsync({ html: htmlContent });
-  
-  if (await Sharing.isAvailableAsync()) {
-    await Sharing.shareAsync(uri, { UTI: '.pdf', mimeType: 'application/pdf' });
-  }
+/** Opens the share sheet with the PDF, or the print dialog on the web. */
+export async function shareReport(report: Report): Promise<void> {
+  if (!(await Sharing.isAvailableAsync())) throw new Error('This device cannot share files.');
+  const { uri } = await Print.printToFileAsync({ html: renderReport(report, new Date()) });
+  await Sharing.shareAsync(uri, { UTI: '.pdf', mimeType: 'application/pdf', dialogTitle: `CampusIQ ${report.title}` });
 }

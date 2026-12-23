@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useTheme } from '@/theme';
+import { fontFamily, radius, useTheme } from '@/theme';
 import type { ImageDropZoneProps } from './ImageDropZone';
 import { readDroppedImage } from './imageDrop.web';
 
@@ -23,7 +23,7 @@ export default function ImageDropZone({ children, disabled, onImage, onError }: 
       if (active.current && !blocked.current && request.current === id) onError(error instanceof Error ? error.message : 'Could not attach image.');
     });
   };
-  return <div data-campus-chat="true" style={{ display: 'flex', flex: 1, flexDirection: 'column', minHeight: 0, position: 'relative' }}
+  return <div style={{ display: 'flex', flex: 1, flexDirection: 'column', minHeight: 0, position: 'relative' }}
     onPasteCapture={event => {
       const files = event.clipboardData.files.length ? Array.from(event.clipboardData.files) : Array.from(event.clipboardData.items)
         .filter(item => item.kind === 'file').map(item => item.getAsFile()).filter((file): file is File => file !== null);
@@ -51,18 +51,9 @@ export default function ImageDropZone({ children, disabled, onImage, onError }: 
       event.preventDefault(); event.stopPropagation(); depth.current = 0; setDragging(false);
       attachFiles(event.dataTransfer.files);
     }}>
-    <style>{`
-      [data-campus-chat] input[aria-label="Message CampusIQ"],
-      [data-campus-chat] input[aria-label="Message CampusIQ"]:focus,
-      [data-campus-chat] input[aria-label="Message CampusIQ"]:focus-visible {
-        outline: none !important;
-        box-shadow: none !important;
-      }
-    `}</style>
     {children}
-    {dragging && <div role="status" style={{ position: 'absolute', inset: 12, zIndex: 40, pointerEvents: 'none', border: `2px dashed ${theme.colors.primary}`, borderRadius: 20, background: theme.colors.surface, opacity: 0.96, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 8, fontFamily: 'Inter_500Medium', color: theme.colors.textPrimary }}>
-      <span style={{ fontSize: 17 }}>Drop an image here</span>
-      <span style={{ fontSize: 13, color: theme.colors.textSecondary }}>Attach it to your message</span>
+    {dragging && <div role="status" style={{ position: 'absolute', inset: 12, zIndex: 40, pointerEvents: 'none', border: `2px dashed ${theme.colors.primary}`, borderRadius: radius.card, background: theme.colors.surface, opacity: 0.96, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: fontFamily.semiBold, fontSize: 17, color: theme.colors.textPrimary }}>
+      Drop the photo here
     </div>}
   </div>;
 }

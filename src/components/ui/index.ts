@@ -22,7 +22,3 @@ export { Stepper } from './Stepper';
 export { Text, type TextProps } from './Text';
 export { showToast, ToastHost } from './Toast';
 export { TrendChart, type TrendPoint } from './TrendChart';
-
-// Used only by screens that are still being rebuilt. Remove with them.
-export { GlassSlider } from './GlassSlider';
-export { SectionHeader } from './SectionHeader';

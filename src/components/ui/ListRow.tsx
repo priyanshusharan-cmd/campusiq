@@ -17,12 +17,14 @@ interface ListRowProps {
   trailing?: React.ReactNode;
   onPress?: () => void;
   onLongPress?: () => void;
+  /** Replaces the spoken text, such as when a compact time needs its AM or PM. */
+  accessibilityLabel?: string;
   accessibilityHint?: string;
   destructive?: boolean;
   subtitleTone?: 'secondary' | 'danger';
 }
 
-export function ListRow({ title, subtitle, value, icon, leading, trailing, onPress, onLongPress, accessibilityHint, destructive = false, subtitleTone = 'secondary' }: ListRowProps) {
+export function ListRow({ title, subtitle, value, icon, leading, trailing, onPress, onLongPress, accessibilityLabel, accessibilityHint, destructive = false, subtitleTone = 'secondary' }: ListRowProps) {
   const { colors } = useTheme();
   const interactive = Boolean(onPress ?? onLongPress);
   const content = (
@@ -55,7 +57,7 @@ export function ListRow({ title, subtitle, value, icon, leading, trailing, onPre
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[title, value, subtitle].filter(Boolean).join(', ')}
+      accessibilityLabel={accessibilityLabel ?? [title, value, subtitle].filter(Boolean).join(', ')}
       accessibilityHint={accessibilityHint}
       onPress={onPress}
       onLongPress={onLongPress}

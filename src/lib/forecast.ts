@@ -1,3 +1,5 @@
+import { formatPercent } from './percent';
+
 /** How an attendance situation is shown: as weather, and in one plain sentence. */
 
 export type Weather = 'clear' | 'cloudy' | 'rain' | 'unknown';
@@ -51,8 +53,8 @@ export interface SkipAnswer {
 /** The answer to "can I skip the next class?", with what it costs. */
 export function answerSkip(outlook: AttendanceOutlook, percentageIfSkipped: number): SkipAnswer {
   const { totalClasses, percentage, target, canMiss, needToAttend } = outlook;
-  const now = Math.round(percentage);
-  const after = Math.round(percentageIfSkipped);
+  const now = formatPercent(percentage, target);
+  const after = formatPercent(percentageIfSkipped, target);
 
   if (totalClasses === 0) {
     return { title: 'Go to this one', detail: 'It is your first class in this subject, so it sets your attendance.' };
@@ -61,13 +63,13 @@ export function answerSkip(outlook: AttendanceOutlook, percentageIfSkipped: numb
     const recovery = Number.isFinite(needToAttend)
       ? `Attend ${needToAttend === 1 ? 'it' : `the next ${needToAttend}`} to get back to ${target}%.`
       : `You can no longer reach ${target}%, so every class counts.`;
-    return { title: "Don't miss this one", detail: `You are at ${now}%. ${recovery}` };
+    return { title: "Don't miss this one", detail: `You are at ${now}. ${recovery}` };
   }
   if (canMiss === 0) {
-    return { title: "Don't miss this one", detail: `Skipping it takes you from ${now}% to ${after}%, below your ${target}% target.` };
+    return { title: "Don't miss this one", detail: `Skipping it takes you from ${now} to ${after}, below your ${target}% target.` };
   }
-  if (!Number.isFinite(canMiss)) return { title: 'You can skip this one', detail: `It takes you from ${now}% to ${after}%.` };
+  if (!Number.isFinite(canMiss)) return { title: 'You can skip this one', detail: `It takes you from ${now} to ${after}.` };
   const left = canMiss - 1;
   const leftText = left === 0 ? 'That would be your last miss.' : `You would have ${left} ${plural(left, 'miss', 'misses')} left.`;
-  return { title: 'You can skip this one', detail: `It takes you from ${now}% to ${after}%. ${leftText}` };
+  return { title: 'You can skip this one', detail: `It takes you from ${now} to ${after}. ${leftText}` };
 }

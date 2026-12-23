@@ -1,6 +1,6 @@
 // Campora — Date Utilities
 
-import { format, formatDistanceStrict, differenceInCalendarDays, differenceInHours, differenceInMinutes, isToday, isTomorrow, isYesterday, parseISO, startOfWeek, addDays, isBefore, startOfDay } from 'date-fns';
+import { addDays, differenceInCalendarDays, differenceInHours, differenceInMinutes, format, formatDistanceStrict, isBefore, isToday, isTomorrow, isValid, isYesterday, parseISO, startOfDay, startOfWeek } from 'date-fns';
 import { timeToMinutes, toDateString } from './schedule';
 
 // Get time-aware greeting
@@ -32,23 +32,25 @@ export function getGreetingEmoji(): string {
   return '🌙';
 }
 
-// Format date for display
+/** "Today", "Tomorrow" or "25 Dec". Earlier versions could save an unreadable date, which must not crash a list. */
 export function formatDate(dateStr: string): string {
   const date = parseISO(dateStr);
+  if (!isValid(date)) return 'No date';
   if (isToday(date)) return 'Today';
   if (isTomorrow(date)) return 'Tomorrow';
   if (isYesterday(date)) return 'Yesterday';
   return format(date, 'd MMM');
 }
 
-// Format date with year
 export function formatDateFull(dateStr: string): string {
-  return format(parseISO(dateStr), 'd MMMM yyyy');
+  const date = parseISO(dateStr);
+  return isValid(date) ? format(date, 'd MMMM yyyy') : 'No date';
 }
 
-// Format date for display like "Mon, Jun 26"
+/** "Mon 26 Jun". */
 export function formatDateShort(dateStr: string): string {
-  return format(parseISO(dateStr), 'EEE d MMM');
+  const date = parseISO(dateStr);
+  return isValid(date) ? format(date, 'EEE d MMM') : 'No date';
 }
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;

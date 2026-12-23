@@ -40,7 +40,7 @@ export function Screen({ title, subtitle, back = true, onBack, actions, footer, 
 
   const header = (
     <View style={[column, styles.header, { paddingTop: topInset, paddingHorizontal: isWide ? spacing['2xl'] : layout.gutter }]}>
-      {back ? <IconButton icon="chevron-back" label="Back" onPress={onBack ?? router.back} variant="filled" style={styles.back} /> : null}
+      {back ? <IconButton icon="chevron-back" label="Back" onPress={onBack ?? router.back} style={[styles.back, { backgroundColor: colors.surface }]} /> : null}
       <View style={styles.titles}>
         <Text variant="h1" heading>
           {title}

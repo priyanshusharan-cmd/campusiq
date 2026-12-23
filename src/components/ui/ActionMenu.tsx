@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { radius, spacing, useTheme } from '@/theme';
+import { afterSheetCloses } from '@/utils/afterSheetCloses';
 import { Icon, type IconName } from './Icon';
 import { Sheet } from './Sheet';
 import { Text } from './Text';
@@ -38,7 +39,7 @@ export function ActionMenu({ visible, onClose, title, message, actions }: Action
             disabled={action.disabled}
             onPress={() => {
               onClose();
-              action.onPress();
+              void afterSheetCloses().then(action.onPress);
             }}
             style={({ pressed }) => [styles.action, pressed ? { backgroundColor: colors.surfacePressed } : null, action.disabled ? styles.disabled : null]}
           >

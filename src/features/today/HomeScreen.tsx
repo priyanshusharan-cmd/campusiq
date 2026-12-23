@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Card, Chip, EmptyState, Section, StatRow, Text } from '@/components/ui';
 import { OutlookRow } from '@/features/attendance/components/OutlookRow';
 import { useLayout } from '@/hooks/useLayout';
+import { formatPercent } from '@/lib/percent';
 import { getDayStatus, timeToMinutes, toDateString } from '@/lib/schedule';
 import { useActiveSubjects, useAttendanceStore, useCurrentMinute, useDrawerStore, useProfileStore, useSubjectAttendance, useTimetableStore } from '@/stores';
 import { layout, radius, spacing, useTheme } from '@/theme';
@@ -111,7 +112,7 @@ export default function HomeScreen() {
     <>
       <StatRow
         stats={[
-          { label: 'Attendance', value: overallAttendance.total > 0 ? `${Math.round(overallAttendance.percentage)}%` : '–', onPress: () => router.push('/attendance') },
+          { label: 'Attendance', value: overallAttendance.total > 0 ? formatPercent(overallAttendance.percentage, overallAttendance.target) : '–', onPress: () => router.push('/attendance') },
           { label: 'CGPA', value: cgpa > 0 ? cgpa.toFixed(2) : '–', onPress: () => router.push('/gpa?tab=tracker') },
           { label: isSemesterComplete ? 'SGPA' : 'Expected SGPA', value: sgpaProjection.value !== null ? sgpaProjection.value.toFixed(2) : '–', onPress: () => router.push('/gpa?tab=goals') },
         ]}

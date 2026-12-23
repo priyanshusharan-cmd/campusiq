@@ -39,8 +39,3 @@ export function getSubjectIcon(name: string, code = ''): IconName {
   const match = CATEGORIES.find(({ names, codes = [] }) => names.some((word) => lowerName.includes(word)) || codes.some((word) => department.startsWith(word)));
   return match?.icon ?? 'book';
 }
-
-/** @deprecated Bridge for screens not rebuilt yet. Use SubjectTile. Removed once nothing imports it. */
-export function getSubjectTheme(name = '', code = '', _isDark = false, customColor = '#1C66CC', customIcon?: IconName) {
-  return { icon: customIcon ?? getSubjectIcon(name, code), color: customColor, bgColor: `${customColor}26` };
-}

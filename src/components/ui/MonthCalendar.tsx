@@ -1,9 +1,8 @@
-import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameMonth, startOfMonth, startOfWeek } from 'date-fns';
+import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameMonth, isSameYear, startOfMonth, startOfWeek } from 'date-fns';
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { spacing, useTheme } from '@/theme';
-import { statusLooks, type DayMark } from './attendanceStatus';
-import { Icon } from './Icon';
+import { getDayDisc, statusLooks, type DayMark } from './attendanceStatus';
 import { IconButton } from './IconButton';
 import { Text } from './Text';
 
@@ -14,93 +13,113 @@ interface MonthCalendarProps {
   /** 0 is Monday and 1 is Sunday, as saved in settings. */
   weekStartsOn: 0 | 1;
   initialMonth?: Date;
-  /** Statuses explained under the calendar. */
+  /** Statuses explained above the days. */
   legend: readonly DayMark[];
 }
 
+/** How many statuses fit beside the month's name. */
+const INLINE_LEGEND = 2;
+
 export function MonthCalendar({ getStatus, onPressDay, weekStartsOn, initialMonth, legend }: MonthCalendarProps) {
   const { colors } = useTheme();
-  const [month, setMonth] = useState(() => startOfMonth(initialMonth ?? new Date()));
-  const today = format(new Date(), 'yyyy-MM-dd');
+  const now = new Date();
+  const [month, setMonth] = useState(() => startOfMonth(initialMonth ?? now));
+  const today = format(now, 'yyyy-MM-dd');
   const days = useMemo(() => {
     const options = { weekStartsOn: weekStartsOn === 1 ? 0 : 1 } as const;
     return eachDayOfInterval({ start: startOfWeek(month, options), end: endOfWeek(endOfMonth(month), options) });
   }, [month, weekStartsOn]);
 
   return (
-    <View style={styles.calendar}>
+    <View>
       <View style={styles.header}>
-        <IconButton icon="chevron-back" label="Previous month" onPress={() => setMonth((current) => addMonths(current, -1))} />
-        <Text variant="h3" accessibilityLiveRegion="polite">
-          {format(month, 'MMMM yyyy')}
-        </Text>
-        <IconButton icon="chevron-forward" label="Next month" onPress={() => setMonth((current) => addMonths(current, 1))} />
+        <View style={styles.month}>
+          <Text variant="h3" accessibilityLiveRegion="polite">
+            {format(month, isSameYear(month, now) ? 'MMMM' : 'MMMM yyyy')}
+          </Text>
+          <IconButton icon="chevron-back" label="Previous month" color={colors.textSecondary} onPress={() => setMonth((current) => addMonths(current, -1))} />
+          <IconButton icon="chevron-forward" label="Next month" color={colors.textSecondary} onPress={() => setMonth((current) => addMonths(current, 1))} style={styles.next} />
+        </View>
+        <Legend statuses={legend.slice(0, INLINE_LEGEND)} />
       </View>
+      {legend.length > INLINE_LEGEND ? (
+        <View style={styles.moreLegend}>
+          <Legend statuses={legend.slice(INLINE_LEGEND)} />
+        </View>
+      ) : null}
 
-      <View style={styles.grid} aria-hidden>
+      <View style={styles.week} aria-hidden>
         {days.slice(0, 7).map((day) => (
-          <View key={day.getDay()} style={styles.cell}>
-            <Text variant="caption" tone="secondary">
-              {format(day, 'EEEEE')}
-            </Text>
-          </View>
+          <Text key={day.getDay()} variant="smallSemiBold" tone="secondary" align="center" style={styles.cell}>
+            {format(day, 'EEEEE')}
+          </Text>
         ))}
       </View>
 
-      <View style={styles.grid}>
+      <View style={styles.week}>
         {days.map((day) => {
           const date = format(day, 'yyyy-MM-dd');
           if (!isSameMonth(day, month)) return <View key={date} style={styles.cell} />;
-          const status = getStatus(date);
-          const look = status ? statusLooks[status] : undefined;
-          const isToday = date === today;
-          return (
-            <View key={date} style={styles.cell}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={[format(day, 'EEEE d MMMM'), isToday ? 'today' : null, look?.label].filter(Boolean).join(', ')}
-                onPress={() => onPressDay(date)}
-                style={({ pressed }) => [
-                  styles.day,
-                  { backgroundColor: look ? colors[look.background] : pressed ? colors.surfaceMuted : 'transparent', borderColor: isToday ? colors.primary : 'transparent', opacity: pressed ? 0.7 : 1 },
-                ]}
-              >
-                <Text variant={isToday || look ? 'smallSemiBold' : 'small'} tabular color={look ? colors[look.color] : undefined} maxFontSizeMultiplier={1.2}>
-                  {format(day, 'd')}
-                </Text>
-                {look ? <Icon name={look.icon} size={11} color={colors[look.color]} /> : null}
-              </Pressable>
-            </View>
-          );
-        })}
-      </View>
-
-      <View style={styles.legend}>
-        {legend.map((status) => {
-          const look = statusLooks[status];
-          return (
-            <View key={status} style={styles.legendItem}>
-              <View style={[styles.legendMark, { backgroundColor: colors[look.background] }]}>
-                <Icon name={look.icon} size={12} color={colors[look.color]} />
-              </View>
-              <Text variant="small" tone="secondary">
-                {look.label}
-              </Text>
-            </View>
-          );
+          return <Day key={date} day={day} status={getStatus(date)} isToday={date === today} onPress={() => onPressDay(date)} />;
         })}
       </View>
     </View>
   );
 }
 
+function Day({ day, status, isToday, onPress }: { day: Date; status?: DayMark; isToday: boolean; onPress: () => void }) {
+  const { colors } = useTheme();
+  const disc = status ? getDayDisc(status, colors) : undefined;
+  const plainColor = isToday ? colors.primary : colors.textSecondary;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[format(day, 'EEEE d MMMM'), isToday ? 'today' : null, status ? statusLooks[status].label : null].filter(Boolean).join(', ')}
+      onPress={onPress}
+      style={({ pressed }) => [styles.cell, styles.day, pressed ? styles.pressed : null]}
+    >
+      <View style={[styles.disc, { backgroundColor: disc?.fill, borderColor: disc?.ring ?? 'transparent' }]}>
+        <Text variant={disc || isToday ? 'smallSemiBold' : 'small'} tabular color={disc?.text ?? plainColor} maxFontSizeMultiplier={1.2} style={disc?.strike ? styles.strike : null}>
+          {format(day, 'd')}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
+function Legend({ statuses }: { statuses: readonly DayMark[] }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.legend}>
+      {statuses.map((status) => {
+        const { fill, ring } = getDayDisc(status, colors);
+        return (
+          <View key={status} style={styles.legendItem}>
+            <View style={[styles.dot, { backgroundColor: fill, borderColor: ring ?? 'transparent' }]} />
+            <Text variant="small" tone="secondary">
+              {statusLooks[status].label}
+            </Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  calendar: { gap: spacing.xs },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  cell: { width: `${100 / 7}%`, alignItems: 'center', justifyContent: 'center', paddingVertical: 2 },
-  day: { width: '100%', maxWidth: 46, height: 46, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg, rowGap: 6, paddingTop: spacing.md },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendMark: { width: 20, height: 20, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
+  header: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.md },
+  month: { flexDirection: 'row', alignItems: 'center', flexGrow: 1 },
+  /** Two arrows read as one control when they stand close together. */
+  next: { marginLeft: -spacing.md },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 0 },
+  moreLegend: { marginTop: -spacing.sm, paddingBottom: spacing.xs },
+  /** Tall enough to keep its distance from the days when it wraps below the month. */
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 28 },
+  dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
+  week: { flexDirection: 'row', flexWrap: 'wrap' },
+  cell: { width: `${100 / 7}%` },
+  day: { alignItems: 'center', paddingVertical: 3 },
+  pressed: { opacity: 0.6 },
+  disc: { width: 34, height: 34, borderRadius: 17, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  strike: { textDecorationLine: 'line-through' },
 });

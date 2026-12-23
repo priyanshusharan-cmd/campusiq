@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui';
+import { formatPercent } from '@/lib/percent';
 import type { OverallAttendance } from '@/lib/subjectAttendance';
 import type { AttendanceStatus } from '@/types';
 
@@ -13,7 +14,7 @@ interface DaySummaryProps {
 function describeOverall({ percentage, target, total }: OverallAttendance): string {
   if (total === 0) return 'Your attendance appears here once classes are counted.';
   const side = percentage >= target ? 'above' : 'below';
-  return `You are at ${Math.round(percentage)}% overall, ${side} your ${target}% target.`;
+  return `You are at ${formatPercent(percentage, target)} overall, ${side} your ${target}% target.`;
 }
 
 /** How the day went, once the last class is over. */

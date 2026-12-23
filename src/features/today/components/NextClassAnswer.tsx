@@ -5,6 +5,7 @@ import { AttendanceStatusSheet, Button, showToast, Text } from '@/components/ui'
 import { formatTime } from '@/lib/dateUtils';
 import { answerSkip, getWeather } from '@/lib/forecast';
 import { calcAttendancePercentage } from '@/lib/attendanceUtils';
+import { formatPercent } from '@/lib/percent';
 import { spacing } from '@/theme';
 import type { AttendanceStatus, SubjectAttendance, TimetableEntryWithSubject } from '@/types';
 
@@ -45,7 +46,7 @@ export function NextClassAnswer({ entry, attendance, inProgress, status, onMark,
             {status ? MARKED[status] : answer.title}
           </Text>
           <Text tone="secondary">
-            {status ? `${entry.subjectName} is at ${Math.round(attendance.percentage)}%.` : answer.detail}
+            {status ? `${entry.subjectName} is at ${formatPercent(attendance.percentage, attendance.target)}.` : answer.detail}
           </Text>
         </View>
       </View>
