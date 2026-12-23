@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Your college day as a forecast: what's next, whether you can skip it, and where your grades are heading." />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#1C66CC" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1030" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="CampusIQ" />
+    <title>%WEB_TITLE%</title>
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      /* Shown until the app has loaded its own theme. */
+      body {
+        overflow: hidden;
+        margin: 0;
+        background: #f1f5fa;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #0c1124;
+        }
+      }
+      /* The visible height, so the tab bar never hides behind a phone browser's toolbar. */
+      #root {
+        display: flex;
+        flex: 1;
+        height: 100vh;
+        height: 100dvh;
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>CampusIQ needs JavaScript. Turn it on in your browser settings, then reload this page.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
