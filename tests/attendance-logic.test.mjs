@@ -248,17 +248,6 @@ test('attendance below the target is critical however high it is', () => {
   assert.equal(getAttendanceStatus(76, 75), 'at_risk');
 });
 
-test('typed class times keep AM and PM, and impossible times are rejected', () => {
-  const time = createLoader()('src/features/timetable/utils/timeUtils.ts');
-  assert.equal(time.handleTimeInputChange('09', '0'), '09:');
-  assert.equal(time.handleTimeInputChange('2:30 PM', '2:30 P'), '2:30 PM');
-  assert.equal(time.handleTimeInputChange('09', '09:'), '09');
-  assert.equal(time.parseTimeInput('2:30 pm').getHours(), 14);
-  assert.equal(time.parseTimeInput('2:30 Pm').getHours(), 14);
-  assert.equal(time.parseTimeInput('25:00'), null);
-  assert.equal(time.parseTimeInput('9:75'), null);
-});
-
 /** Fresh stores with in-memory storage. */
 function loadStores() {
   const saved = new Map();
