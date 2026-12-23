@@ -1,0 +1,64 @@
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Button, Disclosure, Text } from '@/components/ui';
+import { DetailFields, NameField } from '@/features/profile/components/DetailFields';
+import { SemesterDateFields } from '@/features/profile/components/SemesterDateFields';
+import { SemesterPicker } from '@/features/profile/components/SemesterPicker';
+import type { ProfileFieldProps } from '@/features/profile/profileForm';
+import { STORAGE_PLACE } from '@/features/settings/storagePlace';
+import { spacing } from '@/theme';
+import { OnboardingFrame } from './OnboardingFrame';
+import { SampleDataLink } from './SampleDataLink';
+
+interface SemesterStepProps extends ProfileFieldProps {
+  onContinue: () => void;
+}
+
+/** Asks only for what attendance needs. The dates are filled in with the usual ones. */
+export function SemesterStep({ onContinue, ...fields }: SemesterStepProps) {
+  const { values, errors, onChange } = fields;
+  return (
+    <OnboardingFrame
+      progress="Step 1 of 2"
+      title="Welcome to CampusIQ"
+      detail="Know which classes you can skip"
+      footer={
+        <>
+          <Button label="Continue" size="lg" block onPress={onContinue} />
+          <View style={styles.note}>
+            <Text variant="small" tone="secondary" align="center">
+              {`Saved only ${STORAGE_PLACE}.`}
+            </Text>
+            <SampleDataLink />
+          </View>
+        </>
+      }
+    >
+      <View style={styles.fields}>
+        <SemesterPicker value={values.currentSemester} onChange={(currentSemester) => onChange({ currentSemester })} error={errors.currentSemester} />
+        <View style={styles.dates}>
+          <SemesterDateFields {...fields} />
+          <Text variant="small" tone="secondary">
+            These are the usual dates. Change them if your college's are different.
+          </Text>
+        </View>
+        <NameField {...fields} />
+      </View>
+      <View style={styles.more}>
+        <Disclosure title="Add college, branch and more">
+          <View style={styles.fields}>
+            <DetailFields {...fields} />
+          </View>
+        </Disclosure>
+      </View>
+    </OnboardingFrame>
+  );
+}
+
+const styles = StyleSheet.create({
+  fields: { gap: spacing.xl },
+  dates: { gap: 6 },
+  note: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' },
+  /** The disclosure brings its own side padding. */
+  more: { marginHorizontal: -spacing.lg, marginTop: spacing.md },
+});

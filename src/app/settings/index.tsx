@@ -1,8 +1,1 @@
-// Campora — Settings Route
-
-import React from 'react';
-import SettingsScreen from '@/features/settings/SettingsScreen';
-
-export default function SettingsRoute() {
-  return <SettingsScreen />;
-}
+export { SettingsScreen as default } from '@/features/settings/SettingsScreen';

@@ -21,22 +21,23 @@ export function previewAcademicActions(draft: AcademicActionDraft, semester: num
   const snapshot = actionSnapshot();
   return { ...planAcademicActions(parseActionDraft(JSON.stringify(draft)), snapshot, semester, () => `preview-${++next}`, replaceWeekly, replaceDated), snapshotSignature: JSON.stringify(snapshot) };
 }
+/** Replaces everything a proposal can touch with the given data. Also undoes a saved proposal. */
+export function restoreSnapshot(data: ActionSnapshot) {
+  useSubjectStore.getState().loadSubjects(data.subjects);
+  useTimetableStore.getState().loadEntries(data.entries);
+  useAcademicStore.getState().loadSemesters(data.semesters);
+  useAcademicStore.getState().loadGradeEntries(data.gradeEntries);
+  useAssignmentStore.getState().loadAssignments(data.assignments);
+  useExamStore.getState().loadExams(data.exams);
+  useAttendanceStore.getState().loadRecords(data.records);
+  useTimetableStore.setState({ events: data.events ?? {} });
+  if (data.profile !== undefined) useProfileStore.setState({ profile: data.profile });
+  if (data.preferences) useSettingsStore.setState(data.preferences);
+}
 export function applyAcademicActions(draft: AcademicActionDraft, semester: number, replaceWeekly: boolean, expectedSnapshot?: string, replaceDated = false) {
   const before = actionSnapshot();
   if (expectedSnapshot && JSON.stringify(before) !== expectedSnapshot) throw new Error('Your saved data changed while this review was open. Close and reopen the review to check the updated changes.');
   const plan = planAcademicActions(parseActionDraft(JSON.stringify(draft)), before, semester, generateId, replaceWeekly, replaceDated);
-  const write = (data: ActionSnapshot) => {
-    useSubjectStore.getState().loadSubjects(data.subjects);
-    useTimetableStore.getState().loadEntries(data.entries);
-    useAcademicStore.getState().loadSemesters(data.semesters);
-    useAcademicStore.getState().loadGradeEntries(data.gradeEntries);
-    useAssignmentStore.getState().loadAssignments(data.assignments);
-    useExamStore.getState().loadExams(data.exams);
-    useAttendanceStore.getState().loadRecords(data.records);
-    useTimetableStore.setState({ events: data.events ?? {} });
-    if (data.profile !== undefined) useProfileStore.setState({ profile: data.profile });
-    if (data.preferences) useSettingsStore.setState(data.preferences);
-  };
-  try { write(plan); } catch (error) { write(before); throw error; }
+  try { restoreSnapshot(plan); } catch (error) { restoreSnapshot(before); throw error; }
   return plan.summary.filter(line => !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2} ·/.test(line)).join('\n');
 }

@@ -1,135 +1,98 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { useTimetableStore } from '@/stores/useTimetableStore';
-import { useSubjectStore } from '@/stores/useSubjectStore';
+import { useProfileStore } from '@/stores/useProfileStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
+import { getActiveSubjects } from '@/stores/useSubjectStore';
+import { useTimetableStore } from '@/stores/useTimetableStore';
+import { lightColors } from '@/theme/colors';
+import { planClassReminders, type ClassReminder } from './reminderPlan';
+
+const CLASS_CHANNEL = 'classes';
+const DIGEST_CHANNEL = 'digest';
+
+/** Expo counts weekdays from Sunday = 1. */
+const EXPO_SUNDAY = 1;
+const toExpoWeekday = (mondayBasedDay: number) => ((mondayBasedDay + 1) % 7) + 1;
 
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
+  handleNotification: async () => ({ shouldPlaySound: true, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }),
 });
 
-export async function requestNotificationPermissions() {
-  const { status: existingStatus } = await Notifications.getPermissionsAsync();
-  let finalStatus = existingStatus;
-  
-  if (existingStatus !== 'granted') {
-    const { status } = await Notifications.requestPermissionsAsync();
-    finalStatus = status;
-  }
-  
-  if (finalStatus !== 'granted') {
-    return false;
-  }
+/** Asks for permission when needed. False means the student has to allow notifications in the phone's settings. */
+export async function requestNotificationPermissions(): Promise<boolean> {
+  const current = await Notifications.getPermissionsAsync();
+  const { granted } = current.granted ? current : await Notifications.requestPermissionsAsync();
+  if (!granted) return false;
 
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('classes', {
-      name: 'Class Reminders',
+    await Notifications.setNotificationChannelAsync(CLASS_CHANNEL, {
+      name: 'Class reminders',
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#7C5CFC',
+      lightColor: lightColors.primary,
     });
-    
-    await Notifications.setNotificationChannelAsync('digest', {
-      name: 'Weekly Digest',
+    await Notifications.setNotificationChannelAsync(DIGEST_CHANNEL, {
+      name: 'Weekly digest',
       importance: Notifications.AndroidImportance.DEFAULT,
-      lightColor: '#7C5CFC',
+      lightColor: lightColors.primary,
     });
   }
-
   return true;
 }
 
-export async function cancelAllReminders() {
+export async function cancelAllReminders(): Promise<void> {
   await Notifications.cancelAllScheduledNotificationsAsync();
 }
 
-export async function scheduleClassReminders() {
-  // First cancel all existing to avoid duplicates
-  await cancelAllReminders();
-
-  const settings = useSettingsStore.getState();
-  
-  if (settings.weeklyDigest) {
-    await scheduleWeeklyDigest();
-  }
-
-  if (!settings.classReminders) return;
-
-  const entries = useTimetableStore.getState().entries;
-  const subjects = useSubjectStore.getState().subjects;
-
-  if (entries.length === 0) return;
-
-  const DAY_OF_WEEK_TO_EXPO_WEEKDAY: Record<number, number> = {
-    0: 2, // Monday
-    1: 3, // Tuesday
-    2: 4, // Wednesday
-    3: 5, // Thursday
-    4: 6, // Friday
-    5: 7, // Saturday
-  };
-
-  const reminderMinutesBefore = settings.reminderMinutesBefore || 15;
-
-  for (const entry of entries) {
-    const subject = subjects.find(s => s.id === entry.subjectId);
-    if (!subject) continue;
-
-    // Parse start time "HH:mm"
-    const [hours, minutes] = entry.startTime.split(':').map(Number);
-    
-    // Calculate reminder time
-    let reminderHours = hours;
-    let reminderMinutes = minutes - reminderMinutesBefore;
-    let dayOfWeek = entry.dayOfWeek;
-
-    if (reminderMinutes < 0) {
-      reminderMinutes += 60;
-      reminderHours -= 1;
-    }
-    
-    if (reminderHours < 0) {
-        reminderHours += 24;
-        dayOfWeek = ((dayOfWeek - 1) + 6) % 6; // step back one day, wrapping Mon(0) -> Sat(5)
-    }
-
-    const weekday = DAY_OF_WEEK_TO_EXPO_WEEKDAY[dayOfWeek];
-
-    if (weekday === undefined) continue;
-
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title: `Upcoming Class: ${subject.name}`,
-        body: `Your ${entry.type || 'class'} starts in ${reminderMinutesBefore} minutes${entry.room ? ` in ${entry.room}` : ''}`,
-        data: { entryId: entry.id },
-      },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
-        weekday,
-        hour: reminderHours,
-        minute: reminderMinutes,
-      },
-    });
-  }
+function scheduleReminder({ entryId, subjectName, type, room, when }: ClassReminder, minutesBefore: number) {
+  const trigger: Notifications.NotificationTriggerInput =
+    when.kind === 'weekly'
+      ? { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, channelId: CLASS_CHANNEL, weekday: toExpoWeekday(when.day), hour: when.hour, minute: when.minute }
+      : { type: Notifications.SchedulableTriggerInputTypes.DATE, channelId: CLASS_CHANNEL, date: when.at };
+  return Notifications.scheduleNotificationAsync({
+    content: {
+      title: `${subjectName} in ${minutesBefore} minutes`,
+      body: `Your ${type === 'lab' ? 'lab' : 'class'} is about to start${room ? ` in ${room}` : ''}.`,
+      data: { entryId },
+    },
+    trigger,
+  });
 }
 
-export async function scheduleWeeklyDigest() {
-  await Notifications.scheduleNotificationAsync({
-    content: {
-      title: 'CampusIQ Weekly Digest',
-      body: 'Check CampusIQ to review your attendance and plan your upcoming week!',
-    },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
-      weekday: 1, // Sunday
-      hour: 18,   // 6:00 PM
-      minute: 0,
-    },
+function scheduleWeeklyDigest() {
+  return Notifications.scheduleNotificationAsync({
+    content: { title: 'Your week in CampusIQ', body: 'See your attendance and what is coming up next week.' },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, channelId: DIGEST_CHANNEL, weekday: EXPO_SUNDAY, hour: 18, minute: 0 },
   });
+}
+
+async function rebuildReminders(): Promise<void> {
+  await cancelAllReminders();
+  const { classReminders, weeklyDigest, reminderMinutesBefore } = useSettingsStore.getState();
+  if (weeklyDigest) await scheduleWeeklyDigest();
+  if (!classReminders) return;
+  const reminders = planClassReminders({
+    entries: useTimetableStore.getState().entries,
+    subjects: getActiveSubjects(),
+    semester: useProfileStore.getState().profile,
+    minutesBefore: reminderMinutesBefore,
+    now: new Date(),
+  });
+  for (const reminder of reminders) await scheduleReminder(reminder, reminderMinutesBefore);
+}
+
+let queue: Promise<void> = Promise.resolve();
+let latestRequest = 0;
+
+/**
+ * Makes the scheduled notifications match the current settings and timetable.
+ * An import changes the timetable many times in a row. Runs are queued and only the newest does the work,
+ * because two overlapping runs would leave every reminder scheduled twice.
+ */
+export function scheduleClassReminders(): Promise<void> {
+  const request = ++latestRequest;
+  queue = queue
+    .then(() => (request === latestRequest ? rebuildReminders() : undefined))
+    .catch((error: unknown) => console.warn('Could not update reminders', error));
+  return queue;
 }

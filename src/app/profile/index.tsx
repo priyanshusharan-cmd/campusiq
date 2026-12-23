@@ -1,8 +1,9 @@
-// Campora — Profile Route
-
+import { useLocalSearchParams } from 'expo-router';
 import React from 'react';
-import ProfileScreen from '@/features/profile/ProfileScreen';
+import { EditProfileScreen } from '@/features/profile/EditProfileScreen';
+import { ProfileScreen } from '@/features/profile/ProfileScreen';
 
 export default function ProfileRoute() {
-  return <ProfileScreen />;
+  const { edit } = useLocalSearchParams<{ edit?: string }>();
+  return edit === '1' ? <EditProfileScreen /> : <ProfileScreen />;
 }

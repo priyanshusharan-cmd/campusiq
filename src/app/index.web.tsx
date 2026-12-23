@@ -1,17 +1,20 @@
-import React, { useEffect, useState } from 'react';
 import { Redirect } from 'expo-router';
-import { useSettingsStore } from '@/stores';
+import React, { useEffect, useState } from 'react';
+import { restoreAvatar } from '@/features/profile/avatar/avatar';
 import { loadDemoData } from '@/platform/demoData.web';
+import { useSettingsStore } from '@/stores';
 
-// Use the mobile app's existing onboarding and Home screens. The optional
-// ?demo=1 link opens sample data directly without adding a separate web design.
-export default function WebEntry() {
-  const onboarded = useSettingsStore(s => s.onboardingCompleted);
+/** Decides where the app opens. `/?demo=1` loads sample data when nothing is saved yet. */
+export default function Index() {
+  const onboarded = useSettingsStore((s) => s.onboardingCompleted);
   const [ready, setReady] = useState(false);
+
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('demo') === '1') loadDemoData();
+    void restoreAvatar();
     setReady(true);
   }, []);
+
   if (!ready) return null;
   return <Redirect href={onboarded ? '/(tabs)' : '/(onboarding)/welcome'} />;
 }

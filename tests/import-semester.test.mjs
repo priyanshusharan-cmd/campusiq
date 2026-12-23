@@ -18,7 +18,6 @@ function setUp({ text, agrees = true }) {
     './storage': { zustandStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } },
     '@/platform/aiDefaults': { aiDefaults: {} },
     '@/theme': { colorFromString: () => '#2050E0' },
-    './afterMenuCloses': { afterMenuCloses: async () => {} },
     'expo-document-picker': { getDocumentAsync: async () => (text === null ? { canceled: true, assets: null } : { assets: [{ uri: 'file' }] }) },
     '@/platform/fileSystem': {
       EncodingType: { UTF8: 'utf8' },

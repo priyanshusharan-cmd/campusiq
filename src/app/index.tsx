@@ -1,43 +1,15 @@
-// Campora — Entry Point Redirect
-
-import React, { useEffect, useState, useCallback } from 'react';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { Redirect } from 'expo-router';
+import React, { useEffect } from 'react';
+import { restoreAvatar } from '@/features/profile/avatar/avatar';
 import { useSettingsStore } from '@/stores';
-import { useTheme } from '@/theme';
-import { View } from 'react-native';
 
+/** Decides where the app opens. Saved data is already loaded by the root layout. */
 export default function Index() {
-  const [isReady, setIsReady] = useState(false);
-  const router = useRouter();
+  const onboarded = useSettingsStore((s) => s.onboardingCompleted);
 
   useEffect(() => {
-    setIsReady(true);
+    void restoreAvatar();
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (isReady) {
-        // Wait for Zustand hydration to complete before redirecting
-        const checkHydration = () => {
-          if (useSettingsStore.persist.hasHydrated()) {
-            const currentOnboarded = useSettingsStore.getState().onboardingCompleted;
-            if (currentOnboarded) {
-              router.replace('/(tabs)');
-            } else {
-              router.replace('/(onboarding)/welcome');
-            }
-          } else {
-            setTimeout(checkHydration, 50);
-          }
-        };
-        checkHydration();
-      }
-    }, [isReady, router])
-  );
-
-  const { colors } = useTheme();
-
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.bg }} />
-  );
+  return <Redirect href={onboarded ? '/(tabs)' : '/(onboarding)/welcome'} />;
 }

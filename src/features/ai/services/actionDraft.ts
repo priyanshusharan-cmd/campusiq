@@ -15,11 +15,45 @@ export interface AcademicActionDraft {
   changes: ActionChange[]; attendanceRanges: AttendanceRange[]; assignments: ActionAssignment[]; exams: ActionExam[]; attendance: ActionAttendance[]; reportedSgpa: number | null; reportedCredits: number | null;
 }
 export const actionCount = (draft: AcademicActionDraft) => draft.changes.length + draft.attendanceRanges.length + draft.subjects.length + draft.classes.length + draft.results.length + draft.assignments.length + draft.exams.length + draft.attendance.length + (draft.reportedSgpa != null ? 1 : 0);
-export function isActionRequest(text: string) {
-  return /\b(add|save|import|create|update|record|mark|schedule|set|put|change|remove|delete|remind|enter|edit|upload|input|fill|apply|reschedule|move|cancel|complete|finish|reopen|switch|postpone|clear|reset|make|shift|rename|enable|disable)\b/i.test(text) ||
-    /\b(in\s+(?:the|my)\s+app|into\s+(?:the|my)\s+app)\b/i.test(text) ||
-    /\b(i was|i am|i'm)\s+(absent|present)\b/i.test(text);
+/** What CampusIQ stores, so what a request to change something would mention. */
+const APP_DATA = /\b(subjects?|courses?|class(es)?|lectures?|labs?|timetable|schedule|attendance|absent|present|assignments?|exams?|tests?|quiz(zes)?|vivas?|marks?|marksheet|grades?|results?|[sc]?gpa|semester|credits?|holidays?|rooms?|faculty|teachers?|professors?|targets?|goals?|deadlines?|tasks?|theme|(dark|light) mode|accent|haptics?|reminders?|profile|timings?)\b/i;
+/** Verbs that are a request on their own: "Delete it", "Add Physics". */
+const CHANGE = /^(add|delete|remove|mark|import|save|rename|reschedule|postpone)\b(.*)/i;
+/** Verbs with everyday meanings. They count only when the sentence names saved data: "set my target", not "set theory". */
+const POSSIBLE_CHANGE = /^(set|change|create|make|move|shift|switch|cancel|clear|reset|complete|finish|reopen|put|fill|input|enter|record|upload|apply|update|edit|schedule|enable|disable|remind|turn (?:on|off))\b(.*)/i;
+/** The same words used as nouns: "schedule for tomorrow", "a change in attendance". */
+const USED_AS_NOUN = /^\s+(of|for|in)\b/i;
+/** Things a student asks the assistant to write, rather than save. */
+const WRITING = /\b(plan|summary|notes?|essay|list|table|flashcards?|questions?|explanation|letter|email|poem|story|outline|example|strategy)\b/i;
+const FILLER = /^((ok(ay)?|yes|yeah|sure|no|hey|hi|hello|campusiq|now|then|also|and|so|just|please|actually|go ahead)\b[\s,:-]*)+/i;
+const POLITE_REQUEST = /^((can|could|will|would) you( please)?( help me( to)?)?|help me( to)?|let'?s|i( would|'d)? (want|like|need)( you)? to)\s+/i;
+const QUESTION = /^(what|when|where|which|who|whose|why|how|is|are|am|was|were|do|does|did|should|shall|has|have|had|if|(can|could|may|will|would) (i|we|it|this|that|my|the))\b/i;
+const ABSENCE = /\b(i was|i am|i'm|im) (absent|present)\b/i;
+const INTO_APP = /\b(into|to) (the|my|this) app\b|\b(need|want|put|have)\b.*\bin (the|my|this) app\b/i;
+
+function isChangeClause(clause: string): boolean {
+  const request = clause.trim().replace(FILLER, '').replace(POLITE_REQUEST, '');
+  if (CHANGE.test(request)) return true;
+  const [, verb, rest] = POSSIBLE_CHANGE.exec(request) ?? [];
+  if (!verb || USED_AS_NOUN.test(rest)) return false;
+  if (/^(make|create)$/i.test(verb)) return APP_DATA.test(rest) && !WRITING.test(rest);
+  return APP_DATA.test(rest) || /^\s+(it|them|that|those|these)\b/i.test(rest);
 }
+
+/**
+ * Whether a message asks to change saved data, rather than asking about it.
+ * "Add my lab" does; "What is my schedule?" and "How many marks do I need to make 8.5 SGPA?" do not.
+ */
+export function isActionRequest(text: string): boolean {
+  const sentences = text.match(/[^.!?;\n]+[.!?;]?/g) ?? [];
+  return sentences.some((sentence) => {
+    const start = sentence.trim().replace(FILLER, '');
+    const isQuestion = QUESTION.test(start) || (start.endsWith('?') && !POLITE_REQUEST.test(start));
+    if (isQuestion) return false;
+    return ABSENCE.test(start) || INTO_APP.test(start) || start.split(/,|\band\b|\bthen\b|\bbut\b/i).some(isChangeClause);
+  });
+}
+
 const record = (v: unknown): Record<string, unknown> => { if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('The proposed changes were not valid. Please try again.'); return v as Record<string, unknown>; };
 const text = (v: unknown, max = 160): string => { if (v == null) return ''; if (typeof v !== 'string' || v.length > max) throw new Error('Invalid text in proposed changes.'); return v.trim(); };
 const number = (v: unknown, max: number): number | null => { if (v == null || v === '') return null; if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > max) throw new Error('Invalid number in proposed changes.'); return v; };
