@@ -1,5 +1,3 @@
-// Campora — Timetable Types
-
 import type { ID, DayOfWeek, ClassType } from './common';
 
 export interface TimetableEntry {

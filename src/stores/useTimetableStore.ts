@@ -1,5 +1,3 @@
-// Campora — Timetable Store (Zustand)
-
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { TimetableEntry, TimetableEntryWithSubject, ID, DayEvent, DayEvents, DayOfWeek, ClassType, Subject } from '@/types';
@@ -76,6 +74,7 @@ export const useTimetableStore = create<TimetableState>()(
   },
 }),
 {
+  // The app's first name. Renaming the key would lose every saved timetable.
   name: 'campora-timetable-storage',
   storage: createJSONStorage(() => zustandStorage),
 }

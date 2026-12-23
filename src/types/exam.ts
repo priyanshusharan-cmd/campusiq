@@ -1,5 +1,3 @@
-// Campora — Exam Types
-
 import type { ID } from './common';
 
 export type ExamType = 'midsem' | 'endsem' | 'quiz' | 'viva' | 'practical' | 'assignment';

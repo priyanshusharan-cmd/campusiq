@@ -1,5 +1,4 @@
-// CampusIQ — Pure attendance maths
-// No app imports, so it can be shared outside the frontend.
+/** No app imports, so it can be shared outside the frontend. */
 
 /** Targets are kept to hundredths of a percent, so 66.7 or 82.35 stays exact in whole numbers. */
 const HUNDREDTHS = 100;

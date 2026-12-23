@@ -1,5 +1,3 @@
-// Campora — Attendance Types
-
 import type { ID } from './common';
 
 export type AttendanceStatus = 'present' | 'absent' | 'cancelled' | 'holiday';

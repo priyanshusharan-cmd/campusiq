@@ -1,5 +1,3 @@
-// Campora — Constants: Grade Scale (Indian 10-point)
-
 export const GRADE_SCALE = {
   'O':  { point: 10, label: 'Outstanding',   color: '#10B981' },
   'A+': { point: 9,  label: 'Excellent',     color: '#059669' },

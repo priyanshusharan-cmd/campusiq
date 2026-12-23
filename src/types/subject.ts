@@ -1,5 +1,3 @@
-// Campora — Subject Types
-
 import type { ID, SubjectType } from './common';
 import type { AssessmentComponent } from './grading';
 

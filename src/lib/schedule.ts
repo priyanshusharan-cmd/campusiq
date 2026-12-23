@@ -1,5 +1,4 @@
-// CampusIQ — Schedule rules
-// The one place that decides which classes happen on a date, and when they are over.
+/** The one place that decides which classes happen on a date, and when they are over. */
 
 import { eachDayOfInterval, format, parseISO, startOfMonth } from 'date-fns';
 import type { DayEvents, DayOfWeek, SemesterBounds, TimetableEntry, TimeSlot } from '@/types';

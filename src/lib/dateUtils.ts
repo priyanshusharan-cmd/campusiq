@@ -1,5 +1,3 @@
-// Campora — Date Utilities
-
 import { addDays, differenceInCalendarDays, differenceInHours, differenceInMinutes, format, formatDistanceStrict, isBefore, isToday, isTomorrow, isValid, isYesterday, parseISO, startOfDay, startOfWeek } from 'date-fns';
 import { timeToMinutes, toDateString } from './schedule';
 

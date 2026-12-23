@@ -1,5 +1,3 @@
-// Campora — Types Barrel Export
-
 export * from './common';
 export * from './subject';
 export * from './timetable';

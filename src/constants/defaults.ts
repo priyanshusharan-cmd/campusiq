@@ -1,5 +1,3 @@
-// Campora — Constants: Default Values
-
 export const DEFAULTS = {
   attendanceTarget: 85,       // 85% minimum attendance
   creditsPerSubject: 3,

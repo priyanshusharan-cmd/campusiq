@@ -1,5 +1,4 @@
-// CampusIQ — SGPA projection
-// An honest estimate of this semester's SGPA, with what it assumes.
+/** An honest estimate of this semester's SGPA, with what it assumes. */
 
 import type { GradeEntry, GradeScheme, Subject } from '@/types';
 import { calcSGPA, type GradingSettings } from './gradeUtils';

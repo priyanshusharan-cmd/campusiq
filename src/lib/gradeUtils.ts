@@ -1,5 +1,3 @@
-// CampusIQ — GPA Calculation Utilities
-
 import type { GradeEntry, GradeLetter, GradeScheme } from '@/types';
 
 // Calculate SGPA from grade entries

@@ -1,5 +1,3 @@
-// Campora — Common Types
-
 export type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6; // Mon=0, Sun=6
 
 export const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;

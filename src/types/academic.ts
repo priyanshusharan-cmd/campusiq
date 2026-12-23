@@ -1,5 +1,3 @@
-// Campora — Academic Types
-
 import type { ID } from './common';
 
 export type GradeLetter = 'O' | 'A+' | 'A' | 'B+' | 'B' | 'C' | 'P' | 'F';

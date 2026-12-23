@@ -1,5 +1,3 @@
-// Campora — Assignment Types
-
 import type { ID, Priority } from './common';
 
 export type AssignmentStatus = 'pending' | 'completed' | 'overdue';

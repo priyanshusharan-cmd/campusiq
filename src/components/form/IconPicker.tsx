@@ -8,7 +8,7 @@ import { FieldFrame, fieldStyles } from './FieldFrame';
 
 const ICON_GROUPS: readonly { title: string; icons: readonly IconName[] }[] = [
   { title: 'Subjects', icons: ['book', 'library', 'planet', 'flask', 'beaker', 'earth', 'extension-puzzle', 'school', 'calculator', 'language', 'leaf'] },
-  { title: 'Technology', icons: ['code-slash', 'hardware-chip', 'server', 'settings', 'phone-portrait', 'laptop', 'desktop', 'wifi', 'game-controller', 'bug', 'terminal'] },
+  { title: 'Technology', icons: ['code-slash', 'layers', 'hardware-chip', 'server', 'settings', 'phone-portrait', 'laptop', 'desktop', 'wifi', 'game-controller', 'bug', 'terminal'] },
   { title: 'Business', icons: ['trending-up', 'briefcase', 'bar-chart', 'pie-chart', 'cash', 'card', 'wallet', 'business'] },
   { title: 'Arts', icons: ['color-palette', 'brush', 'color-wand', 'camera', 'musical-notes', 'image'] },
   { title: 'Sports', icons: ['bicycle', 'football', 'basketball', 'fitness', 'tennisball', 'walk'] },

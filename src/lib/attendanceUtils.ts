@@ -1,5 +1,3 @@
-// CampusIQ — Attendance calculations
-
 import { DEFAULTS } from '@/constants';
 import type { DayEvents, ID, TimetableEntry } from '@/types';
 import * as pure from './pureAttendanceUtils';

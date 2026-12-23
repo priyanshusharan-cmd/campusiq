@@ -1,5 +1,4 @@
-// CampusIQ — Attendance per subject
-// Matches what a student marked with what the timetable scheduled.
+/** Matches what a student marked with what the timetable scheduled. */
 
 import type { AttendanceRecord, AttendanceStatus, DayEvents, ID, Subject, SubjectAttendance, TimetableEntry } from '@/types';
 import { getAttendanceStatus } from '@/types';

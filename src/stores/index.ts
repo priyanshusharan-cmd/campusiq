@@ -1,4 +1,3 @@
-// Campora — Stores Barrel Export
 export { useSettingsStore } from './useSettingsStore';
 export { useProfileStore, type Profile } from './useProfileStore';
 export { useSubjectStore, useActiveSubjects, useSubjectsForSemester, getActiveSubjects } from './useSubjectStore';
