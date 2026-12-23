@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
 import { useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Card, EmptyState, StatRow, Text } from '@/components/ui';
 import { OutlookRow } from '@/components/subject/OutlookRow';
 import { useLayout } from '@/hooks/useLayout';
@@ -23,10 +23,12 @@ import { useUpcomingDay } from '@/hooks/useUpcomingDay';
 
 /** Below this width the full date does not fit between the header buttons. */
 const NARROW = 370;
+const NO_VALUE = '–';
 
 export default function HomeScreen() {
   const { colors } = useTheme();
   const { isWide, width } = useLayout();
+  const { fontScale } = useWindowDimensions();
   const [markingToday, setMarkingToday] = useState(false);
   const router = useRouter();
   const now = useCurrentMinute();
@@ -67,9 +69,9 @@ export default function HomeScreen() {
   ) : !hasSubjects ? (
     <EmptyState
       icon="book-outline"
-      title="Add your first subject"
-      message="Then add its classes, and Home will tell you what's next and whether you can skip it."
-      action={{ label: 'Add a subject', onPress: () => router.push('/create-subject') }}
+      title="Start with your subjects"
+      message="Then add their classes, and Home will tell you what's next and whether you can skip it."
+      action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }}
     />
   ) : null;
 
@@ -98,38 +100,34 @@ export default function HomeScreen() {
         </DayClasses>
       ) : null}
       {!focus && !upcoming && todayClasses.length === 0 ? (
-        <EmptyState icon="calendar-outline" title="No classes this week" message="Add your weekly classes to see what's next." action={{ label: 'Add a class', onPress: () => router.push('/create-class') }} />
+        <EmptyState icon="calendar-outline" title="Add your weekly classes" message="Then Home tells you what's next and whether you can skip it." action={{ label: 'Classes', onPress: () => router.push('/academics/classes') }} />
       ) : null}
     </>
   );
 
-  const summary = (
-    <>
-      <StatRow
-        stats={[
-          { label: 'Attendance', value: overallAttendance.total > 0 ? formatPercent(overallAttendance.percentage, overallAttendance.target) : '–', onPress: () => router.push('/attendance') },
-          { label: 'CGPA', value: cgpa > 0 ? cgpa.toFixed(2) : '–', onPress: () => router.push('/gpa?tab=tracker') },
-          { label: isSemesterComplete ? 'SGPA' : 'Expected SGPA', value: formatProjectedSgpa(sgpaProjection), onPress: () => router.push('/gpa?tab=goals') },
-        ]}
-      />
-    </>
-  );
+  const stats = [
+    { label: 'Attendance', value: overallAttendance.total > 0 ? formatPercent(overallAttendance.percentage, overallAttendance.target) : NO_VALUE, onPress: () => router.push('/attendance') },
+    { label: 'CGPA', value: cgpa > 0 ? cgpa.toFixed(2) : NO_VALUE, onPress: () => router.push('/gpa?tab=tracker') },
+    { label: isSemesterComplete ? 'SGPA' : 'Expected SGPA', value: formatProjectedSgpa(sgpaProjection), onPress: () => router.push('/gpa?tab=goals') },
+  ];
+  // Three dashes say nothing to someone who has just started.
+  const summary = stats.some(({ value }) => value !== NO_VALUE) ? <StatRow stats={stats} /> : null;
 
   return (
-    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={styles.scroll}>
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[styles.scroll, summary || isWide ? null : styles.scrollToEdge]}>
       <SkyHeader
         mode={getSkyMode(now)}
         headline={headline}
-        date={format(now, width < NARROW ? 'EEE d MMM' : 'EEEE d MMMM')}
+        date={format(now, width / fontScale < NARROW ? 'EEE d MMM' : 'EEEE d MMMM')}
         sun={getSunPosition(todayClasses, now)}
         profile={{ name: profile?.name, avatarUri: profile?.avatarUri }}
         onOpenMenu={openDrawer}
         onAdd={() => router.push('/create')}
       />
       <View style={isWide ? styles.wideBody : styles.body}>
-        <View style={isWide ? styles.wideColumn : null}>
-          {isWide ? <Card padding={spacing['2xl']} style={styles.plan}>{setup ?? dayPlan}</Card> : <View style={[styles.sheet, styles.plan, { backgroundColor: colors.surface }]}>{setup ?? dayPlan}</View>}
-          {isWide ? null : <View style={styles.summary}>{summary}</View>}
+        <View style={isWide ? styles.wideColumn : styles.fill}>
+          {isWide ? <Card padding={spacing['2xl']} style={styles.plan}>{setup ?? dayPlan}</Card> : <View style={[styles.sheet, styles.plan, summary ? null : styles.fill, { backgroundColor: colors.bg }]}>{setup ?? dayPlan}</View>}
+          {isWide || !summary ? null : <View style={styles.summary}>{summary}</View>}
         </View>
         {isWide ? (
           <View style={styles.wideColumn}>
@@ -183,7 +181,10 @@ const OVERLAP = 22;
 
 const styles = StyleSheet.create({
   scroll: { flexGrow: 1, paddingBottom: spacing['3xl'] },
-  body: { marginTop: -OVERLAP },
+  body: { flexGrow: 1, marginTop: -OVERLAP },
+  fill: { flexGrow: 1 },
+  /** The sheet runs down to the bottom bar when nothing follows it. */
+  scrollToEdge: { paddingBottom: 0 },
   sheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderCurve: 'continuous', paddingHorizontal: layout.gutter, paddingTop: 22, paddingBottom: spacing.sm },
   plan: { gap: spacing.md },
   summary: { gap: spacing['2xl'], paddingHorizontal: layout.cardGutter, paddingTop: spacing.lg },

@@ -27,7 +27,7 @@ export default function ClassListScreen() {
   if (groups.length === 0) {
     return (
       <Screen title="Classes">
-        <EmptyState icon="book-outline" title="Add your subjects first" message="Then add the classes of each one, or import a whole timetable." action={{ label: 'Open subjects', onPress: () => router.push('/academics/subjects') }} />
+        <EmptyState icon="book-outline" title="Add your subjects first" message="Then add the classes of each one, or import a whole timetable." action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }} />
       </Screen>
     );
   }

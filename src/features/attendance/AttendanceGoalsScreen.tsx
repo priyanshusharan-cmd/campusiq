@@ -54,7 +54,7 @@ export default function AttendanceGoalsScreen() {
           </RowGroup>
         </Section>
       ) : (
-        <EmptyState icon="book-outline" title="No subjects yet" message="Once you add subjects, each can have its own target." action={{ label: 'Add a subject', onPress: () => router.push('/create-subject') }} />
+        <EmptyState icon="book-outline" title="No subjects yet" message="Once you add subjects, each can have its own target." action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }} />
       )}
       {editingSubject && editingAttendance ? (
         <SubjectTargetSheet key={editingSubject.id} subject={editingSubject} attendance={editingAttendance} visible={editing.isOpen} onClose={editing.close} />

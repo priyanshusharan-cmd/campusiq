@@ -55,7 +55,7 @@ export function ClassFormScreen({ route, params }: ClassFormScreenProps) {
   if (subjects.length === 0) {
     return (
       <Screen title="Add a class">
-        <EmptyState icon="book-outline" title="Add a subject first" message="Every class belongs to a subject. Once it's there, you can add its classes." action={{ label: 'Add a subject', onPress: () => router.push('/create-subject') }} />
+        <EmptyState icon="book-outline" title="Add a subject first" message="Every class belongs to a subject. Once it's there, you can add its classes." action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }} />
       </Screen>
     );
   }

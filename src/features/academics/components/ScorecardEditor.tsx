@@ -21,7 +21,7 @@ function getSummary({ rows, reported }: Editor, passingMarks: number) {
   const { sgpa, totalCredits, backlogCount } = summarizeScorecard(rows, passingMarks);
   const isReported = sgpa === undefined && reported.sgpa !== undefined;
   const value = sgpa ?? reported.sgpa;
-  if (value === undefined) return { value: null, title: 'No results yet', detail: 'type the SGPA or your marks below' };
+  if (value === undefined) return { value: null, title: 'No results yet', detail: 'Type the SGPA or your marks below' };
   const missing = isReported ? 0 : rows.filter((row) => Number(row.credits) > 0 && row.totalMarks === '' && row.gradePoint === '').length;
   const parts = [
     countOf(isReported ? (reported.credits ?? 0) : totalCredits, 'credit'),

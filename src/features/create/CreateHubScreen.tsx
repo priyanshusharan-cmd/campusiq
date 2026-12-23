@@ -10,8 +10,8 @@ interface Choice {
 }
 
 const CHOICES: readonly Choice[] = [
-  { title: 'Class', icon: 'calendar-outline', href: '/create-class' },
-  { title: 'Subject', icon: 'book-outline', href: '/create-subject' },
+  { title: 'Subjects', icon: 'book-outline', href: '/academics/subjects' },
+  { title: 'Classes', icon: 'calendar-outline', href: '/academics/classes' },
   { title: 'Marks', icon: 'school-outline', href: '/gpa?tab=tracker' },
   { title: 'Timetable from a photo', subtitle: 'You check every class before it is saved', icon: 'camera-outline', href: '/timetable-photo' },
 ];

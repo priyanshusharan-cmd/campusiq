@@ -13,7 +13,7 @@ interface MonthCalendarProps {
   /** 0 is Monday and 1 is Sunday, as saved in settings. */
   weekStartsOn: 0 | 1;
   initialMonth?: Date;
-  /** Statuses explained above the days. */
+  /** Statuses explained below the days, so that marking one never moves the others. */
   legend: readonly DayMark[];
 }
 
@@ -40,8 +40,6 @@ export function MonthCalendar({ getStatus, onPressDay, weekStartsOn, initialMont
         <IconButton icon="chevron-back" label="Previous month" color={colors.textSecondary} onPress={() => setMonth((current) => addMonths(current, -1))} />
         <IconButton icon="chevron-forward" label="Next month" color={colors.textSecondary} onPress={() => setMonth((current) => addMonths(current, 1))} style={styles.next} />
       </View>
-      <Legend statuses={legend} />
-
       <View style={styles.week} aria-hidden>
         {weeks[0].map((day) => (
           <Text key={day.getDay()} variant="smallSemiBold" tone="secondary" align="center" style={styles.cell}>
@@ -59,6 +57,7 @@ export function MonthCalendar({ getStatus, onPressDay, weekStartsOn, initialMont
           })}
         </View>
       ))}
+      <Legend statuses={legend} />
     </View>
   );
 }
@@ -107,7 +106,7 @@ const styles = StyleSheet.create({
   month: { flex: 1 },
   /** The arrow, not its touch area, ends where the text below it does. */
   next: { marginRight: -spacing.md },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, paddingBottom: spacing.sm },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, paddingTop: spacing.sm },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 28 },
   dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
   week: { flexDirection: 'row' },

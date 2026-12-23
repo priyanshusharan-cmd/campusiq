@@ -83,7 +83,7 @@ function SubjectPage({ subject }: { subject: Subject }) {
         </View>
       ) : (
         <View style={styles.body}>
-          <View style={[styles.sheet, { backgroundColor: colors.surface }]}>
+          <View style={[styles.sheet, { backgroundColor: colors.bg }]}>
             {answer}
             {calendar}
           </View>
@@ -100,7 +100,7 @@ function SubjectPage({ subject }: { subject: Subject }) {
   );
 }
 
-/** How far the white sheet rises over the hills. */
+/** How far the sheet rises over the hills. */
 const OVERLAP = 24;
 
 const styles = StyleSheet.create({

@@ -31,7 +31,7 @@ export function SubjectField({ subjects, value, onChange, error }: SubjectFieldP
       empty={{
         title: 'No subjects to choose from',
         message: 'Add the subject first, then come back here.',
-        action: { label: 'Add a subject', onPress: () => router.push('/create-subject') },
+        action: { label: 'Subjects', onPress: () => router.push('/academics/subjects') },
       }}
     />
   );

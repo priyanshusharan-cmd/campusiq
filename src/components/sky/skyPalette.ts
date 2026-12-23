@@ -54,7 +54,7 @@ const night: SkyPalette = {
   opening: '#FFD977',
   dome: '#343D72',
   treeLeft: ['#1D2650', '#27316A'],
-  treeRight: ['#232C5B', '#2C3670'],
+  treeRight: ['#171E44', '#212B5E'],
   trunk: '#141A38',
 };
 

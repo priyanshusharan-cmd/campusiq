@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text as NativeText, type TextProps as NativeTextProps } from 'react-native';
+import { Platform, Text as NativeText, type TextProps as NativeTextProps, type TextStyle } from 'react-native';
 import { maxFontScale, tabularNumbers, useTheme, type TextVariant, type ThemeColors } from '@/theme';
 
 type Tone = 'primary' | 'secondary' | 'tertiary' | 'accent' | 'danger' | 'success' | 'warning' | 'inherit';
@@ -13,6 +13,9 @@ const toneColor: Record<Exclude<Tone, 'inherit'>, keyof ThemeColors> = {
   success: 'success',
   warning: 'warning',
 };
+
+/** Keeps centred text from leaving one word on its last line. Phones have their own setting for it. */
+const balanced = Platform.select({ web: { textWrap: 'balance' } as TextStyle });
 
 export interface TextProps extends NativeTextProps {
   variant?: TextVariant;
@@ -33,8 +36,10 @@ export function Text({ variant = 'body', tone = 'primary', color, align, tabular
   return (
     <NativeText
       maxFontSizeMultiplier={maxFontScale}
+      textBreakStrategy={align === 'center' ? 'balanced' : undefined}
+      lineBreakStrategyIOS={align === 'center' ? 'push-out' : undefined}
       accessibilityRole={heading ? 'header' : undefined}
-      style={[textStyles[variant], resolved ? { color: resolved } : null, align ? { textAlign: align } : null, tabular ? tabularNumbers : null, style]}
+      style={[textStyles[variant], resolved ? { color: resolved } : null, align ? { textAlign: align } : null, align === 'center' ? balanced : null, tabular ? tabularNumbers : null, style]}
       {...rest}
     />
   );

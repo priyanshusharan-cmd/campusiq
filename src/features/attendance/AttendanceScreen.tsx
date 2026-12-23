@@ -34,14 +34,14 @@ export default function AttendanceScreen() {
         icon="book-outline"
         title="Add your subjects first"
         message="Then this screen shows how many classes you can miss in each one."
-        action={{ label: 'Add a subject', onPress: () => router.push('/create-subject') }}
+        action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }}
       />
     ) : overall.total === 0 && !hasTimetable ? (
       <EmptyState
         icon="calendar-outline"
         title="Add your weekly classes"
         message="Then this screen shows how many you can miss in each subject."
-        action={{ label: 'Add a class', onPress: () => router.push('/create-class') }}
+        action={{ label: 'Classes', onPress: () => router.push('/academics/classes') }}
       />
     ) : null;
   if (setup) {

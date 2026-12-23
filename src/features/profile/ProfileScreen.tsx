@@ -7,6 +7,7 @@ import { describeProjection } from '@/features/academics/gradeWords';
 import { useTodayData } from '@/features/today/hooks/useTodayData';
 import { getGPALabel } from '@/lib';
 import { formatProjectedSgpa } from '@/lib/sgpaProjection';
+import { capitalise } from '@/lib/text';
 import { useAcademicStore, useProfileStore } from '@/stores';
 import { layout, spacing } from '@/theme';
 import { AvatarEditor } from './components/AvatarEditor';
@@ -15,7 +16,6 @@ import { FinishSemesterSheet } from './components/FinishSemesterSheet';
 import { toProfileValues } from './profileForm';
 import { describeCredits, summarizeCredits } from './semesters';
 
-const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const showDate = (value: string) => (value ? format(parseISO(value), 'd MMM yyyy') : '');
 
 export function ProfileScreen() {
@@ -45,7 +45,7 @@ export function ProfileScreen() {
         <AvatarEditor name={values.name} uri={profile?.avatarUri} />
         <View style={styles.names}>
           <Text variant="h2">{values.name || 'Your name'}</Text>
-          <Text tone="secondary">{[values.branch, `semester ${semester}`].filter(Boolean).join(', ')}</Text>
+          <Text tone="secondary">{capitalise([values.branch, `semester ${semester}`].filter(Boolean).join(', '))}</Text>
         </View>
       </View>
       <RowGroup>

@@ -23,7 +23,7 @@ interface OnboardingFrameProps {
 /** Room under the text for the campus, and for the sun's path above it. */
 const DAWN_HEIGHT = 184;
 const SUN_HEIGHT = 226;
-/** How far the white sheet rises over the hills. */
+/** How far the sheet rises over the hills. */
 const OVERLAP = 22;
 
 /** The sky with what this step is about, and a sheet to fill in below it. */
@@ -38,7 +38,7 @@ export function OnboardingFrame({ progress, title, detail, sun, onBack, footer, 
   const gutter = { paddingHorizontal: isWide ? spacing['3xl'] : layout.gutter };
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.fill, { backgroundColor: colors.surface }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.fill, { backgroundColor: colors.bg }]}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
         <View style={{ height }}>
           <SkyScene mode={sun === undefined ? 'evening' : 'day'} sun={sun} width={width} height={height} dimmed={isDark} />
@@ -57,7 +57,7 @@ export function OnboardingFrame({ progress, title, detail, sun, onBack, footer, 
             </Text>
           </View>
         </View>
-        <View style={[styles.sheet, { backgroundColor: colors.surface }]}>
+        <View style={[styles.sheet, { backgroundColor: colors.bg }]}>
           <View style={[styles.column, gutter]}>{children}</View>
         </View>
       </ScrollView>

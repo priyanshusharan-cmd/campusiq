@@ -55,15 +55,15 @@ const plural = (count: number) => (count === 1 ? '1 class' : `${count} classes`)
 export function describeDay({ event, classes, records }: DaySummary, isPast: boolean): string {
   if (event) return `Holiday. ${classes > 0 ? `The ${plural(classes)} on this day ${classes === 1 ? "doesn't" : "don't"} count.` : ''}`.trim();
   if (records.length === 0) {
-    if (classes === 0) return 'No classes on this day.';
-    return `${plural(classes)}${isPast ? ', not marked. They count as attended.' : '.'}`;
+    if (classes === 0) return 'No classes on this day';
+    return `${plural(classes)}${isPast ? ', not marked. They count as attended.' : ''}`;
   }
   const attended = countStatus(records, 'present');
   const missed = countStatus(records, 'absent');
   const off = records.length - attended - missed;
   const unmarked = Math.max(0, classes - records.length);
   const parts = [attended ? `${attended} attended` : null, missed ? `${missed} missed` : null, off ? `${off} cancelled` : null, unmarked ? `${unmarked} not marked` : null];
-  return `${parts.filter(Boolean).join(', ')}.`;
+  return parts.filter(Boolean).join(', ');
 }
 
 /** What a student can mark a whole day as, the same as one class. A day still to come cannot have been attended. */

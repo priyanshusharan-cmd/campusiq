@@ -30,7 +30,7 @@ export function FreeSlots({ taken, window, scale, onPress, pointerOnly = false }
         onPress={() => onPress(slot)}
         style={({ pressed }) => [
           styles.slot,
-          { top: (slot.start - window.start) * scale, height: (slot.end - slot.start) * scale, backgroundColor: pressed ? colors.surfacePressed : 'transparent' },
+          { top: (slot.start - window.start) * scale, height: (slot.end - slot.start) * scale, backgroundColor: pressed ? colors.primarySoft : 'transparent' },
         ]}
       />
     ));

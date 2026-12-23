@@ -4,6 +4,7 @@ import { WeatherIcon } from '@/components/sky';
 import { ButtonLabel, Icon, PressableScale, statusLooks, Text } from '@/components/ui';
 import { formatShortTime, formatTime } from '@/lib/dateUtils';
 import { describeOutlookBriefly, getWeather } from '@/lib/forecast';
+import { capitalise } from '@/lib/text';
 import { MIN_TOUCH, spacing, useTheme } from '@/theme';
 import type { AttendanceStatus, SubjectAttendance, TimetableEntryWithSubject } from '@/types';
 
@@ -22,7 +23,7 @@ interface ClassRowProps {
 function describeClass({ entry, attendance, status, started }: Pick<ClassRowProps, 'entry' | 'attendance' | 'status' | 'started'>): string {
   const state = status ? statusLooks[status].label.toLowerCase() : attendance && !started ? describeOutlookBriefly(attendance) : '';
   const note = [entry.room.trim() || entry.faculty.trim(), state].filter(Boolean).join(', ');
-  return note.charAt(0).toUpperCase() + note.slice(1);
+  return capitalise(note);
 }
 
 /** One class in a day: when, what, where, and whether it can be missed. */

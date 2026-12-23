@@ -22,7 +22,7 @@ const ROOM_FOR_WORD = 48;
 /** The days of the week as buttons, with a dot for every class. */
 export function DayPicker({ days, selected, onSelect }: DayPickerProps) {
   const { colors } = useTheme();
-  const { isWide, width } = useLayout();
+  const { width } = useLayout();
   const hasRoomForWord = width / days.length - 14 >= ROOM_FOR_WORD;
 
   return (
@@ -41,7 +41,7 @@ export function DayPicker({ days, selected, onSelect }: DayPickerProps) {
             onPress={() => onSelect(date)}
             style={({ pressed }) => [
               styles.day,
-              { backgroundColor: isSelected ? colors.primary : isWide ? colors.surface : colors.bg, borderColor: isToday && !isSelected ? colors.primary : 'transparent' },
+              { backgroundColor: isSelected ? colors.primary : colors.surface, borderColor: isToday && !isSelected ? colors.primary : 'transparent' },
               pressed ? styles.pressed : null,
             ]}
           >

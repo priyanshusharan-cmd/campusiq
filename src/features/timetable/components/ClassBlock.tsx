@@ -24,11 +24,12 @@ const ROOM_FOR_LONG_NAME = 63;
 const ROOM_FOR_WEATHER = 350;
 
 /** The outlook tints the block, and its text darkens to match. Finished classes are grey. */
-function getTint(colors: ThemeColors, weather: Weather | null): { background: string; text: string } {
+function getTint(colors: ThemeColors, weather: Weather | null, isWide: boolean): { background: string; text: string } {
   const darken = (color: string) => mix(color, colors.textPrimary, 0.35);
   switch (weather) {
     case null:
-      return { background: colors.surfaceMuted, text: colors.textSecondary };
+      // On laptops the timeline sits on a white card, on phones on the page itself.
+      return { background: isWide ? colors.surfaceMuted : colors.surface, text: colors.textSecondary };
     case 'rain':
       return { background: mix(colors.surface, colors.rain, 0.24), text: darken(colors.danger) };
     case 'cloudy':
@@ -42,11 +43,11 @@ function getTint(colors: ThemeColors, weather: Weather | null): { background: st
 export function ClassBlock({ item, isToday, height, isNarrow, onPress }: ClassBlockProps) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
-  const { width } = useLayout();
+  const { isWide, width } = useLayout();
   const { entry, moment, status, attendance } = item;
   const isSettled = status !== undefined || moment === 'past';
   const weather = isSettled || !attendance ? null : getWeather(attendance);
-  const { background, text } = getTint(colors, isSettled ? null : (weather ?? 'unknown'));
+  const { background, text } = getTint(colors, isSettled ? null : (weather ?? 'unknown'), isWide);
   const waitsForMark = !status && moment === 'past' && isToday;
   const room = height / Math.min(Math.max(fontScale, 1), maxFontScale);
   const hasNote = room >= ROOM_FOR_NOTE;

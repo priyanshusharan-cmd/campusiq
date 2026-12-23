@@ -12,7 +12,7 @@ import { SgpaTrend } from './SgpaTrend';
 import { TwoColumns } from '@/components/ui/TwoColumns';
 
 function describeCgpa(cgpa: number, results: number): string {
-  return results === 0 ? 'open a semester below to add its result' : `roughly ${cgpaToPercentage(cgpa).toFixed(1)}%, colleges differ`;
+  return results === 0 ? 'Open a semester below to add its result' : `roughly ${cgpaToPercentage(cgpa).toFixed(1)}%, colleges differ`;
 }
 
 interface AllSemestersProps {

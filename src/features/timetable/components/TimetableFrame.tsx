@@ -11,14 +11,14 @@ interface TimetableFrameProps {
   children: React.ReactNode;
 }
 
-/** A white page on phones, where the timeline runs from edge to edge. Laptops keep the usual pale ground with cards. */
+/** On phones the timeline runs from edge to edge, so this brings its own side padding. */
 export function TimetableFrame({ actions, children }: TimetableFrameProps) {
   const { colors } = useTheme();
   const { isWide } = useLayout();
   const topInset = useTopInset();
 
   return (
-    <ScrollView style={{ backgroundColor: isWide ? colors.bg : colors.surface }} contentContainerStyle={[styles.content, isWide ? styles.wide : null, { paddingTop: topInset }]}>
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[styles.content, isWide ? styles.wide : null, { paddingTop: topInset }]}>
       <View style={[styles.header, isWide ? null : styles.inset]}>
         <Text variant="h1" heading style={styles.title}>
           Timetable
@@ -33,7 +33,7 @@ export function TimetableFrame({ actions, children }: TimetableFrameProps) {
 const styles = StyleSheet.create({
   content: { flexGrow: 1, gap: spacing.md, paddingBottom: spacing['3xl'] },
   wide: { width: '100%', maxWidth: layout.pageMaxWidth, alignSelf: 'center', paddingHorizontal: spacing['2xl'] },
-  header: { flexDirection: 'row', alignItems: 'center', height: 40, gap: spacing.xs },
+  header: { flexDirection: 'row', alignItems: 'center', minHeight: 40, gap: spacing.xs },
   title: { flex: 1 },
   inset: { paddingHorizontal: layout.gutter },
 });

@@ -61,11 +61,11 @@ function NoClassesToday({ now, onClose }: { now: Date; onClose: () => void }) {
   const title = event ? 'Today is a holiday' : 'No classes today';
 
   if (!upcoming) {
-    const addClass = () => {
+    const openClasses = () => {
       onClose();
-      router.push('/create-class');
+      router.push('/academics/classes');
     };
-    return <EmptyState icon="calendar-outline" title={title} message="There are none in the next week either. Add your weekly classes to mark them here." action={{ label: 'Add a class', onPress: addClass }} />;
+    return <EmptyState icon="calendar-outline" title={title} message="There are none in the next week either. Add your weekly classes to mark them here." action={{ label: 'Classes', onPress: openClasses }} />;
   }
   const [next] = upcoming.classes;
   const day = describeDay(upcoming.date, now).replace('Tomorrow', 'tomorrow');

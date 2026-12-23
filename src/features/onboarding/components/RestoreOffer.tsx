@@ -19,7 +19,7 @@ export function RestoreOffer() {
   if (!latest || isSkipped) return null;
 
   return (
-    <View style={[styles.offer, { backgroundColor: colors.surfaceMuted }]}>
+    <View style={[styles.offer, { backgroundColor: colors.surface }]}>
       <Text variant="h3" heading>Backup found</Text>
       <Text tone="secondary">{`From ${formatDate(latest.date)}, with ${describeRecords(latest.backup)}.`}</Text>
       <View style={styles.actions}>

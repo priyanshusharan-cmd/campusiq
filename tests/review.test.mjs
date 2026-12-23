@@ -5,7 +5,7 @@ import { createLoader } from './support/loadTs.mjs';
 const load = createLoader();
 const { parseActionDraft } = load('src/features/ai/services/actionDraft.ts');
 const { describeProblem, describeRow, showTimes } = load('src/features/ai/review/reviewRows.ts');
-const { describeContents, getResultPlace } = load('src/features/ai/review/reviewSections.ts');
+const { describeContents, describeSaved, getResultPlace } = load('src/features/ai/review/reviewSections.ts');
 const { confirmLabMatch, dependsOnSemester, findProblems, getOpenLabMatches } = load('src/features/ai/review/reviewProblems.ts');
 const { getChangeField, readValues, SECTION_FIELDS, toStoredValues } = load('src/features/ai/review/reviewFields.ts');
 
@@ -82,4 +82,12 @@ test('edited values keep their stored type', () => {
   assert.equal(stored.marks, null);
   assert.equal(stored.gradePoint, 0);
   assert.equal(toStoredValues({ value: '9' }).value, '9');
+});
+
+test('saving to another semester says where the classes went', () => {
+  const draft = { semester: 5, subjects: [{}], classes: [], results: [] };
+  assert.equal(describeSaved(draft, 4), 'Saved to semester 5');
+  assert.equal(describeSaved(draft, 5), 'Changes saved');
+  assert.equal(describeSaved({ ...draft, semester: null }, 4), 'Changes saved');
+  assert.equal(describeSaved({ ...draft, subjects: [] }, 4), 'Changes saved');
 });

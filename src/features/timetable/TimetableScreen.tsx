@@ -2,7 +2,7 @@ import { format, parseISO } from 'date-fns';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { EmptyState } from '@/components/ui';
+import { EmptyState, Screen } from '@/components/ui';
 import { useCollegeHours } from '@/hooks/useCollegeHours';
 import { useLayout } from '@/hooks/useLayout';
 import { useActiveSubjects, useCurrentMinute, useSettingsStore } from '@/stores';
@@ -54,15 +54,15 @@ export default function TimetableScreen() {
 
   if (!hasSubjects) {
     return (
-      <TimetableFrame>
+      <Screen title="Timetable" back={false} isTab>
         <EmptyState
           icon="book-outline"
-          title="Add your first subject"
-          message="Then add its classes, and your week appears here."
-          action={{ label: 'Add a subject', onPress: () => router.push('/create-subject') }}
+          title="Start with your subjects"
+          message="Then add their classes, and your week appears here."
+          action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }}
           others={[{ label: 'Read it from a photo', onPress: () => router.push('/timetable-photo') }, { label: "Import a classmate's timetable", onPress: importTimetable }]}
         />
-      </TimetableFrame>
+      </Screen>
     );
   }
 

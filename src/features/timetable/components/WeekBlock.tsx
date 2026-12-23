@@ -24,10 +24,10 @@ const ROOM_FOR_SMALL = 360;
 /** One class in the week, tinted by its subject and small enough to fit a week on a phone. */
 export function WeekBlock({ item, shortLabel, isToday, height, isRoomy, onPress }: WeekBlockProps) {
   const { colors, isDark } = useTheme();
-  const { width } = useLayout();
+  const { isWide, width } = useLayout();
   const { entry, status } = item;
   const isOff = status === 'cancelled' || status === 'holiday';
-  const background = isOff ? colors.surfaceMuted : mix(colors.surface, entry.subjectColor, isDark ? 0.3 : 0.16);
+  const background = isOff ? (isWide ? colors.surfaceMuted : colors.surface) : mix(colors.surface, entry.subjectColor, isDark ? 0.3 : 0.16);
   const text = isOff ? colors.textSecondary : ensureReadable(mix(entry.subjectColor, colors.textPrimary, 0.3), background, colors.textPrimary);
   const isTiny = width < ROOM_FOR_SMALL;
   const showsDetails = isRoomy && height >= ROOM_FOR_DETAILS;

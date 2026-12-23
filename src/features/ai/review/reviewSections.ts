@@ -35,3 +35,9 @@ export function getResultPlace(draft: AcademicActionDraft): { label: string; hre
   if (draft.attendance.length > 0 || draft.attendanceRanges.length > 0) return { label: 'Open attendance', href: '/attendance' };
   return draft.subjects.length > 0 ? { label: 'Open subjects', href: '/academics/subjects' } : null;
 }
+
+/** What to say after saving. Items of another semester are not on the screen the student returns to, so it says where they are. */
+export function describeSaved({ semester, subjects, classes, results }: AcademicActionDraft, currentSemester: number): string {
+  const isElsewhere = semester !== null && semester !== currentSemester && subjects.length + classes.length + results.length > 0;
+  return isElsewhere ? `Saved to semester ${semester}` : 'Changes saved';
+}

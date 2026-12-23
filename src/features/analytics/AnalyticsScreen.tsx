@@ -41,14 +41,14 @@ export default function AnalyticsScreen() {
   };
 
   return (
-    <Screen title="Analytics" width="page" actions={<Button label="Save as PDF" variant="secondary" size="sm" loading={isSharing} onPress={() => void savePdf()} />}>
+    <Screen title="Analytics" width="page" actions={needsSubjects ? null : <Button label="Save as PDF" variant="secondary" size="sm" loading={isSharing} onPress={() => void savePdf()} />}>
       <SegmentedControl accessibilityLabel="What to compare" options={TAB_ORDER.map((value) => ({ value, label: TABS[value].label }))} value={tab} onChange={setTab} />
       {needsSubjects ? (
         <EmptyState
           icon="trending-up-outline"
           title="Nothing to show yet"
           message="Add this semester's subjects. Their marks and attendance appear here as charts."
-          action={{ label: 'Add a subject', onPress: () => router.push('/create-subject') }}
+          action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }}
         />
       ) : (
         <Content analytics={analytics} />

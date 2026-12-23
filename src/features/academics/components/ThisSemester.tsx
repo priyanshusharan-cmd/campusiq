@@ -46,7 +46,7 @@ export function ThisSemester({ outlook, targetPlan, onShowAll }: ThisSemesterPro
           icon="school-outline"
           title="No subjects yet"
           message={`Add your semester ${number} subjects and their marks to see what you need in the finals.`}
-          action={{ label: 'Add a subject', onPress: () => router.push('/create-subject') }}
+          action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }}
         />
         {cgpa}
       </>

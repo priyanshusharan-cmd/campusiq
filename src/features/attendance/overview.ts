@@ -1,5 +1,6 @@
 import { getWeather } from '@/lib/forecast';
 import type { OverallAttendance } from '@/lib/subjectAttendance';
+import { capitalise } from '@/lib/text';
 import type { SubjectAttendance } from '@/types';
 
 /** Below target first, then the fewest misses left, then subjects without classes. */
@@ -26,8 +27,6 @@ export function comparePercent(percentage: number, target: number): 'above' | 'b
   if (percentage < target) return 'below';
   return Math.round(percentage) === target ? 'right on' : 'above';
 }
-
-const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** The two lines beside the overall percentage. */
 export function describeOverall({ present, total, percentage, target }: Pick<OverallAttendance, 'present' | 'total' | 'percentage' | 'target'>): Answer {

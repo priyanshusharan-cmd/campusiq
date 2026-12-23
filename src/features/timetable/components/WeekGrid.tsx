@@ -45,7 +45,7 @@ export function WeekGrid({ days, collegeHours, now, onOpenDay, onPressClass, onP
   const renderColumn = (day: DaySchedule) => {
     const { date, isToday, event } = day;
     const placed = placeClasses(day.classes, ({ entry }) => entry, collegeHours);
-    const background = isToday ? mix(colors.surface, colors.primarySoft, 0.75) : event ? colors.surfaceMuted : 'transparent';
+    const background = isToday ? mix(colors.surface, colors.primarySoft, 0.75) : event ? (isWide ? colors.surfaceMuted : colors.surface) : 'transparent';
     return (
       <View key={date} style={[styles.column, { backgroundColor: background }]}>
         {event ? null : <FreeSlots taken={placed} window={window} scale={scale} onPress={(slot: MinuteRange) => onPressFree({ date, ...slot })} pointerOnly />}

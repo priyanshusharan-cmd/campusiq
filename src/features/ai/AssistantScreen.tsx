@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Keyboard, type TextInput } from 'react-native';
 import { IconButton, Screen, showToast } from '@/components/ui';
 import { Alert } from '@/platform/alert';
+import { useProfileStore } from '@/stores';
 import ImageDropZone from '@/platform/ImageDropZone';
 import { ChangeInfoSheet, ChangeRequestSheet } from './components/ChangeSheets';
 import { ChatStart } from './components/ChatStart';
@@ -19,6 +20,7 @@ import type { Question } from './messages';
 import type { ChatPhoto } from './photos/chatPhoto';
 import { pickPhoto } from './photos/pickPhoto';
 import { ReviewScreen } from './review/ReviewScreen';
+import { describeSaved } from './review/reviewSections';
 import { isActionRequest } from './services/actionDraft';
 import { PHOTO_TASKS, type PhotoTaskName } from './starters';
 
@@ -119,7 +121,7 @@ export function AssistantScreen({ photoTask, openChatId, onChatOpened }: Assista
         onSaved={(draft, summary, undo) => {
           chat.markSaved(reviewId, draft, summary);
           setReviewId(null);
-          showToast('Changes saved', {
+          showToast(describeSaved(draft, useProfileStore.getState().profile?.currentSemester ?? 1), {
             label: 'Undo',
             onPress: () => {
               undo();
@@ -171,7 +173,7 @@ export function AssistantScreen({ photoTask, openChatId, onChatOpened }: Assista
         {waitsForPhoto ? (
           <PhotoTaskIntro task={waitsForPhoto} reader={reader && PROVIDERS[reader].company} onChoose={() => void startPhotoTask(waitsForPhoto)} onSetUp={setUp} />
         ) : isEmpty ? (
-          <ChatStart onSuggest={suggest} />
+          <ChatStart isWriting={text.trim() !== '' || photo !== null} onSuggest={suggest} />
         ) : (
           <MessageList messages={chat.messages} scrollProps={scrollProps} onQuestionTop={setQuestionTop} onRetry={chat.retry} onReview={setReviewId} />
         )}

@@ -164,6 +164,6 @@ test('a day has a mark of its own only when all its classes share it', () => {
 
 test('a day says what is saved', () => {
   const summary = marks.summarizeDay(TODAY, sources({ records: [record('a', TODAY, 'present')] }));
-  assert.equal(marks.describeDay(summary, false), '1 attended, 1 not marked.');
-  assert.equal(marks.describeDay(marks.summarizeDay('2026-12-23', sources()), false), 'No classes on this day.');
+  assert.equal(marks.describeDay(summary, false), '1 attended, 1 not marked');
+  assert.equal(marks.describeDay(marks.summarizeDay('2026-12-23', sources()), false), 'No classes on this day');
 });
