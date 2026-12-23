@@ -5,7 +5,7 @@ export const PRIVACY_SECTIONS: readonly InfoSection[] = [
   {
     title: 'Scope of this policy',
     paragraphs: [
-      'This policy explains the data handled by the current CampusIQ app, including its mobile experience, browser version and optional AI connections. CampusIQ has no backend: there is no CampusIQ server, account, database or analytics service. It describes how features work today rather than promising that every optional feature is offline. Last updated: 15 November 2026.',
+      'This policy explains the data handled by the current CampusIQ app, including its mobile experience, browser version and optional AI connections. CampusIQ has no backend: there is no CampusIQ server, account, database or analytics service. It describes how features work today rather than promising that every optional feature is offline. Last updated: 23 December 2026.',
       'CampusIQ is developed by Priyanshu Sharan. It is a student planning tool, not an official college record system. The information you enter may include details about you, your courses and your faculty. Only include information you have permission to use.',
     ],
   },
@@ -27,28 +27,28 @@ export const PRIVACY_SECTIONS: readonly InfoSection[] = [
     title: 'What is sent when you use AI',
     paragraphs: [
       'An AI request can include your message, recent conversation turns, the source image associated with the conversation and an academic summary. The summary can include subjects, attendance counts and targets, grades, semester totals and GPA information.',
-      'When AI app changes are enabled, the request can additionally include relevant saved app state so the assistant can identify records to update. This can include subject details, class slots, tasks, exams, calendar events and supported profile or preference fields. Turning off app modifications does not turn ordinary AI chat into an offline feature; chat still uses the selected provider.',
+      'When you turn on “Change my data”, the request can additionally include relevant saved app state so the assistant can identify records to update. This can include subject details, class slots, tasks, exams, calendar events and supported profile or preference fields. Reading a timetable photo sends only the photo and the names and codes of your saved subjects. Reading a marksheet photo also sends the results you have already saved.',
     ],
   },
   {
-    title: 'Google cloud processing',
+    title: 'Google, Anthropic and OpenAI',
     paragraphs: [
-      'In cloud mode, CampusIQ sends requests directly to Google’s generative-language API using the configured API key. Google processes the supplied text, images and context under its own terms and privacy policy. CampusIQ does not provide a separate CampusIQ cloud account or synchronization backend for those records in this version.',
-      'Google’s handling of submitted content depends on the applicable service and account terms, including whether usage is paid or unpaid. Free-tier terms may allow content to be used for product improvement and human review. Do not upload sensitive records without checking the terms linked below. Removing an item in CampusIQ does not delete copies already processed by a provider.',
+      'With your own key, CampusIQ sends requests directly from your device to the company the key belongs to: Google for Gemma, Anthropic for Claude and OpenAI for ChatGPT. Each processes the supplied text, images and context under its own terms and privacy policy. CampusIQ asks OpenAI not to store the conversation. CampusIQ does not provide a separate cloud account or synchronization backend for those records in this version.',
+      'How a provider handles submitted content depends on its service and account terms, including whether usage is paid or unpaid and how long it keeps requests. Google’s free-tier terms may allow content to be used for product improvement and human review. Do not upload sensitive records without checking the terms linked below. Removing an item in CampusIQ does not delete copies already processed by a provider.',
     ],
   },
   {
-    title: 'Gemma Local and your Mac',
+    title: 'Gemma on your own computer',
     paragraphs: [
-      'The Local option connects to an Ollama endpoint, commonly running on your Mac. Local means the selected inference endpoint, not necessarily processing on the iPhone itself. Messages, selected images and context travel from the app to that configured machine.',
+      '“Your computer” connects to an Ollama endpoint on a machine you choose. The model runs on that machine, not on the phone itself. Messages, selected images and context travel from the app to that configured machine.',
       'The machine’s owner and its software control processing, logs and retention. Depending on the address configured, this connection may use an unencrypted local HTTP connection. Use an endpoint and network you trust. If you configure a remote address, the destination may be outside your local network.',
     ],
   },
   {
-    title: 'Automatic routing and connection checks',
+    title: 'Order, fallback and connection checks',
     paragraphs: [
-      'Automatic mode can attempt cloud processing and then use a configured local fallback when available. A cloud-only selection does not require a Mac; a local selection needs the configured endpoint to be reachable. Review the selected mode before sending private content.',
-      'A Google connection test sends a small test request and may consume provider quota. A local connection check reads the endpoint’s available models. A successful text test does not guarantee that a later image or app-change request will succeed.',
+      'You decide the order in which your providers are asked. If the first one is busy, out of quota or unreachable, the same request goes to the next one that is set up and turned on. Turn off or remove every provider that should not receive your content, and check the order before sending private content.',
+      'Testing a key looks up the model with that key. For Claude and ChatGPT it also sends the word “Hi”, which can cost a tiny amount. A check of your computer reads the endpoint’s available models. None of these tests sends your records, and a successful test does not guarantee that a later request will succeed.',
     ],
   },
   {
@@ -61,22 +61,22 @@ export const PRIVACY_SECTIONS: readonly InfoSection[] = [
   {
     title: 'AI review and your control',
     paragraphs: [
-      'The lightning control enables the assistant to prepare supported changes. It does not give the model unrestricted access to the device or permission to save every suggestion. Proposed changes are presented for review, and saving requires confirmation.',
+      '“Change my data” enables the assistant to prepare supported changes. It does not give the model unrestricted access to the device or permission to save every suggestion. Proposed changes are presented for review, and saving requires confirmation.',
       'The review may show suggested lab mappings, missing fields, duplicate records or timetable conflicts. You can edit or remove proposed rows. Replacement affects the selected semester and the scope shown in the review. AI can misread merged cells, section labels, batches, credits or faculty, so check the result against the original document.',
     ],
   },
   {
-    title: 'Conversation lifetime and cancellation',
+    title: 'Past chats and cancellation',
     paragraphs: [
-      'The current chat uses recent messages and a source image to answer follow-ups. This conversation state is held by the chat screen rather than offered as a permanent synchronized chat archive. Closing the chat cancels the app’s active request and stops accepting late updates.',
-      'Cancellation does not guarantee that an external service immediately stops processing, removes a submitted request or reverses quota usage. The app may use one additional correction request to repair a defective action proposal before review. Provider-side copies remain subject to the destination’s rules.',
+      'Chats use recent messages and a source image to answer follow-ups. The last 50 chats are saved on your device or in your browser, without the photos you sent, so that you can continue them. They are not synchronized anywhere. Continuing a chat sends its recent messages to the provider that answers. You can delete one chat or all of them under Past chats.',
+      'Stopping an answer cancels the app’s active request. An answer keeps arriving while you look at another tab. Cancellation does not guarantee that an external service immediately stops processing, removes a submitted request or reverses usage charges. A busy provider can be asked several times, and one additional request may be used when an answer lacks the rows you asked for. Provider-side copies remain subject to the destination’s rules.',
     ],
   },
   {
     title: 'API keys and connection settings',
     paragraphs: [
-      'On supported native builds, a user-saved Google API key is held using the operating system’s secure storage. The browser implementation holds a user-entered key in memory for the current page session. CampusIQ is bring-your-own-key only: no key is bundled into the app, the web build or any release.',
-      'Clearing a saved key removes it from the app; it does not revoke the key with Google. Never include keys in screenshots, chat messages, exported records or a public build. Manage revocation and restrictions with the provider that issued the key.',
+      'On supported native builds, the API keys you save are held using the operating system’s secure storage. The browser implementation holds them in memory for the current page session. Each key is only sent to the company it belongs to, never to another provider or to your own computer. CampusIQ is bring-your-own-key only: no key is bundled into the app, the web build or any release.',
+      'Clearing a saved key removes it from the app; it does not revoke the key with the provider. Never include keys in screenshots, chat messages, exported records or a public build. Manage revocation and restrictions with the provider that issued the key.',
     ],
   },
   {
@@ -97,7 +97,7 @@ export const PRIVACY_SECTIONS: readonly InfoSection[] = [
     title: 'Retention and deletion',
     paragraphs: [
       'Saved academic records remain in app or browser storage until you change them, remove them or clear the app’s data. Some deletion actions also remove linked academic records, as described in the app’s confirmation dialog.',
-      'The Settings deletion flow clears the main local stores, profile, preferences and user-saved Google key, then returns to onboarding. It does not revoke provider credentials or erase provider logs, exported files, original photos, backups or another device’s copies. Clearing browser site data or uninstalling an app can remove local records without providing a recovery option.',
+      'The Settings deletion flow clears the main local stores, profile, preferences, past chats and saved API keys, then returns to onboarding. It does not revoke provider credentials or erase provider logs, exported files, original photos, backups or another device’s copies. Clearing browser site data or uninstalling an app can remove local records without providing a recovery option.',
     ],
   },
   {

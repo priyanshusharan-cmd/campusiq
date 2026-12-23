@@ -6,7 +6,7 @@
 
 # CampusIQ User Manual
 
-**Everything you need to set up CampusIQ, run your semester with it and get the most out of Gemma AI.**
+**Everything you need to set up CampusIQ, run your semester with it and get the most out of its assistant.**
 
 ![Version](https://img.shields.io/badge/app-v1.0.0-7C5CFC?style=flat-square)
 ![Platforms](https://img.shields.io/badge/iOS_·_Android_·_Web-10B981?style=flat-square)
@@ -26,11 +26,11 @@
 6. [Timetable and classes](#6-timetable-and-classes)
 7. [Attendance](#7-attendance)
 8. [Grades: SGPA, CGPA and scorecards](#8-grades-sgpa-cgpa-and-scorecards)
-9. [Goals and the grade forecaster](#9-goals-and-the-grade-forecaster)
+9. [Goals and what you need in the finals](#9-goals-and-what-you-need-in-the-finals)
 10. [Assignments and exams](#10-assignments-and-exams)
 11. [Analytics and exports](#11-analytics-and-exports)
-12. [Campus AI with Gemma](#12-campus-ai-with-gemma)
-13. [Importing a timetable or marksheet with AI](#13-importing-a-timetable-or-marksheet-with-ai)
+12. [Ask, and the AI behind it](#12-ask-and-the-ai-behind-it)
+13. [Adding a timetable or marksheet from a photo](#13-adding-a-timetable-or-marksheet-from-a-photo)
 14. [Settings reference](#14-settings-reference)
 15. [Your data: storage, backups and deletion](#15-your-data-storage-backups-and-deletion)
 16. [Using the web version](#16-using-the-web-version)
@@ -48,16 +48,16 @@ CampusIQ is a **local-first, backend-free** college companion. Keep these points
 | :--- | :--- |
 | A personal tracker for your timetable, attendance, subjects and grades | An official college record system |
 | Stored entirely on your device (or in your browser) | A cloud account. There is no sign-up, login or sync server |
-| Optionally assisted by Gemma AI using **your own** key or Mac | A service that bundles or pays for AI on your behalf |
+| Optionally assisted by AI, using **your own** key or computer | A service that bundles or pays for AI on your behalf |
 | A tool that shows you estimates and projections | A guarantee of official attendance or results |
 
 **You will need:**
 
 - An iPhone, an Android phone or any modern browser.
-- *(Optional, for AI)* A Google AI API key with access to Gemma, **or** a Mac running [Ollama](https://ollama.com) on the same trusted Wi-Fi.
+- *(Optional, for AI)* A key for Gemma, Claude or ChatGPT, **or** a computer running [Ollama](https://ollama.com) on the same trusted Wi-Fi.
 
 > [!TIP]
-> Everything except Campus AI works with no internet connection and no key.
+> Everything except open questions and photos works with no internet connection and no key.
 
 [↑ Back to contents](#top)
 
@@ -107,16 +107,16 @@ npm run build:web    # static web build in dist/
 
 ## 3. First launch and onboarding
 
-On first launch CampusIQ walks you through three short screens:
+Setup takes two short steps:
 
-1. **Welcome.** A quick introduction.
-2. **Profile.** Your name, college, branch, current semester and semester dates. The semester dates tell the app which days count for attendance.
-3. **Subjects.** Add the courses you are taking this semester. You can type them in, load presets, or skip and import them later with AI (see [§13](#13-importing-a-timetable-or-marksheet-with-ai)).
+1. **Your semester.** Pick the semester you are in and the attendance your college needs. The start and end dates are filled in with the usual ones, so change them if your college's are different. Attendance is counted between these dates. Your name, college and branch are optional.
+2. **Your timetable.** Choose how to add it:
+   - **Use a photo of it.** AI reads it and you check the result (needs [AI](#12-ask-and-the-ai-behind-it) set up).
+   - **Import a list.** A ready-made subject list for your college, or a file from a classmate.
+   - **Type it in.** One subject at a time.
+   - **Skip for now.** You can add everything later.
 
-You can change all of this later from your profile and settings, so don't worry about getting it perfect.
-
-> [!TIP]
-> Fastest setup: finish onboarding with just your profile, then open **Campus AI**, attach a screenshot of your timetable and ask it to *“add my subjects and weekly classes from this timetable.”*
+On the web, **Try sample data** fills the app with an example semester so you can look around first.
 
 [↑ Back to contents](#top)
 
@@ -124,26 +124,33 @@ You can change all of this later from your profile and settings, so don't worry 
 
 ## 4. Finding your way around
 
-### Bottom tabs
+### The bottom bar
 
-| Tab | Use it for |
+| Tab | The question it answers |
 | :--- | :--- |
-| **Home** | Greeting, today's classes, attendance and GPA at a glance, quick shortcuts |
-| **Schedule** | Your weekly timetable, day by day, plus dated extra classes |
-| **Attendance** | Overall and per-subject attendance, marking classes, targets |
-| **GPA** | Semester scorecards, SGPA/CGPA tracking and goals |
+| **Home** | What's next, and can I skip it? |
+| **Timetable** | What does my day, week or month look like? |
+| **Ask** | Anything you want to ask about your semester |
+| **Attendance** | How many classes can I still miss in each subject? |
+| **Grades** | Where are my SGPA and CGPA heading? |
 
-### The More menu and sidebar
+### The menu
 
-The **More** menu (and the sidebar on larger screens) holds everything else:
+Tap your **profile picture** on Home. The menu has your profile, *Subjects*, *Classes*, *Assignments*, *Exams* and *Analytics*, then how your college works (*Attendance target*, *College timings*, *Grading setup*, *Pass mark*, *Import subjects*), then *Settings*, *Privacy* and *About*.
 
-- **Academic Hub:** *Subjects*, *Classes* (classes grouped by subject), *Attendance Goals* and *Performance Analytics*.
-- **College Configuration:** *Import Subjects*, *College Timings*, *College Grading Scheme*, *Passing Criteria*.
-- **App Settings & Support:** *App Settings*, *AI Assistant*, *Privacy Policy*, *About Us*.
+On a laptop these places are always visible on the left. **More** opens the rest.
 
-### Light and dark mode
+### Reading the weather
 
-Go to **App Settings → Appearance → Theme Mode** and pick *Light*, *Dark* or follow your system.
+CampusIQ shows attendance as a forecast:
+
+| Weather | What it means |
+| :--- | :--- |
+| ☀️ **Sun** | You can miss this class and stay at or above your target |
+| ⛅ **Cloud** | Two or fewer misses left, so be careful |
+| 🌧️ **Rain** | You are below your target, so don't miss it |
+
+The words next to the picture always say the same thing.
 
 [↑ Back to contents](#top)
 
@@ -151,28 +158,28 @@ Go to **App Settings → Appearance → Theme Mode** and pick *Light*, *Dark* or
 
 ## 5. Subjects
 
-Subjects are the backbone of CampusIQ. Classes, attendance and grades all link back to them.
+Classes, attendance and grades all link back to your subjects.
 
 ### Adding a subject
 
-Open **Academic Hub → Subjects** and tap **add**. Fill in:
+Open **Subjects** from the menu and tap **Add**.
 
 | Field | Notes |
 | :--- | :--- |
-| **Name** | The full course title, e.g. *Computer Networks* |
-| **Code** | e.g. *23CS5PCCON*. Helps AI match imports to the right course |
-| **Credits** | Used for SGPA weighting |
-| **Faculty** | Optional |
-| **Type** | *Theory Only* or *Theory + Practical*. Practical subjects get separate lab attendance |
-| **Color & icon** | Makes the course easy to spot across the app |
+| **Name** | The full course title, such as *Computer Networks* |
+| **Code** | Helps imports match the right course |
+| **Credits** | Used for your SGPA. Use 0 for a course that doesn't count |
+| **Type** | *Theory*, *With lab* or *Elective*. A lab gets its own attendance |
+| **Teacher, description** | Optional |
+| **Colour and icon** | Picked for you. Change them if you like |
 
-### Editing or deleting
+### Changing or deleting one
 
-Tap a subject to open its detail page, then edit any field. Deleting a subject can also remove its linked classes and attendance; the confirmation dialog tells you exactly what will go.
+Open a subject and tap **Edit**. Deleting a subject lists everything that goes with it, such as its classes and marks, and asks first.
 
-### Importing a list of subjects
+### Importing and sharing
 
-Use **College Configuration → Import Subjects** to load presets, or let Campus AI read them from a timetable or course list.
+**Import subjects** in the menu takes a ready-made college list or a file. In **Subjects**, the import and export button also saves your own list as a file for classmates.
 
 [↑ Back to contents](#top)
 
@@ -180,33 +187,34 @@ Use **College Configuration → Import Subjects** to load presets, or let Campus
 
 ## 6. Timetable and classes
 
-### Weekly classes
+### Day, week and month
 
-In **Schedule**, add a class by choosing:
+- **Day** shows your classes on a timeline, with the time now. Tap a class to mark it, open its subject, edit or delete it.
+- **Week** shows all your days side by side.
+- **Month** shows what you attended and missed. Tap a day to mark all its classes at once, or to make it a holiday or exam day.
 
-- the **subject**
-- the **day** (Monday to Sunday)
-- **start and end time**
-- **session type:** lecture or lab
-- **room** (optional; a lecture and its lab can be in different rooms)
+### Adding a class
 
-Weekly classes repeat every week through your semester dates.
+Tap **Add class** and choose:
 
-### Extra (dated) classes
+- **Weekly class:** repeats on the same day until your semester ends.
+- **Extra class:** happens on one date only, and counts like any other class.
 
-Got a one-off makeup class? Add an **extra class** for a specific date. It appears only on that day and counts toward attendance like any other class.
+Then pick the subject, day or date, start and end time, *Lecture* or *Lab*, and the room if you want it. You can also tap an empty time in the day view. **Save and add another** keeps the form open for the next class.
 
-### Classes by subject
+Once the semester has begun, **Counts from** decides what happens to the past. *Today* leaves your attendance so far as it is. *Semester start* also counts the weeks before, as attended until you mark the ones you missed. Moving a class to another day works the same way, so your old marks stay right.
 
-**Academic Hub → Classes** lists every slot grouped by subject, with day, time, room and faculty. Tap a class to edit it, or add another class for that subject.
+### All classes by subject
 
-### College timings and week start
+**Classes** in the menu lists every weekly class under its subject.
 
-Set your college day under **College Configuration → College Timings** (*Start Time*, *End Time*). Set which day your week starts on under **App Settings** (*Start of Week*).
+### Sharing a timetable
+
+In **Timetable**, the **…** button shares your subjects and classes as a file, without your attendance or marks. A classmate can import it. Importing shows what it adds and what it replaces before anything changes.
 
 ### Holidays and exam days
 
-Holiday and exam-day settings affect which classes are shown and counted, so a public holiday won't drag your attendance down.
+Regular classes on these days are off and don't count towards your attendance. Mark a whole day in the month view, or with **… → Mark the whole day** in the day view.
 
 [↑ Back to contents](#top)
 
@@ -216,38 +224,39 @@ Holiday and exam-day settings affect which classes are shown and counted, so a p
 
 ### Marking a class
 
-For each scheduled class, mark one of:
+You can mark a class from Home, the timetable, **Mark today** in Attendance, or the calendar on a subject's page.
 
-| Status | Counts as |
+| Mark | Counts as |
 | :--- | :--- |
-| **Present** | Attended (adds to both present and total) |
-| **Absent** | Missed (adds to total only) |
-| **Cancelled** | Not held. Excluded from your percentage |
-| **Holiday** | Not held. Excluded from your percentage |
+| **Attended** | Attended |
+| **Missed** | Missed |
+| **Cancelled** | Not held, so it doesn't change your percentage |
+| **Holiday** | Not held, so it doesn't change your percentage |
 
-You can also mark a whole date range at once. Double-check the dates and scope before confirming a month-wide change.
+Every mark can be undone. **A class you never mark counts as attended once it is over**, so you only need to mark the ones you miss. The app says so wherever it matters.
 
-### Theory vs lab
+You can also plan ahead: mark a coming class as *I'll miss it* or *It's cancelled*.
 
-For *Theory + Practical* subjects, theory and lab attendance are tracked **separately**, because colleges usually require the target in each.
+### A subject's page
 
-### Your target and what it means
+Tap a subject in **Attendance** to see:
 
-Set your target under **Attendance Goals** (75% is a common default). For every subject, CampusIQ tells you:
+- whether you can miss the next class, and what your percentage becomes if you do
+- how each class you go to brings you back, when you are below your target
+- a calendar of every class, where you press a day to mark it
+- **What if**, to try missing or attending the next few classes
+- your past classes and the trend month by month
 
-- **Current percentage:** `present ÷ total × 100`
-- **Safe to miss:** how many more classes you can skip and still stay at or above the target
-- **Must attend:** if you're below target, how many classes *in a row* you need to attend to get back
+A subject with a lab shows theory and lab separately, because most colleges want the target in each.
 
-**Worked example:** 21 present out of 30 is 70% with a 75% target.
-Classes needed = ⌈(75 × 30 − 100 × 21) ÷ (100 − 75)⌉ = ⌈150 ÷ 25⌉ = **6**.
+### Your target
 
-### What-if simulation
+Set it under **Attendance target** in the menu. Each subject can also have its own.
 
-Before skipping (or committing to) a run of classes, use the simulator to see what your percentage would become if you **miss** or **attend** the next *n* classes.
+**Worked example:** 21 of 30 classes is 70%. With a 75% target you need ⌈(75 × 30 − 100 × 21) ÷ (100 − 75)⌉ = **6** classes in a row to get back.
 
 > [!NOTE]
-> Your college's attendance rules are what officially count. CampusIQ's numbers are only as accurate as what you mark.
+> Your college's register is what officially counts. CampusIQ is only as accurate as what you mark.
 
 [↑ Back to contents](#top)
 
@@ -255,55 +264,63 @@ Before skipping (or committing to) a run of classes, use the simulator to see wh
 
 ## 8. Grades: SGPA, CGPA and scorecards
 
-### Set up your grading scheme first
+### Check your grading setup first
 
-Under **College Configuration**:
+Open **Grading setup** from the menu or from Grades. It has four parts:
 
-- **College Grading Scheme:** set internal and external maximum marks and the grade boundaries (marks → grade letter → grade point).
-- **Passing Criteria:** set the minimum marks needed to pass.
+- **Theory** and **Lab:** how many tests count, and the marks for tests, assignments and the final exam
+- **Grades:** which marks earn which grade and points
+- **Pass:** the marks needed to pass
 
-The grading wizard can walk you through this.
+The screen adds everything up for you. If new rules don't fit marks you already entered, you see which ones before anything is removed.
 
-### Semester scorecards
+### This semester
 
-In the **GPA** tab, open a semester and add a row per course: code, name, credits, marks or grade, and grade point. CampusIQ calculates:
+**Grades** opens with your **expected SGPA** and says what it is based on. Each subject shows where you are heading out of 100, and what the final exam could still add.
+
+Tap **Add marks**, pick the subject and type the marks you have. Dragging a slider instead tries out a mark you are aiming for.
+
+### Earlier semesters
+
+Tap the **CGPA** row to open **All semesters**. For each one, either type the SGPA and credits from your marksheet or fill in the result of every subject.
 
 | Metric | Formula |
 | :--- | :--- |
 | **SGPA** | Σ(grade point × credits) ÷ Σ credits |
 | **CGPA** | Σ(SGPA × semester credits) ÷ Σ credits, across saved semesters |
-| **Percentage (approx.)** | (CGPA − 0.75) × 10 |
+| **Percentage (approx.)** | (CGPA − 0.75) × 10. Colleges differ |
 
-Zero-credit courses can be recorded but don't affect GPA weighting.
+Zero-credit courses can be recorded and don't affect your GPA.
 
-### Subject impact
+### Finishing a semester
 
-Each subject shows how much it contributes to your SGPA and how much you'd lose by dropping a grade. Use it to decide where to focus.
+Open your profile and tap **Finish semester**. You can add the results then, or later if they aren't out yet.
 
 [↑ Back to contents](#top)
 
 ---
 
-## 9. Goals and the grade forecaster
+## 9. Goals and what you need in the finals
 
-### Target CGPA → required SGPA
+### The SGPA you want
 
-Enter the CGPA you're aiming for. CampusIQ works out the SGPA you need this semester:
+Under **What you need in the finals** in Grades, set your **Target SGPA** with − and +. CampusIQ shows the marks each subject needs:
 
-`required SGPA = (target × credits after this sem − current CGPA × completed credits) ÷ this semester's credits`
+- **Equal effort** asks for about the same share of the remaining marks in every subject.
+- **Fewest marks** finds the smallest number of extra marks that gets you there.
 
-If the answer is above 10, the app tells you the target isn't reachable this semester and shows the maximum CGPA you *can* reach.
+### The CGPA you want
 
-### Target SGPA → marks needed per subject
+In **All semesters**, set your **Target CGPA** after this semester. You see the SGPA it takes and the best still possible, and one tap makes it this semester's plan.
 
-The **forecaster** takes your internal and lab marks so far and finds the **easiest path** to your target SGPA. It starts every subject at a pass, then raises the lowest-cost grades until the target is met, and shows the **external marks each subject needs**.
+`required SGPA = (target × credits after this semester − current CGPA × completed credits) ÷ this semester's credits`
 
-### Assessment components
+### One subject at a time
 
-Inside a subject you can track each component (tests, assignments, labs) and move sliders to see projected scores.
+A subject's marks page shows the final exam marks each grade needs, and how much that subject adds to your SGPA.
 
 > [!NOTE]
-> Projections are estimates based on the data and grading scheme you entered, not official results.
+> These are estimates from what you entered, not official results.
 
 [↑ Back to contents](#top)
 
@@ -311,9 +328,10 @@ Inside a subject you can track each component (tests, assignments, labs) and mov
 
 ## 10. Assignments and exams
 
-- **Assignments:** add a title, subject and due date. Items are colored by urgency (overdue, due soon, upcoming).
-- **Exams:** add the subject, date and time; CampusIQ shows a countdown.
-- **Reminders:** where your device supports notifications, you can get a reminder before deadlines. You can manage notification permission in your phone's settings.
+- **Assignments** in the menu lists what to hand in, soonest first. Tick one when it's done. *Completed* keeps the finished ones.
+- **Exams** counts down to your next one. The time, room and syllabus are optional until you know them.
+- Home shows what is coming up.
+- **Reminders:** in the Android and iOS app, turn on *Class reminders* and the *Weekly digest* in Settings.
 
 [↑ Back to contents](#top)
 
@@ -321,85 +339,73 @@ Inside a subject you can track each component (tests, assignments, labs) and mov
 
 ## 11. Analytics and exports
 
-- **Performance Analytics** shows attendance and grade trends with charts.
-- **Exports:** create a shareable copy of your data, such as a timetable, subjects, full data or an analytics/academic **PDF** report. Exports are generated **on your device**, and the PDF needs no internet.
-- When you share an export, the app or person receiving it controls that copy.
+- **Analytics** compares your marks, grades and attendance across subjects and semesters.
+- **Save as PDF** in Analytics or Grades makes a report on your device, with no internet needed.
+- **Export all data** in Settings saves everything as one file to keep. CampusIQ can't load that file back in yet.
+- Once you share a file, the app or person you sent it to controls that copy.
 
 [↑ Back to contents](#top)
 
 ---
 
-## 12. Campus AI with Gemma
+## 12. Ask, and the AI behind it
 
-Campus AI answers questions about your academics and can prepare changes to your data. It is **optional**.
+**Ask** answers questions about your semester and can prepare changes for you to check. Simple questions, such as how many classes you can skip, work without any AI. Open questions and photos need one.
 
-### Choose a mode
+### Add your AI
 
-Open **App Settings → AI Assistant**:
+Open **Settings → AI assistant** and tap a provider:
 
-| Mode | How it works | Needs |
+| Answers | What you need | What it costs |
 | :--- | :--- | :--- |
-| **Gemma Cloud** | The app calls Google's API directly | A Google AI API key with Gemma access and quota |
-| **Gemma Local** | The app calls Ollama on your Mac | Mac on the same trusted Wi-Fi running `gemma4:e4b-it-qat` |
-| **Automatic** | Cloud first, local as fallback | A key, plus an optional working local connection |
-| **Basic offline help** | Answers from your saved data with simple calculations | Nothing. It can't read images or import data |
+| **Gemma** | A key from Google AI Studio | Free, with a daily limit |
+| **Claude** | An Anthropic key with credit | Paid by the answer |
+| **ChatGPT** | An OpenAI key with credit | Paid by the answer |
+| **Your computer** | Ollama with Gemma, on the same Wi-Fi | Free |
 
-### Adding your Google key
+Tap **Get a key**, paste it and tap **Save and test**. On iPhone and Android, keys stay in the system's secure storage. On the web they stay in memory and are gone when you reload the page. **No key ever comes with the app.**
 
-1. Get a key from [Google AI Studio](https://aistudio.google.com).
-2. Paste it in **AI Assistant** and save.
-3. Tap **Test connection**.
+### Decide who is asked first
 
-On iPhone and Android the key is kept in the system's secure storage. On the web it stays only in memory and is cleared when you reload the page. **No key is ever bundled with the app.**
+The list goes from first to last, and the arrows change the order. If the first one is busy or can't answer, the next one is asked, and the answer says so. To switch quickly, tap the name at the top of Ask. **Without AI** there uses only your saved data.
 
-### Setting up Gemma Local on a Mac
+[Setting up the assistant](AI_SETUP.md) explains every step, including your own computer.
 
-```bash
-ollama pull gemma4:e4b-it-qat
-OLLAMA_HOST=0.0.0.0:11434 ollama serve
-```
+### Asking
 
-In the app, enter your Mac's address on your Wi-Fi, e.g. `http://192.168.1.52:11434`, and test the connection. Keep the Mac awake.
-
-> [!CAUTION]
-> Never expose an unauthenticated Ollama server to the public internet.
-
-### Chatting
-
-Ask in plain language:
+Ask in plain words:
 
 - *“How many classes can I skip in Computer Networks?”*
-- *“What do I need in the externals to get an 8.5 SGPA?”*
+- *“What do I need in the finals to get an 8.5 SGPA?”*
 - *“Which subject is pulling my SGPA down the most?”*
 
-The app always shows which provider answered. Closing the chat cancels any request still in progress.
+Every answer says who gave it. You can look at another tab while an answer is being written.
+
+### Past chats
+
+The clock at the top opens your last 50 chats. Tap one to continue it, or delete it. The plus starts a new chat. Chats are saved on your device only, without the photos you sent.
 
 [↑ Back to contents](#top)
 
 ---
 
-## 13. Importing a timetable or marksheet with AI
+## 13. Adding a timetable or marksheet from a photo
 
-1. **Open Campus AI** and attach an image: pick a photo, paste one, or (on web) drag and drop. JPEG, PNG and WebP up to 3 MB are supported.
-2. **Turn on the ⚡ lightning control.** This lets the assistant prepare app changes. Without it, the chat only answers questions.
-3. **Say what you want**, for example:
-   - *“Add the subjects and faculty from this timetable.”*
-   - *“Replace my weekly classes with this timetable.”*
-   - *“Import this marksheet into Semester 3.”*
-4. **Review the proposal.** You'll see the target semester, every extracted row, issue counts and an **Issues only** filter. Fix times with the pickers, edit or remove rows, and approve any suggested lab-to-course mappings.
-5. **Choose the replacement scope** (for timetables): *weekly only* or *weekly + dated classes*, for the selected semester only.
-6. **Confirm.** CampusIQ validates and saves everything together; if anything fails, nothing is half-saved.
+1. Open **Ask** and choose **Add my timetable from a photo** or **Add my results from a marksheet**. You can also attach, paste or, on the web, drop a photo. JPEG, PNG and WebP up to 3 MB work.
+2. To ask for other changes in your own words, turn on **Change my data** first. Without it, the chat only answers questions.
+3. **Check the review.** Everything it read is on one screen, and rows that need a look come first. Tap a row to fix it.
+4. **Choose what gets replaced** when it is a timetable: only weekly classes, or extra classes too. It only touches the semester you pick.
+5. **Save.** Everything is saved together or not at all, and you can undo it right after.
 
-### Tips for clean imports
+### Tips for a clean result
 
-- Crop to just the timetable or marksheet, and cover names, IDs and signatures you don't need to share.
-- If AM/PM is missing, CampusIQ only assumes afternoon when the column order proves it. Otherwise it asks you.
-- Real clashes are shown, never hidden by moving a class.
-- Import one semester's marksheet at a time and check printed credits and grades.
-- Follow-ups work while the chat is open: *“now add the lab batches too.”*
+- Crop the photo to the timetable or marksheet, and cover names and ID numbers you don't need to share.
+- If AM or PM is missing, CampusIQ only assumes afternoon when the order of the columns proves it. Otherwise it asks.
+- Clashes are shown, never hidden by moving a class.
+- Import one marksheet at a time and check the printed credits and grades.
 
 > [!WARNING]
-> AI can misread merged cells, batches, sections or faculty names. Always compare the review against the original document. A message in chat saying something was done is **not** proof it was saved; only a confirmed review saves data.
+> AI can misread merged cells, batches, sections and names. Compare the review with the original. Nothing is saved until you save the review, whatever the chat says.
 
 [↑ Back to contents](#top)
 
@@ -409,16 +415,19 @@ The app always shows which provider answered. Closing the chat cancels any reque
 
 | Setting | Where | What it does |
 | :--- | :--- | :--- |
-| Theme Mode | App Settings → Appearance | Light, dark or system |
-| Haptic Feedback | App Settings | Vibration feedback on taps |
-| Start of Week | App Settings | First day shown in weekly views |
-| App Lock | App Settings | Require Face ID / fingerprint / passcode to open (native) |
-| AI Assistant | App Settings | Mode, Google key, local endpoint, connection tests |
-| Attendance Goals | Academic Hub | Target attendance percentage |
-| College Timings | College Configuration | Daily start and end times |
-| College Grading Scheme | College Configuration | Internal/external marks and grade boundaries |
-| Passing Criteria | College Configuration | Minimum marks to pass |
-| Import Subjects | College Configuration | Load subject presets |
+| Theme | Settings | Automatic, light or dark |
+| Accent colour | Settings | The colour of buttons and links |
+| Week starts on | Settings | Monday or Sunday |
+| Layout | Settings (web, on a laptop) | Desktop layout, or the phone view |
+| AI assistant | Settings | Your keys, your computer and the order in which they are asked |
+| Class reminders, weekly digest | Settings (Android, iOS) | When to remind you |
+| Vibration | Settings (Android, iOS) | A small tap when you press things |
+| App lock | Settings (Android, iOS) | Face, fingerprint or passcode to open the app |
+| Export all data, delete all data | Settings | See [§15](#15-your-data-storage-backups-and-deletion) |
+| Attendance target | Menu | The percentage to keep, overall and per subject |
+| College timings | Menu | When your college day starts and ends |
+| Grading setup, pass mark | Menu | How marks become grades |
+| Import subjects | Menu | Ready-made lists and files |
 
 [↑ Back to contents](#top)
 
@@ -426,10 +435,10 @@ The app always shows which provider answered. Closing the chat cancels any reque
 
 ## 15. Your data: storage, backups and deletion
 
-- **Where it lives:** in app storage on your phone, or in your browser's storage for the web version. There is **no CampusIQ server**, so nobody else, including the developer, can see your records.
-- **Backups:** use the export options to keep a copy somewhere you trust before big changes. Uninstalling the app or clearing browser data deletes your records with no way to recover them.
-- **Deleting everything:** the delete-data option in Settings clears your records, profile, preferences and saved Google key, then returns you to onboarding. It does not revoke your key with Google or delete files you previously exported.
-- **What AI sends:** only when you use AI, your message, recent chat, relevant academic context and any attached image go to the provider you selected.
+- **Where it lives:** in the app on your phone, or in your browser on the web. There is **no CampusIQ server**, so nobody else, including the developer, can see your records.
+- **Keeping a copy:** *Export all data* saves a file you can read, but the app can't load it back in yet. Uninstalling the app or clearing your browser's data deletes your records for good.
+- **Deleting everything:** *Delete all data* in Settings lists what goes, asks once more, then returns to setup. It doesn't cancel your keys with their providers or delete files you exported.
+- **What AI sends:** only when you use it, and only to the providers you set up: your message, the recent chat, a summary of your subjects, attendance and grades, and any photo you attached. Reading a timetable photo sends just the photo and the names of your subjects.
 
 Read the full **[Privacy Policy](PRIVACY_POLICY.md)** for details.
 
@@ -440,9 +449,10 @@ Read the full **[Privacy Policy](PRIVACY_POLICY.md)** for details.
 ## 16. Using the web version
 
 - Data is stored per browser and per device. Your laptop and phone browsers won't share records.
-- Your Google key is kept in memory only and must be re-entered after a reload.
-- An HTTPS site may be blocked from reaching an `http://` Ollama server on your Mac; use the native app for Gemma Local.
-- Private/incognito windows may delete your data when closed.
+- Your AI keys are kept in memory only and must be entered again after a reload.
+- An HTTPS site may be blocked from reaching an `http://` Ollama server on your Mac; use the app for that instead.
+- Private or incognito windows may delete your data when closed.
+- On a laptop you can switch between the desktop layout and the phone view under **Settings → Layout**.
 
 [↑ Back to contents](#top)
 
@@ -451,28 +461,32 @@ Read the full **[Privacy Policy](PRIVACY_POLICY.md)** for details.
 ## 17. Troubleshooting
 
 <details>
-<summary><strong>AI says the connection failed</strong></summary>
+<summary><strong>The assistant doesn't answer</strong></summary>
 
-- **Cloud:** check that the key is pasted correctly, has Gemma access and has quota left. Try **Test connection**.
-- **Local:** check that the Mac is awake, Ollama is running with `OLLAMA_HOST=0.0.0.0:11434`, the phone is on the same Wi-Fi and the address is the Mac's current IP.
+The message says why:
+
+- **Very busy:** the provider is overloaded. Try again in a minute, or add a second provider that can take over.
+- **Didn't accept your key:** copy the whole key again under **Settings → AI assistant**.
+- **No credit left:** add credit on the provider's billing page. A subscription to the Claude or ChatGPT app does not count.
+- **Your computer can't be reached:** check that it is awake, that Ollama is running with `OLLAMA_HOST=0.0.0.0:11434`, and that both devices use the same Wi-Fi.
 </details>
 
 <details>
-<summary><strong>The text test works but image imports fail</strong></summary>
+<summary><strong>A photo isn't read well</strong></summary>
 
-A text test doesn't prove image support or quota for larger requests. Try a smaller, tightly cropped image under 3 MB, or switch modes.
+Crop it to the timetable or marksheet and take it straight on, in good light. JPEG, PNG and WebP up to 3 MB work. If it still fails, try another provider or a more capable model.
 </details>
 
 <details>
 <summary><strong>Imported times are wrong (AM/PM)</strong></summary>
 
-Fix them in the review with the time pickers before confirming. CampusIQ leaves ambiguous times for you rather than guessing.
+Tap the row in the review and fix the time before you save. CampusIQ leaves unclear times to you rather than guessing.
 </details>
 
 <details>
 <summary><strong>My attendance percentage looks off</strong></summary>
 
-Check that cancelled classes and holidays are marked as such (they're excluded), that your semester dates are correct, and that theory and lab sessions are marked separately.
+A class you never marked counts as attended once it is over, so check that the ones you missed are marked. Then check that cancelled classes and holidays are marked, and that your semester dates are right.
 </details>
 
 <details>
@@ -484,7 +498,7 @@ Check credits and grade points for each row and confirm your grading scheme. Mis
 <details>
 <summary><strong>Android won't install the APK</strong></summary>
 
-Allow *install unknown apps* for the app you opened the APK from. If an older build signed differently is installed, uninstall it first (export a backup before you do).
+Allow *install unknown apps* for the app you opened the APK from. If an older build signed differently is installed, it has to be uninstalled first, which deletes its data. Export a copy before you do, so you can type things in again.
 </details>
 
 <details>
@@ -507,7 +521,7 @@ Apps sideloaded with a free Apple ID expire after 7 days. Refresh it in AltStore
 | **SEE / externals** | Semester-end examination marks |
 | **Grade point** | The number (e.g. 10, 9, 8…) your grade maps to |
 | **Credits** | The weight of a course in GPA calculations |
-| **Proposal** | An AI-prepared set of changes waiting for your review |
+| **Review** | The changes AI prepared, waiting for you to check and save |
 | **Ollama** | Free software that runs AI models like Gemma on your own computer |
 | **BYOK** | Bring your own key: you supply the AI API key, nothing is bundled |
 

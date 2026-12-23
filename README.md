@@ -2,19 +2,19 @@
 
 <div align="center">
 
-<img src="assets/readme/hero.svg" alt="CampusIQ — Your semester. Your schedule. Your next move." width="100%" />
+<img src="assets/readme/hero.svg" alt="CampusIQ. What's next, and can I skip it?" width="100%" />
 
 
 <br />
 
-**A college companion that turns scattered timetables, attendance records and marksheets into one clear picture of student life — with Gemma AI you can run in the cloud or on your own Mac.**
+**A college companion that turns scattered timetables, attendance records and marksheets into one clear picture of student life — with an assistant that uses your own AI key, or a model on your own computer.**
 
 <br />
 
 ![Expo](https://img.shields.io/badge/Expo-57-000020?style=for-the-badge&logo=expo&logoColor=white)
 ![React Native](https://img.shields.io/badge/React_Native-0.86-149ECA?style=for-the-badge&logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Gemma](https://img.shields.io/badge/AI-Gemma_4-8B5CF6?style=for-the-badge&logo=google&logoColor=white)
+![AI](https://img.shields.io/badge/AI-Gemma_·_Claude_·_ChatGPT-1C66CC?style=for-the-badge)
 ![Ollama](https://img.shields.io/badge/Local_AI-Ollama-111111?style=for-the-badge&logo=ollama&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge)
 
@@ -53,7 +53,7 @@
 | 🌐 **Web** | Open **[priyanshusharan-cmd.github.io/campusiq](https://priyanshusharan-cmd.github.io/campusiq)**, no install needed. You can also self-host the `web.zip` from any release on any static host. |
 
 > [!NOTE]
-> **No backend, no account, no bundled AI key.** Every build is self-contained: your data stays on your device, and AI only runs when you add your own Google key or connect your own Mac. New to the app? Read the **[user manual →](docs/USER_MANUAL.md)**
+> **No backend, no account, no bundled AI key.** Every build is self-contained: your data stays on your device, and AI only runs when you add your own key or connect your own computer. New to the app? Read the **[user manual →](docs/USER_MANUAL.md)**
 
 Every release is built automatically on GitHub's runners by the [Release workflow](.github/workflows/release.yml), straight from the source in this repository.
 
@@ -67,160 +67,85 @@ CampusIQ is built the other way round. It connects the practical parts of colleg
 
 > *“Can I skip tomorrow's lab?”* · *“How many classes do I need to get back to 75%?”* · *“What do I need in the externals to hit an 8.5?”* · *“Can you just read my timetable screenshot and set everything up?”*
 
-Add information by hand, or let Gemma prepare an import from a photo — then **review every row before anything is saved**.
+Add information by hand, or let AI prepare an import from a photo — then **review every row before anything is saved**.
 
 <img src="assets/readme/divider.svg" width="100%" alt="" />
 
 ## 📱 Screenshots
 
-<p align="center"><strong>Less hunting through screenshots. More understanding what comes next.</strong></p>
+<p align="center"><strong>Your college day as a forecast: sun means you can skip, rain means don't miss it.</strong></p>
 
-<details open>
-<summary><strong>🏠 Start with your day · schedule · attendance</strong></summary>
+<table>
+  <tr><th>What's next, and can I skip it?</th><th>Your day</th><th>Every subject's forecast</th></tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/home.png" alt="Home at 10:42 AM: the next class, whether it can be skipped, and the rest of the day under a morning sky" width="230" /></td>
+    <td align="center"><img src="docs/screenshots/timetable.png" alt="Timetable day view with classes on a timeline and the time now" width="230" /></td>
+    <td align="center"><img src="docs/screenshots/attendance.png" alt="Attendance with one overall figure and each subject as sun, cloud or rain" width="230" /></td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>🌧️ Recover a subject · plan the finals · see the trend</strong></summary>
 <br />
 
 <table>
+  <tr><th>How each class brings you back</th><th>What the finals need</th><th>All semesters</th></tr>
   <tr>
-    <th>Start with your day</th>
-    <th>See your schedule</th>
-    <th>Stay on track</th>
-  </tr>
-  <tr>
-    <td align="center"><img src="hacktoberfest-screenshots/home-screen-light.png" alt="CampusIQ Home in light mode with academic stats and quick access" width="230" /></td>
-    <td align="center"><img src="hacktoberfest-screenshots/timetable-dark.png" alt="Dark-mode timetable with colored class blocks and weekday selection" width="230" /></td>
-    <td align="center"><img src="hacktoberfest-screenshots/subject-specific-attendance.png" alt="Separate theory and lab attendance with a class calendar" width="230" /></td>
+    <td align="center"><img src="docs/screenshots/subject.png" alt="A subject below its target, with the percentage after each class attended" width="230" /></td>
+    <td align="center"><img src="docs/screenshots/grades.png" alt="Expected SGPA with each subject and what it needs in the finals" width="230" /></td>
+    <td align="center"><img src="docs/screenshots/semesters.png" alt="CGPA after three semesters with a trend and a CGPA planner" width="230" /></td>
   </tr>
 </table>
 
 </details>
 
 <details>
-<summary><strong>✨ AI import: ask, enable, review</strong></summary>
+<summary><strong>🌙 Dark mode, night and laptop</strong></summary>
 <br />
 
 <table>
-  <tr><th>Ask naturally</th><th>Enable app changes</th><th>Review the details</th></tr>
+  <tr><th>Evening</th><th>Attendance, dark</th><th>Grades, dark</th></tr>
   <tr>
-    <td align="center"><img src="hacktoberfest-screenshots/ai-modification2.png" alt="An attached timetable and a natural-language request with a review button" width="230" /></td>
-    <td align="center"><img src="hacktoberfest-screenshots/ai-modification.png" alt="The lightning control explains AI app modification and asks the user to enable it" width="230" /></td>
-    <td align="center"><img src="hacktoberfest-screenshots/ai-modification3.png" alt="Editable AI review with replacement scope, issue counts, and lab mapping confirmation" width="230" /></td>
+    <td align="center"><img src="docs/screenshots/home-night.png" alt="Home at night, looking ahead to tomorrow" width="230" /></td>
+    <td align="center"><img src="docs/screenshots/attendance-dark.png" alt="Attendance in dark mode" width="230" /></td>
+    <td align="center"><img src="docs/screenshots/grades-dark.png" alt="Grades in dark mode" width="230" /></td>
   </tr>
 </table>
+
+<p align="center"><img src="docs/screenshots/laptop.png" alt="Home on a laptop with side navigation, today's plan and what is coming up" width="720" /></p>
 
 </details>
 
-<details>
-<summary><strong>📊 Grades: semester story, forecast, subject impact</strong></summary>
-<br />
-
-<table>
-  <tr><th>Your semester story</th><th>Your course forecast</th><th>Every point has context</th></tr>
-  <tr>
-    <td align="center"><img src="hacktoberfest-screenshots/cgpa-tracker.png" alt="CGPA tracker with separate semester SGPA and credit cards" width="230" /></td>
-    <td align="center"><img src="hacktoberfest-screenshots/subject-specific-sgpa-tracker.png" alt="Subject score projection with adjustable assessment components" width="230" /></td>
-    <td align="center"><img src="hacktoberfest-screenshots/sgpa-loss-for-subject.png" alt="Subject SGPA impact and loss analysis" width="230" /></td>
-  </tr>
-</table>
-
-</details>
-
-<details>
-<summary><strong>☀️ Light & 🌙 dark — Home, Attendance, Timetable and GPA</strong></summary>
-<br />
-<table>
-  <tr><th>Home</th><th>Attendance</th><th>Timetable</th><th>CGPA</th></tr>
-  <tr>
-    <td><img src="hacktoberfest-screenshots/home-screen-light.png" alt="Home light" width="175" /></td>
-    <td><img src="hacktoberfest-screenshots/attendance-light.png" alt="Attendance light" width="175" /></td>
-    <td><img src="hacktoberfest-screenshots/time-table-light.png" alt="Timetable light" width="175" /></td>
-    <td><img src="hacktoberfest-screenshots/cgpa-tracker.png" alt="CGPA light" width="175" /></td>
-  </tr>
-  <tr>
-    <td><img src="hacktoberfest-screenshots/home-screen-dark.png" alt="Home dark" width="175" /></td>
-    <td><img src="hacktoberfest-screenshots/attendance-dark.png" alt="Attendance dark" width="175" /></td>
-    <td><img src="hacktoberfest-screenshots/timetable-dark.png" alt="Timetable dark" width="175" /></td>
-    <td><img src="hacktoberfest-screenshots/cgpa-tracker-dark.png" alt="CGPA dark" width="175" /></td>
-  </tr>
-</table>
-</details>
-
-<details>
-<summary><strong>🎯 Goals, course overview and academic tools</strong></summary>
-<br />
-<table>
-  <tr><th>Semester goals</th><th>Goals in dark mode</th><th>Course overview</th><th>Academic Hub</th></tr>
-  <tr>
-    <td><img src="hacktoberfest-screenshots/current-sem-sgpa-predictor.png" alt="Semester SGPA goal and subject targets" width="175" /></td>
-    <td><img src="hacktoberfest-screenshots/expected-sgpa-dark.png" alt="Expected SGPA goals in dark mode" width="175" /></td>
-    <td><img src="hacktoberfest-screenshots/subject-overview.png" alt="Course overview listing weekly lecture and lab classes" width="175" /></td>
-    <td><img src="hacktoberfest-screenshots/side-bar.png" alt="Academic Hub with Subjects and Classes navigation" width="175" /></td>
-  </tr>
-</table>
-</details>
-
-<details>
-<summary><strong>✨ AI chat, connections, settings and About</strong></summary>
-<br />
-<table>
-  <tr><th>Academic chat</th><th>Dark-mode chat</th><th>AI connections</th></tr>
-  <tr>
-    <td><img src="hacktoberfest-screenshots/ai-chatbot.png" alt="AI answers a question about attendance" width="230" /></td>
-    <td><img src="hacktoberfest-screenshots/ai-chat-dark.png" alt="AI chat in dark mode" width="230" /></td>
-    <td><img src="hacktoberfest-screenshots/ai-api-local-connector-tester.png" alt="Google key and local Ollama connection settings" width="230" /></td>
-  </tr>
-</table>
-<table>
-  <tr><th>App settings</th><th>About CampusIQ</th></tr>
-  <tr>
-    <td align="center"><img src="hacktoberfest-screenshots/app-settings.png" alt="Appearance and AI model preferences" width="230" /></td>
-    <td align="center"><img src="hacktoberfest-screenshots/about-us.png" alt="About CampusIQ with its graduation-cap logo" width="230" /></td>
-  </tr>
-</table>
-</details>
-
-<details>
-<summary><strong>👤 Profile — light and dark</strong></summary>
-<br />
-<table>
-  <tr>
-    <td align="center"><img src="hacktoberfest-screenshots/profile.png" alt="Student profile and academic summary in light mode" width="230" /></td>
-    <td align="center"><img src="hacktoberfest-screenshots/profile-dark.png" alt="Student profile in dark mode" width="230" /></td>
-  </tr>
-</table>
-</details>
-
-<sub>Screenshots show example records and the app state when captured. Displayed marks and attendance are not benchmark results or guaranteed outcomes. <a href="hacktoberfest-screenshots">Browse the screenshot files →</a></sub>
+<sub>Screenshots show sample data. <a href="hacktoberfest-screenshots">Screens of the Hacktoberfest version →</a></sub>
 
 <img src="assets/readme/divider.svg" width="100%" alt="" />
 
 ## 🧭 Built around your semester
 
-<img src="assets/readme/features.svg" alt="CampusIQ feature overview" width="100%" />
-
 | Area | What you can do |
 | :--- | :--- |
-| 🏠 **Home** | Check academic stats, open your core tools and see today's classes at a glance, with a time-of-day greeting. |
-| 🗓️ **Timetable** | Organize Monday–Sunday schedules, lecture and lab slots, rooms, weekly classes and dated extra classes. |
-| 📚 **Subjects & Classes** | Keep course details together and browse classes grouped by subject in the Academic Hub. |
-| ✅ **Attendance** | Track present, absent, cancelled and holiday records; inspect subject-level theory/lab attendance against your targets. |
-| 📊 **SGPA & CGPA** | Maintain semester scorecards with course codes, credits, marks and grade points; track cumulative progress. |
-| 🎯 **Grade forecasting** | Explore assessment components, subject goals, score projections and each course's effect on SGPA. |
-| ✨ **AI assistance** | Ask academic questions, attach a timetable or marksheet and prepare supported app changes with conversation context. |
-| 📝 **Assignments & exams** | Track deadlines and exams with due-date urgency, countdowns and supported device reminders. |
-| 📤 **Exports** | Generate reports and share them through supported print, download and share flows. |
-| 🎨 **Personalization** | Choose light/dark appearance, course colors and icons, college timings, attendance targets and grading settings. |
+| 🏠 **Home** | See the next class, whether you can skip it, the rest of today and what is coming up. |
+| 🗓️ **Timetable** | Plan by day, week or month, with lectures, labs, rooms and one-off extra classes. Share it as a file. |
+| 📚 **Subjects & classes** | Keep course details together and see every class under its subject. |
+| ✅ **Attendance** | Know how many classes you can miss, how to recover, and what happens if you skip. Theory and lab are counted separately. |
+| 📊 **SGPA & CGPA** | See your expected SGPA, keep every semester's results and follow your CGPA. |
+| 🎯 **Finals planner** | Pick the SGPA you want and see the marks each subject needs, by equal effort or fewest marks. |
+| ✨ **Ask** | Ask about your semester, or let AI read a timetable or marksheet photo for you to check. Past chats stay on your device. |
+| 📝 **Assignments & exams** | Track what is due and count down to exams, with reminders on Android and iOS. |
+| 📤 **Reports & exports** | Save a PDF report, share your subjects or timetable, or export everything. |
+| 🎨 **Personalization** | Light or dark, accent colour, subject colours and icons, college timings, targets and grading rules. |
 
-Onboarding walks you through your profile and subjects; a grading wizard sets up your college's scheme. Calendar exceptions and analytics round out the toolkit. Availability of device services varies by platform.
+Setup asks only for your semester. Grading setup matches your college's tests, exam marks and grade boundaries. On a laptop, the web app has a real desktop layout, and the phone view stays available in Settings.
 
 <img src="assets/readme/divider.svg" width="100%" alt="" />
 
 ## ✨ From a screenshot to a reviewable proposal
 
-<img src="assets/readme/ai-pipeline.svg" alt="Attach → Ask → Gemma extracts → You review → Saved" width="100%" />
+<img src="assets/readme/ai-pipeline.svg" alt="Attach, ask, AI reads it, you review, saved" width="100%" />
 
 1. **Attach the source.** Choose a photo, use supported image paste, or paste/drop an image in the browser. JPEG, PNG and WebP images are supported up to 3 MB.
 2. **Say what you need.** For example: *“Add the subjects and faculty from this timetable,”* *“Update my weekly classes,”* or *“Import this marksheet into Semester 3.”* No special command syntax is required.
-3. **Enable the ⚡ lightning control** for app changes. Ordinary questions can stay in regular chat.
+3. **Turn on ⚡ Change my data** for app changes. The two photo starters do this for you, and ordinary questions don't need it.
 4. **Review the proposal.** Check the semester, extracted fields, lecture/lab slots, suggested mappings and any unresolved conflicts. Date/time pickers make manual corrections explicit.
 5. **Confirm and save.** The assistant prepares changes; the app validates and applies the reviewed proposal.
 
@@ -232,10 +157,10 @@ Onboarding walks you through your profile and subjects; a grading wizard sets up
 | **Keeps lecture and lab sessions distinct**, with confirmation for suggested lab-to-course mappings | Theory and lab attendance stay separate and accurate. |
 | **Checks ordered time headers** to resolve an unambiguous noon rollover when AM/PM is missing | `12, 1, 2` becomes afternoon only when the order proves it; ambiguous periods stay reviewable. |
 | **Cleans exact duplicates and explicit time formats** without shifting a class to hide a real conflict | Real clashes are shown, never silently “fixed”. |
-| **Shows issue counts and an *Issues only* filter** | Jump straight to the rows that need attention. |
+| **Puts the rows that need a look first** | You start with what matters instead of hunting for it. |
 | **Replaces the selected semester's schedule** with weekly-only or weekly-plus-dated scope | You choose exactly how much gets overwritten. |
 | **Imports marksheet course rows independently** of the current Subjects list, including printed zero-credit courses | Zero-credit courses are recorded but don't affect GPA weighting. |
-| **Uses recent chat context and the latest shared image** for follow-ups | *“Now do the lab batches too”* just works while the chat is open. |
+| **Uses recent chat context and the latest shared image** for follow-ups | *“Now do the lab batches too”* just works, and past chats can be continued. |
 
 Supported proposals also include class edits, attendance ranges, assignment and exam updates, semester results, calendar exceptions and allowlisted profile/preference changes. **Credentials, security controls, sharing, app-wide resets and custom grading configuration stay outside chat control.**
 
@@ -246,8 +171,6 @@ Supported proposals also include class edits, attendance ranges, assignment and 
 
 ## 🧮 The math behind the numbers
 
-<img src="assets/readme/attendance-math.svg" alt="Attendance math: can-miss, must-attend and what-if simulation" width="100%" />
-
 CampusIQ's academic engine lives in [`src/lib`](src/lib) as small, pure, testable functions. No AI is involved in these calculations: they run locally and give the same answer every time.
 
 <details open>
@@ -256,7 +179,7 @@ CampusIQ's academic engine lives in [`src/lib`](src/lib) as small, pure, testabl
 
 | Question | Calculation |
 | :--- | :--- |
-| Current percentage | `present / total × 100`, rounded to 2 decimals (100% before any class is recorded) |
+| Current percentage | `present / total × 100`, shown as “–” until a class has been counted |
 | Classes needed to reach target `T` | `⌈ (T × total − 100 × present) / (100 − T) ⌉` |
 | Classes you can still miss | The largest number of extra absences that keeps you at or above `T` |
 | *What if I miss / attend n?* | `simulateAttendance()` and `simulateAttending()` project the new percentage before you decide |
@@ -279,10 +202,10 @@ CampusIQ's academic engine lives in [`src/lib`](src/lib) as small, pure, testabl
 </details>
 
 <details>
-<summary><strong>🎯 Forecasting externals</strong> — <code>calculateRequiredExternals()</code></summary>
+<summary><strong>🎯 What the finals need</strong> — <code>src/features/academics/semesterPlan.ts</code></summary>
 <br />
 
-Given your internal/lab marks, credits, maximum marks and grading scheme, the forecaster starts every subject at a passing grade point, then raises targets step by step until the total credit-weighted points reach your target SGPA. The result is the **easiest path**: the external marks each subject needs, according to your college's grade boundaries.
+Every subject starts at the lowest grade it can still get. **Fewest marks** then raises one grade at a time, always where a grade point costs the fewest marks, until the credit-weighted average reaches the SGPA you want. **Equal effort** finds the smallest share of the remaining marks that, scored in every subject, gets there. Marks you already have are never asked for again, and a target that is out of reach is said plainly.
 
 </details>
 
@@ -290,26 +213,19 @@ GPA calculations use the configured grading scheme and reviewed data. **Projecti
 
 <img src="assets/readme/divider.svg" width="100%" alt="" />
 
-## 🏆 Grades you can explore
+## 🤖 Bring your own AI
 
-Keep a course-by-course record, explore a target and understand how each subject contributes to your semester.
+Add any of these under **Settings → AI assistant** and put them in the order you like. If the first one is busy or can't answer, the next one is asked.
 
-<img src="assets/readme/divider.svg" width="100%" alt="" />
-
-## 🤖 Choose where Gemma runs
-
-<img src="assets/readme/gemma-modes.svg" alt="Gemma Cloud via Google API or Gemma Local via Ollama on your Mac" width="100%" />
-
-| Mode | Request path | What you need |
+| Answers | What you need | What it costs |
 | :--- | :--- | :--- |
-| ☁️ **Gemma Cloud** | Phone/browser → Google API | Internet and a Google API key with access and quota for the configured model. No Mac required. |
-| 💻 **Gemma Local** | Phone/browser → your Ollama endpoint | A reachable machine running the local model; typically your Mac on trusted Wi-Fi. |
-| ⚡ **Automatic** | Cloud first, then enabled local fallback | Cloud credentials and an optional working local connection. |
-| 📴 **Basic offline help** | Saved-data calculations | The offline-help setting enabled. Labelled separately; it does not read images or prepare AI imports. |
+| ☁️ **Gemma** | A Google AI Studio key | Free, with a daily limit |
+| ☁️ **Claude** | An Anthropic API key with credit | Paid by the answer, you pick the model |
+| ☁️ **ChatGPT** | An OpenAI API key with credit | Paid by the answer, you pick the model |
+| 💻 **Your computer** | Ollama with `gemma4:e4b-it-qat`, on the same Wi-Fi | Free |
+| 📴 **Without AI** | Nothing | Simple answers from your saved data. It can't read photos |
 
-The current model identifiers are `gemma-4-26b-a4b-it` for Google and `gemma4:e4b-it-qat` for Ollama. The app always shows which provider answered. A Mac-hosted model is **not** an on-iPhone model.
-
-Cloud and local replies can stream. Closing AI chat cancels its active transport, and repeated model-output loops are stopped early. Provider processing or quota charges may still occur after cancellation. Cloud rate limits and model availability depend on your provider project.
+Requests go straight from your device to the provider that answers, and every answer says who gave it. A model on your computer is **not** a model on your phone. Usage charges can still apply after you stop an answer.
 
 <img src="assets/readme/divider.svg" width="100%" alt="" />
 
@@ -322,7 +238,7 @@ Cloud and local replies can stream. Closing AI chat cancels its active transport
 | **Node.js 22** | Matches the CI builds. |
 | **npm** | Uses the committed `package-lock.json` via `npm ci`. |
 | **Xcode / Android Studio** | Only for native development builds. |
-| **Ollama** *(optional)* | Only for Gemma Local. |
+| **Ollama** *(optional)* | Only to run Gemma on your own computer. |
 
 ### 1 · Install
 
@@ -350,21 +266,21 @@ Native builds need the usual platform toolchain and device/simulator setup. Nati
 
 ### 3 · Configure optional AI
 
-Open **Settings → AI Assistant**, save your Google API key, choose the mode and test the connection when needed. A successful text test does not guarantee a later image import will work.
+Open **Settings → AI assistant**, choose a provider, add your key and tap **Save and test**.
 
-For local Gemma on your Mac:
+For Gemma on your own computer:
 
 ```bash
 ollama pull gemma4:e4b-it-qat
 OLLAMA_HOST=0.0.0.0:11434 ollama serve
 ```
 
-If Ollama is already running, configure that instance rather than starting a second server on the same port. In the app, enter your Mac's trusted-network address, for example `http://192.168.1.52:11434`. Keep the machine awake and reachable.
+Then enter the computer's address on your network, such as `192.168.1.52`, and keep it awake.
 
 > [!CAUTION]
-> Do not expose an unauthenticated Ollama endpoint to the public internet.
+> Never make an Ollama server reachable from the internet. It has no password.
 
-See [Gemma setup and connection troubleshooting](docs/GEMMA_SETUP.md) for the full guide.
+See [Setting up the assistant](docs/AI_SETUP.md) for the full guide.
 
 ### 4 · Browser preview
 
@@ -398,12 +314,12 @@ It's static files only: no server, no database and no API key in the build. Want
 | Timetable, subjects, attendance, grades, goals | Your message and recent chat context |
 | All attendance and GPA calculations | Relevant saved academic information |
 | Settings and preferences | Attached source images |
-| Native API keys (Expo SecureStore) | — sent **only** to the provider you selected |
+| Past chats and API keys | — sent **only** to the providers you set up, in your order |
 | No bundled key: CampusIQ is bring-your-own-key only | |
 
-Core academic records live in app/browser storage, and ordinary calculations run locally. Local Ollama sends AI requests to the machine you configured; cloud processing sends them to Google.
+Core academic records live in app/browser storage, and ordinary calculations run locally. AI requests go to the provider that answers: Google, Anthropic, OpenAI or your own computer. Each key is only sent to the company it belongs to.
 
-Review what you attach, use a trusted endpoint, and keep credentials out of screenshots and commits. Provider policies govern provider-side processing and retention. Exports and backups create independent copies. The full [Privacy Policy](docs/PRIVACY_POLICY.md) (also in the app under *More → Privacy Policy*) documents current storage, permissions, AI routing, key handling and deletion behavior.
+Review what you attach, use a trusted endpoint, and keep credentials out of screenshots and commits. Provider policies govern provider-side processing and retention. Exports and backups create independent copies. The full [Privacy Policy](docs/PRIVACY_POLICY.md) (also in the app under *Menu → Privacy*) documents current storage, permissions, AI routing, key handling and deletion behavior.
 
 <img src="assets/readme/divider.svg" width="100%" alt="" />
 
@@ -442,16 +358,15 @@ There is no shared hosted database or bundled public AI key. Each visitor has se
 | :--- | :--- | :--- |
 | **App runtime** | Expo SDK 57 · React Native 0.86 · React 19 | Shared mobile and browser application. |
 | **Language** | TypeScript 6 | Typed models, action proposals and academic logic. |
-| **Navigation** | Expo Router · React Navigation | File-based routes, tabs, drawers and modal screens. |
-| **State** | Zustand · Immer | Academic records, settings, profile and coordinated updates. |
+| **Navigation** | Expo Router | File-based routes, tabs, the menu and modal screens. |
+| **State** | Zustand | Academic records, settings, profile and coordinated updates. |
 | **Persistence** | AsyncStorage · browser localStorage | Local records with platform-specific storage adapters. |
-| **Cloud AI** | Gemma via Google API | Optional streamed answers and document extraction. |
-| **Local AI** | Gemma via Ollama | Optional inference on a reachable configured machine. |
-| **Motion & visuals** | Reanimated · LinearGradient · Expo icons · SVG · Gifted Charts | Animated details, themed cards and academic visualizations. |
-| **Images & documents** | Expo Image Picker · Document Picker · Clipboard · native paste | Source attachments and supported file/image input. |
+| **AI** | Gemma, Claude, ChatGPT, or Gemma through Ollama | Optional, with the student's own key. One small module per provider. |
+| **Design** | Figtree · SVG · Reanimated | The sky, the weather, the charts and the icons are drawn in code. See [DESIGN.md](DESIGN.md). |
+| **Images & documents** | Expo Image Picker · Document Picker · native paste | Source attachments and supported file/image input. |
 | **Device features** | SecureStore · Notifications · Local Authentication | Native credential storage and supported device integrations. |
 | **Export** | Expo Print · Sharing · browser adapters | Reports, downloads and supported sharing workflows. |
-| **Dates & calendars** | date-fns · React Native Calendars · date/time pickers | Weekly schedules, dated classes and attendance calendars. |
+| **Dates & calendars** | date-fns · native date and time pickers | Weekly schedules, dated classes and attendance calendars. |
 | **Web hosting** | React Native Web · Expo export · GitHub Pages | A static browser build deployed by GitHub Actions. |
 | **Checks** | TypeScript · Node test runner | Mocked AI tests, academic-engine checks and platform validation. |
 
@@ -462,26 +377,27 @@ There is no shared hosted database or bundled public AI key. Each visitor has se
 ```text
 campusiq/
 ├── src/
-│   ├── app/                  Routes: tabs, onboarding, modals, settings, analytics
-│   │   ├── (tabs)/           Home · Schedule · Attendance · GPA
-│   │   ├── (onboarding)/     Welcome · Profile · Subjects
-│   │   └── (modals)/         Campus AI, forecaster, grading wizard, creators…
+│   ├── app/                  Routes only: tabs, setup and screens that open over them
 │   ├── features/
-│   │   ├── ai/               Chat, streaming, extraction, action review and saving
-│   │   ├── timetable/        Schedule views and time tools
-│   │   ├── academics/        GPA tracking and forecasting
-│   │   ├── today/            Home dashboard
-│   │   └── attendance/ assignments/ exams/ analytics/ profile/ settings/ onboarding/
-│   ├── lib/                  Pure academic engines (attendance, grades, grading, PDF)
-│   ├── stores/               Persisted Zustand state
-│   ├── platform/             Native / browser adapters
-│   ├── components/ theme/    Shared UI and design tokens
-│   └── types/ utils/         Shared types and helpers
-├── tests/                    Node test-runner suites (mocked AI, engines, web)
-├── docs/                     User manual, privacy, deployment, Gemma, web validation
-├── scripts/                  Web build & preview
+│   │   ├── today/            Home: the next class and whether you can skip it
+│   │   ├── timetable/        Day, week and month views
+│   │   ├── classes/ subjects/ assignments/ exams/ create/   Lists and forms
+│   │   ├── attendance/       Subject forecasts, calendars, what-if
+│   │   ├── academics/ grading/ analytics/   SGPA, CGPA, finals planner, reports
+│   │   ├── ai/               Chat, photo reading, review and saving
+│   │   └── onboarding/ profile/ settings/ more/ info/ transfer/ security/
+│   ├── components/           Shared UI: ui, form, sky, navigation, subject
+│   ├── theme/                Colours, type, spacing and motion
+│   ├── lib/                  Pure rules: schedule, attendance, grades, forecasts, PDF
+│   ├── stores/               Saved state
+│   ├── platform/             Differences between native and the browser
+│   └── hooks/ utils/ types/ constants/
+├── tests/                    Node test-runner suites
+├── docs/                     User manual, privacy, deployment, Gemma, screenshots
+├── scripts/                  Web build and preview
 ├── assets/                   App icons and README graphics
-└── hacktoberfest-screenshots/  Screens used in this README
+├── DESIGN.md · PRODUCT.md    How it looks and behaves, and who it is for
+└── hacktoberfest-screenshots/  The Hacktoberfest version
 ```
 
 <img src="assets/readme/divider.svg" width="100%" alt="" />
@@ -489,21 +405,21 @@ campusiq/
 ## 🧪 Quality checks
 
 ```bash
-npx tsc --noEmit                                  # type-check
-node --test tests/*.test.mjs tests/*.test.cjs     # test suites
-npm run build:web                                 # production web build
+npm run typecheck    # types
+npm run lint         # code rules
+npm test             # every test suite
+npm run build:web    # production web build
 ```
 
-| Suite | Covers |
+| Suites | Cover |
 | :--- | :--- |
-| `gemma-client` | Provider routing, streaming, cancellation and fallbacks |
-| `gemma-actions` | Imports, review validation, replacement scopes and scorecards |
-| `gemma-image-drop` · `gemma-format` | Image handling and output formatting |
-| `academic-engine` | Attendance and grade calculations |
-| `web-adapters` · `web-layout` | Browser storage/adapters and responsive layout |
-| `dependency-security` | Dependency policy checks |
+| `attendance-*` · `schedule` · `subject-attendance` · `forecast` | Which classes count, skipping and recovery |
+| `academic-engine` · `semester-*` · `marks-and-rules` · `reports` | SGPA, CGPA, finals plans, grading rules and PDFs |
+| `timetable-views` · `class-form` · `deadlines` · `subjects` · `transfer` | Screens' rules, forms and file imports |
+| `ai-providers` · `timetable-photo` · `gemma-*` · `review` · `past-chats` | The order of providers, photo reading, review, saving and chats |
+| `data-safety` · `web-*` · `reminders` · `profile` · `privacy-policy` | Saved data, browser adapters, reminders, setup and policy |
 
-AI tests use mocked providers and **do not consume Google quota**. Mocked tests verify application logic; they do not guarantee the accuracy of live model extraction.
+AI tests use mocked providers and **never contact a provider**. Mocked tests verify application logic; they do not guarantee the accuracy of live model extraction.
 
 <img src="assets/readme/divider.svg" width="100%" alt="" />
 
@@ -512,13 +428,13 @@ AI tests use mocked providers and **do not consume Google quota**. Mocked tests 
 <details>
 <summary><strong>Do I need an API key to use CampusIQ?</strong></summary>
 <br />
-No. Timetable, attendance, grades, forecasting and exports all work without AI. A key (or a local Ollama setup) is only needed for chat and image imports.
+No. Timetable, attendance, grades, planning and exports all work without AI, and so do simple questions. A key, or a computer with Ollama, is only needed for open questions and photos.
 </details>
 
 <details>
-<summary><strong>Does Gemma run on my phone?</strong></summary>
+<summary><strong>Does the AI run on my phone?</strong></summary>
 <br />
-No. Gemma Local runs on a machine you control (typically your Mac) and the phone connects to it over your network. Gemma Cloud runs on Google's API.
+No. Gemma, Claude and ChatGPT run at the company your key belongs to. With Ollama, Gemma runs on a computer you control and the phone connects to it over your network.
 </details>
 
 <details>
@@ -536,7 +452,7 @@ Your records stay in app or browser storage. Data leaves the device only when yo
 <details>
 <summary><strong>Can I use it with my college's grading scheme?</strong></summary>
 <br />
-Yes. The grading wizard and grading settings let you configure grade boundaries and internal/external maximum marks, and all GPA math follows that scheme.
+Yes. **Grading setup** covers how many tests count, the marks for tests, assignments, labs and the final exam, and which marks earn which grade. All GPA maths follows it.
 </details>
 
 <img src="assets/readme/divider.svg" width="100%" alt="" />
@@ -560,7 +476,7 @@ For document-extraction bugs, include a small **redacted** example and explain t
 | :--- | :--- |
 | 📘 [User manual](docs/USER_MANUAL.md) | Install, onboarding and every feature, step by step, plus troubleshooting |
 | 🔒 [Privacy policy](docs/PRIVACY_POLICY.md) | Exactly what stays local, what AI sends, keys, permissions and deletion |
-| [Gemma setup](docs/GEMMA_SETUP.md) | Cloud keys, Ollama setup, verification and troubleshooting |
+| [Setting up the assistant](docs/AI_SETUP.md) | Keys, the order of providers, Ollama and what to do when something fails |
 | [Deployment](docs/DEPLOYMENT.md) | GitHub Pages workflow, releases and self-hosting |
 | [Web validation](docs/WEB_VALIDATION.md) | Browser checks before release |
 | [Dependency security](docs/DEPENDENCY_SECURITY.md) | Dependency policy and audit notes |

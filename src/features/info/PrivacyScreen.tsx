@@ -31,6 +31,8 @@ export function PrivacyScreen() {
         <RowGroup>
           <LinkRow title="Google privacy policy" url="https://policies.google.com/privacy" />
           <LinkRow title="Google AI terms and data use" url="https://ai.google.dev/gemini-api/terms" />
+          <LinkRow title="Anthropic privacy policy" url="https://www.anthropic.com/legal/privacy" />
+          <LinkRow title="OpenAI privacy policy" url="https://openai.com/policies/privacy-policy" />
           <LinkRow title="Ask a privacy question" url={`${REPOSITORY}/issues`} />
           <LinkRow title="This policy on GitHub" url={`${REPOSITORY}/blob/main/docs/PRIVACY_POLICY.md`} />
         </RowGroup>

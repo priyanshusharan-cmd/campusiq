@@ -32,10 +32,10 @@ export const ABOUT_SECTIONS: readonly InfoSection[] = [
     ],
   },
   {
-    title: 'Gemma AI is optional',
+    title: 'AI is optional',
     paragraphs: [
       'Ask questions in ordinary language, or turn on “Change my data” and attach a timetable or marksheet. Every change arrives as an editable proposal, and nothing is saved until you confirm.',
-      'Run Gemma in Google’s cloud with your own API key, or on your own computer through Ollama. Local means the computer you set up, not the phone itself. Both can fail, reach a quota or misread an image, so always check the changes.',
+      'Use your own key for Gemma, Claude or ChatGPT, or run Gemma on your own computer through Ollama. You decide who is asked first and who takes over. Any of them can fail, reach a limit or misread an image, so always check the changes.',
     ],
   },
   {
@@ -49,7 +49,7 @@ export const ABOUT_SECTIONS: readonly InfoSection[] = [
     title: 'People and technology',
     paragraphs: [
       'Created by Priyanshu Sharan, a computer science student at BMS College of Engineering, Bangalore. CampusIQ placed 3rd at Hacktoberfest 2026.',
-      'Built with Expo, React Native, TypeScript and Zustand. References to Google, Gemma and Ollama identify the tools involved; they do not imply endorsement by those organizations or by your college.',
+      'Built with Expo, React Native, TypeScript and Zustand. References to Google, Gemma, Anthropic, Claude, OpenAI, ChatGPT and Ollama identify the tools involved; they do not imply endorsement by those organizations or by your college.',
     ],
   },
   {
