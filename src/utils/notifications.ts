@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import { useAttendanceStore } from '@/stores/useAttendanceStore';
 import { useProfileStore } from '@/stores/useProfileStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { getActiveSubjects } from '@/stores/useSubjectStore';
@@ -12,7 +13,6 @@ const DIGEST_CHANNEL = 'digest';
 
 /** Expo counts weekdays from Sunday = 1. */
 const EXPO_SUNDAY = 1;
-const toExpoWeekday = (mondayBasedDay: number) => ((mondayBasedDay + 1) % 7) + 1;
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldPlaySound: true, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }),
@@ -44,18 +44,14 @@ export async function cancelAllReminders(): Promise<void> {
   await Notifications.cancelAllScheduledNotificationsAsync();
 }
 
-function scheduleReminder({ entryId, subjectName, type, room, when }: ClassReminder, minutesBefore: number) {
-  const trigger: Notifications.NotificationTriggerInput =
-    when.kind === 'weekly'
-      ? { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, channelId: CLASS_CHANNEL, weekday: toExpoWeekday(when.day), hour: when.hour, minute: when.minute }
-      : { type: Notifications.SchedulableTriggerInputTypes.DATE, channelId: CLASS_CHANNEL, date: when.at };
+function scheduleReminder({ entryId, subjectName, type, room, at }: ClassReminder, minutesBefore: number) {
   return Notifications.scheduleNotificationAsync({
     content: {
       title: `${subjectName} in ${minutesBefore} minutes`,
       body: `Your ${type === 'lab' ? 'lab' : 'class'} is about to start${room ? ` in ${room}` : ''}.`,
       data: { entryId },
     },
-    trigger,
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, channelId: CLASS_CHANNEL, date: at },
   });
 }
 
@@ -71,8 +67,11 @@ async function rebuildReminders(): Promise<void> {
   const { classReminders, weeklyDigest, reminderMinutesBefore } = useSettingsStore.getState();
   if (weeklyDigest) await scheduleWeeklyDigest();
   if (!classReminders) return;
+  const { entries, events } = useTimetableStore.getState();
   const reminders = planClassReminders({
-    entries: useTimetableStore.getState().entries,
+    entries,
+    events,
+    attendance: useAttendanceStore.getState().records,
     subjects: getActiveSubjects(),
     semester: useProfileStore.getState().profile,
     minutesBefore: reminderMinutesBefore,
