@@ -11,3 +11,4 @@ export type TransferResult =
 
 export { exportSubjects, exportTimetable } from './exportFiles';
 export { importFromFile } from './importFiles';
+export { confirmReplacement, replaceSemester } from './replaceSemester';

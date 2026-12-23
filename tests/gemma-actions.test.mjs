@@ -151,6 +151,9 @@ test('saved imported results are available to subsequent academic questions', ()
     '@/stores/useAttendanceStore': { useAttendanceStore: { getState: () => ({ records: [] }) } },
     '@/stores/useSubjectStore': { useSubjectStore: { getState: () => ({ subjects: plan.subjects }) } },
     '@/stores/useProfileStore': { useProfileStore: { getState: () => ({ profile: { currentSemester: 4 } }) } },
+    '@/stores/useSettingsStore': { useSettingsStore: { getState: () => ({ attendanceTarget: 85 }) } },
+    '@/stores/useTimetableStore': { useTimetableStore: { getState: () => ({ entries: [], events: {} }) } },
+    '@/lib/subjectAttendance': { summarizeSubjectAttendance: () => ({ present: 0, absent: 0, totalClasses: 0, percentage: 100, target: 85 }) },
   }).buildAcademicContext();
   assert.equal(context.currentSemester, 'Semester 4');
   assert.equal(context.subjects[0].gradePoint, 9); assert.equal(context.subjects[0].marksPercent, 90);

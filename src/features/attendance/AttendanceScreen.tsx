@@ -1,165 +1,107 @@
-import { Alert } from '@/platform/alert';
-// Campora — Attendance Screen
-// Fully redesigned to match new UI reference
-
-import React from 'react';
-import { View, Text, StyleSheet , Pressable } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import Animated, { FadeInDown } from 'react-native-reanimated';
-import { useTheme } from '@/theme';
-import { TopNavBar } from '@/components/ui/TopNavBar';
-import { Card } from '@/components/ui/Card';
-import { useAttendanceData } from './hooks';
-import { useProfileStore } from '@/stores';
 import { useRouter } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
+import React, { useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Button, EmptyState, RowGroup, Screen, Section, StatRow } from '@/components/ui';
+import { useLayout } from '@/hooks/useLayout';
+import { useOverallAttendance, useSubjectAttendance, useTimetableStore } from '@/stores';
+import { spacing } from '@/theme';
+import { MarkTodaySheet } from './components/MarkTodaySheet';
+import { OutlookRow } from './components/OutlookRow';
+import { OverallAnswer } from './components/OverallAnswer';
+import { TargetLegend } from './components/TargetLegend';
+import { TrendSection } from './components/TrendSection';
+import { sortByUrgency } from './overview';
 
-// Components
-import { OverviewCards } from './components/OverviewCards';
-import { SmartInsight } from './components/SmartInsight';
-import { SubjectAttendanceRow } from './components/SubjectAttendanceRow';
-import { AttendanceTrend } from './components/AttendanceTrend';
+function describeUnmarked(count: number): string | undefined {
+  if (count === 0) return undefined;
+  return count === 1 ? '1 class was never marked, so it counts as attended.' : `${count} classes were never marked, so they count as attended.`;
+}
 
 export default function AttendanceScreen() {
-  const { colors, spacing, textStyles, isDark } = useTheme();
-  const { subjectAttendance, overall, insight } = useAttendanceData();
-  const profile = useProfileStore(s => s.profile);
+  const { isWide } = useLayout();
   const router = useRouter();
-  const firstName = profile?.name?.split(' ')[0] || 'Student';
+  const overall = useOverallAttendance();
+  const attendance = useSubjectAttendance();
+  const entries = useTimetableStore((s) => s.entries);
+  const hasTimetable = entries.some((entry) => attendance.some((item) => item.subjectId === entry.subjectId));
+  const [marking, setMarking] = useState(false);
+  const subjects = useMemo(() => sortByUrgency(attendance), [attendance]);
+
+  // Without these there is nothing to count, so the missing step is all the screen shows.
+  const setup =
+    subjects.length === 0 ? (
+      <EmptyState
+        icon="book-outline"
+        title="Add your subjects first"
+        message="Then this screen shows how many classes you can miss in each one."
+        action={{ label: 'Add a subject', onPress: () => router.push('/create-subject') }}
+      />
+    ) : overall.total === 0 && !hasTimetable ? (
+      <EmptyState
+        icon="calendar-outline"
+        title="Add your weekly classes"
+        message="Then this screen shows how many you can miss in each subject."
+        action={{ label: 'Add a class', onPress: () => router.push('/create-class') }}
+      />
+    ) : null;
+  if (setup) {
+    return (
+      <Screen title="Attendance" back={false}>
+        {setup}
+      </Screen>
+    );
+  }
+
+  const sharedTarget = subjects.every((item) => item.target === overall.target) ? overall.target : undefined;
+  const list = (
+    <View style={styles.list}>
+      <RowGroup>
+        {subjects.map((item) => (
+          <OutlookRow key={item.subjectId} attendance={item} onPress={() => router.push({ pathname: '/attendance/[id]', params: { id: item.subjectId, tab: 'attendance' } })} />
+        ))}
+      </RowGroup>
+      <TargetLegend target={sharedTarget} />
+    </View>
+  );
+  const numbers = overall.total > 0 ? (
+    <>
+      <Section footnote={describeUnmarked(overall.assumed)}>
+        <StatRow
+          stats={[
+            { label: 'Attended', value: String(overall.present) },
+            { label: 'Missed', value: String(overall.absent) },
+            { label: 'Can miss', value: Number.isFinite(overall.canMiss) ? String(overall.canMiss) : 'Any' },
+          ]}
+        />
+      </Section>
+      <TrendSection target={overall.target} />
+    </>
+  ) : null;
 
   return (
-    <LinearGradient 
-      colors={isDark ? ['#0F1016', '#1A162D', '#0F1016'] : ['#F8FAFC', '#EEF2FF', '#E0E7FF']} 
-      style={{ flex: 1 }}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 0, y: 1 }}
-    >
-      <SafeAreaView style={{ flex: 1 }} edges={['top']}>
-        
-        {/* Top App Bar */}
-        <TopNavBar firstName={profile?.name?.split(' ')[0] || 'Student'} avatarUri={profile?.avatarUri} />
-
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: 100 }}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Header */}
-        <View style={styles.headerRow}>
-          <View style={{ flex: 1 }}>
-            <Text style={[textStyles.h1, { color: colors.textPrimary }]}>Attendance</Text>
-            <Text style={[textStyles.body, { color: colors.textSecondary, marginTop: 4, fontSize: 13 }]}>
-              Track your attendance and stay above the target!
-            </Text>
-          </View>
+    <Screen title="Attendance" back={false} width="page" contentStyle={styles.content} actions={<Button label="Mark today" size="sm" onPress={() => setMarking(true)} style={styles.mark} />}>
+      <OverallAnswer overall={overall} />
+      {isWide ? (
+        <View style={styles.columns}>
+          <View style={styles.column}>{list}</View>
+          <View style={styles.column}>{numbers}</View>
         </View>
-
-        {/* Overview stat cards */}
-        <Animated.View entering={FadeInDown.delay(20).duration(100)}>
-          <OverviewCards
-            percentage={overall.percentage}
-            attended={overall.present}
-            missed={overall.absent}
-            total={overall.total}
-            canMiss={overall.canMiss}
-          />
-        </Animated.View>
-
-        {/* Smart insight */}
-        <Animated.View entering={FadeInDown.delay(20).duration(100)} style={{ marginTop: spacing.md, marginBottom: spacing.xl }}>
-          <SmartInsight message={insight} />
-        </Animated.View>
-
-        {/* Subject-wise list */}
-        <Animated.View entering={FadeInDown.delay(20).duration(100)} style={{ paddingHorizontal: spacing.xl, marginBottom: spacing.xl }}>
-          <View style={[styles.cardContainer, isDark ? styles.cardContainerDark : styles.cardContainerLight]}>
-            <View style={styles.header}>
-              <Text style={[textStyles.h3, { color: isDark ? '#FFFFFF' : colors.textPrimary, fontSize: 18 }]}>Subject-wise Attendance</Text>
-            </View>
-
-            <View style={[styles.list, { paddingBottom: 16 }]}>
-              {subjectAttendance.map((subject, index) => {
-                const isLast = index === subjectAttendance.length - 1;
-                return <SubjectAttendanceRow key={subject.subjectId} data={subject} isLast={isLast} />;
-              })}
-            </View>
-          </View>
-        </Animated.View>
-
-        {/* Attendance Trend Chart */}
-        <AttendanceTrend />
-
-      </ScrollView>
-      </SafeAreaView>
-    </LinearGradient>
+      ) : (
+        <>
+          {list}
+          {numbers ? <View style={styles.numbers}>{numbers}</View> : null}
+        </>
+      )}
+      <MarkTodaySheet visible={marking} onClose={() => setMarking(false)} />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 24,
-  },
-  dropdown: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: 8,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-  },
-  cardContainer: {
-    borderRadius: 24,
-    overflow: 'hidden',
-  },
-  cardContainerDark: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.05)',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.2,
-    shadowRadius: 16,
-    elevation: 4,
-  },
-  cardContainerLight: {
-    backgroundColor: '#FFFFFF',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
-    elevation: 2,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 16,
-  },
-  list: {
-    paddingBottom: 8,
-  },
-  handleContainer: {
-    alignItems: 'center',
-    paddingBottom: 12,
-  },
-  handle: {
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-  },
-  handleDark: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-  },
-  handleLight: {
-    backgroundColor: '#E5E7EB',
-  }
+  mark: { alignSelf: 'center' },
+  content: { gap: 14 },
+  list: { gap: spacing.md },
+  numbers: { gap: spacing['2xl'] },
+  columns: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xl },
+  column: { flex: 1, minWidth: 0, gap: spacing['2xl'] },
 });

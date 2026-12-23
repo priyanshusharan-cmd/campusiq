@@ -112,8 +112,10 @@ test('demo assistant uses the saved attendance target and never calls a provider
     './contextBuilder': { buildAcademicContext: () => context },
     '@/lib/pureAttendanceUtils': pure,
     '@/lib/gradeUtils': { calcTargetSGPA: () => ({ requiredSGPA: 8.5, isAchievable: true, maxPossibleCGPA: 9.0 }) },
+    'date-fns': {}, '@/lib/dateUtils': {}, '@/lib/schedule': {},
+    '@/stores/useProfileStore': { useProfileStore: { getState: () => ({ profile: null }) } },
     '@/stores/useTimetableStore': { useTimetableStore: { getState: () => ({ entries: [], events: {} }) } },
-    '@/stores/useSubjectStore': { useSubjectStore: { getState: () => ({ subjects: [] }) } },
+    '@/stores/useSubjectStore': { getActiveSubjects: () => [] },
     '@/stores/useAssignmentStore': { useAssignmentStore: { getState: () => ({ assignments: [] }) } },
   });
   const answer = await service.askLocalAssistant('How many Mathematics classes can I skip?');
