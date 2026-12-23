@@ -1,4 +1,5 @@
 import type { Href } from 'expo-router';
+import { secondaryDestinations } from '@/components/navigation/destinations';
 import type { IconName } from '@/components/ui';
 
 interface MenuItem {
@@ -14,17 +15,12 @@ interface MenuValues {
   version: string;
 }
 
-/** Every place that is not a tab, in groups of related things: this semester, how the college works, the app itself. */
-export function getMenuGroups({ attendanceTarget, passingMarks, version }: MenuValues): readonly (readonly MenuItem[])[] {
+/** The places a laptop shows in its side navigation. Phones reach them from the menu. */
+export const semesterGroup: readonly MenuItem[] = secondaryDestinations.map(({ label, icon, href }) => ({ title: label, icon, href }));
+
+/** How the college works, then the app itself. */
+export function getSettingsGroups({ attendanceTarget, passingMarks, version }: MenuValues): readonly (readonly MenuItem[])[] {
   return [
-    [
-      { title: 'Ask', icon: 'chatbubble-ellipses-outline', href: '/campus-ai' },
-      { title: 'Subjects', icon: 'book-outline', href: '/academics/subjects' },
-      { title: 'Classes', icon: 'albums-outline', href: '/academics/classes' },
-      { title: 'Assignments', icon: 'document-text-outline', href: '/assignments' },
-      { title: 'Exams', icon: 'ribbon-outline', href: '/exams' },
-      { title: 'Analytics', icon: 'bar-chart-outline', href: '/analytics' },
-    ],
     [
       { title: 'Attendance target', icon: 'flag-outline', href: '/academics/attendance-goals', value: `${attendanceTarget}%` },
       { title: 'College timings', icon: 'time-outline', href: '/college-timings' },

@@ -1,8 +1,9 @@
+import type { Href } from 'expo-router';
 import type { IconName } from '@/components/ui/Icon';
 
 export interface Destination {
   label: string;
-  href: string;
+  href: Extract<Href, string>;
   icon: IconName;
   activeIcon: IconName;
 }

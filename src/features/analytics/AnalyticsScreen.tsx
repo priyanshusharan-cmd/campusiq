@@ -50,7 +50,7 @@ export default function AnalyticsScreen() {
       </ScrollView>
       {needsSubjects ? (
         <EmptyState
-          icon="bar-chart-outline"
+          icon="trending-up-outline"
           title="Nothing to show yet"
           message="Add this semester's subjects. Their marks and attendance appear here as charts."
           action={{ label: 'Add a subject', onPress: () => router.push('/create-subject') }}

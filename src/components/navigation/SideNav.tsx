@@ -1,4 +1,4 @@
-import { usePathname, useRouter, type Href } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Avatar } from '@/components/ui/Avatar';
@@ -9,7 +9,7 @@ import { layout, radius, spacing, useTheme } from '@/theme';
 import { askAction, attendanceTab, gradesTab, homeTab, secondaryDestinations, timetableTab, type Destination } from './destinations';
 
 const main: readonly Destination[] = [homeTab, timetableTab, attendanceTab, gradesTab, askAction];
-const settings: Destination = { label: 'More and settings', href: '/more', icon: 'settings-outline', activeIcon: 'settings' };
+const more: Destination = { label: 'More', href: '/more', icon: 'settings-outline', activeIcon: 'settings' };
 
 const isActive = (pathname: string, href: string) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`));
 
@@ -23,7 +23,7 @@ function NavItem({ destination }: { destination: Destination }) {
     <Pressable
       accessibilityRole="link"
       aria-selected={active}
-      onPress={() => router.navigate(destination.href as Href)}
+      onPress={() => router.navigate(destination.href)}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
         styles.item,
         { backgroundColor: active ? colors.primarySoft : pressed || hovered ? colors.surfacePressed : 'transparent' },
@@ -56,7 +56,7 @@ export function SideNav() {
         {secondaryDestinations.map((destination) => (
           <NavItem key={destination.href} destination={destination} />
         ))}
-        <NavItem destination={settings} />
+        <NavItem destination={more} />
       </ScrollView>
       <Pressable accessibilityRole="link" accessibilityLabel="Profile" onPress={() => router.navigate('/profile')} style={({ pressed }) => [styles.profile, { backgroundColor: pressed ? colors.surfacePressed : colors.bg }]}>
         <Avatar name={profile?.name} uri={profile?.avatarUri} size={36} />

@@ -12,7 +12,7 @@ export function GradeTools({ outlook }: { outlook: SemesterOutlook }) {
   return (
     <RowGroup>
       <ListRow icon="options-outline" title="Grading setup" onPress={() => router.push('/grading-setup')} />
-      <ListRow icon="bar-chart-outline" title="Analytics" onPress={() => router.push('/analytics')} />
+      <ListRow icon="trending-up-outline" title="Analytics" onPress={() => router.push('/analytics')} />
       <ListRow icon="document-outline" title="Save as PDF" onPress={() => void shareReport().catch(() => showToast("The PDF couldn't be created. Try again."))} />
     </RowGroup>
   );
