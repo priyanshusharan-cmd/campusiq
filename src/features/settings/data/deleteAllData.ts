@@ -4,6 +4,7 @@ import { removeAllApiKeys } from '@/platform/aiKeys';
 import { useAcademicStore, useAssignmentStore, useAttendanceStore, useExamStore, useProfileStore, useSettingsStore, useSubjectStore, useTimetableStore } from '@/stores';
 import { DEFAULT_GRADE_SCHEME } from '@/types';
 import { cancelAllReminders } from '@/utils/notifications';
+import { removeCopies } from './automaticBackup';
 
 const persistedStores = [useAcademicStore, useAttendanceStore, useTimetableStore, useAssignmentStore, useExamStore, useSubjectStore, useProfileStore, useSettingsStore, useChatStore];
 
@@ -21,6 +22,6 @@ export async function deleteAllData(): Promise<string[]> {
   useChatStore.setState({ chats: [] });
   persistedStores.forEach((store) => store.persist.clearStorage());
 
-  const [key, reminders] = await Promise.allSettled([removeAllApiKeys(), cancelAllReminders()]);
-  return [key.status === 'rejected' ? 'your AI keys' : null, reminders.status === 'rejected' ? 'scheduled reminders' : null].filter((item) => item !== null);
+  const [key, reminders, copies] = await Promise.allSettled([removeAllApiKeys(), cancelAllReminders(), removeCopies()]);
+  return [key.status === 'rejected' ? 'your AI keys' : null, reminders.status === 'rejected' ? 'scheduled reminders' : null, copies.status === 'rejected' ? 'the automatic backups' : null].filter((item) => item !== null);
 }

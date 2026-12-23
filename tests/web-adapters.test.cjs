@@ -119,7 +119,7 @@ test('demo assistant uses the saved attendance target and never calls a provider
     '@/stores/useProfileStore': { useProfileStore: { getState: () => ({ profile: null }) } },
     '@/stores/useTimetableStore': { useTimetableStore: { getState: () => ({ entries: [], events: {} }) } },
     '@/stores/useSubjectStore': { getActiveSubjects: () => [] },
-    '@/stores/useAssignmentStore': { useAssignmentStore: { getState: () => ({ assignments: [] }) } },
+    '@/lib/subjectData': { countOf: (count, one) => `${count} ${one}${count === 1 ? '' : 's'}` },
   });
   const answer = await service.askLocalAssistant('How many Mathematics classes can I skip?');
   assert.equal(answer.isFallback, true);

@@ -1,6 +1,6 @@
 import { useRouter } from '@/platform/router';
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLayout } from '@/hooks/useLayout';
 import { useTopInset } from '@/hooks/useTopInset';
@@ -61,7 +61,7 @@ export function Screen({ title, subtitle, back = true, onBack, actions, footer, 
   );
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.fill, { backgroundColor: colors.bg }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.fill, { backgroundColor: colors.bg }]}>
       {scroll ? (
         <ScrollView
           style={styles.fill}

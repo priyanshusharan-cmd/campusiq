@@ -46,7 +46,7 @@ export default function AttendanceGoalsScreen() {
                 key={id}
                 leading={<SubjectTile name={name} code={code} color={color} icon={icon} />}
                 title={name}
-                subtitle={attendanceTarget === undefined ? 'Overall target' : 'Own target'}
+                subtitle={attendanceTarget === undefined ? undefined : 'Own target'}
                 value={`${attendanceTarget ?? target}%`}
                 onPress={() => editing.open(id)}
               />

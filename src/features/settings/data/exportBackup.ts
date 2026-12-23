@@ -1,6 +1,6 @@
 import { cacheDirectory, EncodingType, writeAsStringAsync } from '@/platform/fileSystem';
 import { isAvailableAsync, shareAsync } from '@/platform/sharing';
-import { getSavedData } from './savedData';
+import { getSavedData, toBackupText } from './savedData';
 
 const FILE_NAME = 'CampusIQ_Backup.json';
 
@@ -8,7 +8,6 @@ const FILE_NAME = 'CampusIQ_Backup.json';
 export async function exportBackup(): Promise<void> {
   if (!(await isAvailableAsync())) throw new Error('This device cannot share files.');
   const uri = `${cacheDirectory}${FILE_NAME}`;
-  const content = { exportedAt: new Date().toISOString(), ...getSavedData() };
-  await writeAsStringAsync(uri, JSON.stringify(content, null, 2), { encoding: EncodingType.UTF8 });
+  await writeAsStringAsync(uri, toBackupText(getSavedData()), { encoding: EncodingType.UTF8 });
   await shareAsync(uri, { mimeType: 'application/json', dialogTitle: 'Export CampusIQ data' });
 }

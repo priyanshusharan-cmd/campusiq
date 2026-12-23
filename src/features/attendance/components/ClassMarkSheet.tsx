@@ -1,6 +1,6 @@
 import { format, parseISO } from 'date-fns';
 import React from 'react';
-import { ActionMenu, AttendanceStatusSheet, type MenuAction } from '@/components/ui';
+import { AttendanceStatusSheet } from '@/components/ui';
 import { formatTime } from '@/lib/dateUtils';
 import { toDateString } from '@/lib/schedule';
 import { useCurrentMinute } from '@/stores';
@@ -21,25 +21,29 @@ interface ClassMarkSheetProps {
   item: MarkableClass | null;
 }
 
+/** Classes that are still to come count as attended, so only the others are worth saying ahead. */
+const PLANS: readonly AttendanceStatus[] = ['absent', 'cancelled'];
+
 const describeWhen = ({ date, startTime }: MarkableClass) => [format(parseISO(date), 'EEE d MMM'), startTime ? formatTime(startTime) : null].filter(Boolean).join(', ');
 
 /** Marks one class on one date. A class on a later day can only be planned around. */
 export function ClassMarkSheet({ visible, onClose, subjectName, item }: ClassMarkSheetProps) {
   const today = toDateString(useCurrentMinute());
-  const { getStatus, setStatusWithUndo } = useClassMarks();
+  const { getStatus, setStatus } = useClassMarks();
   if (!item) return null;
 
   const status = getStatus(item);
   const when = describeWhen(item);
-  const change = (next: AttendanceStatus | undefined) => setStatusWithUndo(item, next);
-  if (item.date <= today) {
-    return <AttendanceStatusSheet visible={visible} onClose={onClose} subjectName={subjectName} when={when} current={status} onSelect={change} onClear={() => change(undefined)} />;
-  }
-
-  const actions: MenuAction[] = [
-    { label: 'Skipping', icon: 'close', onPress: () => change('absent') },
-    { label: 'Cancelled', icon: 'remove', onPress: () => change('cancelled') },
-  ];
-  if (status) actions.push({ label: 'Remove mark', icon: 'refresh-outline', onPress: () => change(undefined) });
-  return <ActionMenu visible={visible} onClose={onClose} title={subjectName} message={`${when}. This class is still to come.`} actions={actions} />;
+  return (
+    <AttendanceStatusSheet
+      visible={visible}
+      onClose={onClose}
+      subjectName={subjectName}
+      when={when}
+      isPlan={item.date > today}
+      statuses={item.date > today ? PLANS : undefined}
+      current={status}
+      onSelect={(next) => setStatus(item, next)}
+    />
+  );
 }

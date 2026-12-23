@@ -13,7 +13,7 @@ test('questions about saved data are not treated as requests to change it', () =
     'If I mark myself absent today, what happens?',
     'What happens if I was absent for the lab?',
     'I was absent yesterday, how many can I still miss?',
-    'Should I finish the assignment first?',
+    'Should I study for the exam first?',
     'Which exams are set for next week?',
     'Is my timetable complete?',
     'Can you tell me how to change my target?',

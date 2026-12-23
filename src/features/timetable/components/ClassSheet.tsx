@@ -2,7 +2,7 @@ import { format, parseISO } from 'date-fns';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, ListRow, Sheet, showToast, statusLooks } from '@/components/ui';
+import { ListRow, Sheet } from '@/components/ui';
 import { formatTimeRange } from '@/lib/classTime';
 import { deleteClass } from '@/features/classes/deleteClass';
 import { useAttendanceStore } from '@/stores';
@@ -49,7 +49,6 @@ export function ClassSheet({ item, today, visible, onClose }: ClassSheetProps) {
   const change = (next: AttendanceStatus | undefined) => {
     triggerHaptic('success');
     setStatus(next);
-    showToast(next ? `Marked as ${statusLooks[next].label.toLowerCase()}` : 'Mark removed', { label: 'Undo', onPress: () => setStatus(status) });
     onClose();
   };
   const closeAnd = (action: () => void) => () => {
@@ -60,7 +59,6 @@ export function ClassSheet({ item, today, visible, onClose }: ClassSheetProps) {
   return (
     <Sheet visible={visible} onClose={onClose} title={subjectName} message={state ? `${details}. ${state}.` : details}>
       <StatusChoices choices={date > today ? PLANNED : HAPPENED} current={status} onSelect={change} />
-      {status ? <Button label="Remove mark" variant="quiet" size="sm" onPress={() => change(undefined)} style={styles.remove} /> : null}
       <View style={styles.actions}>
         <ListRow title="Open subject" icon="book-outline" onPress={closeAnd(() => router.push({ pathname: '/attendance/[id]', params: { id: subjectId, tab: 'overview' } }))} />
         <ListRow title="Edit class" icon="create-outline" onPress={closeAnd(() => router.push({ pathname: '/create-class', params: { editId: id } }))} />
@@ -71,7 +69,6 @@ export function ClassSheet({ item, today, visible, onClose }: ClassSheetProps) {
 }
 
 const styles = StyleSheet.create({
-  remove: { alignSelf: 'center' },
   /** Rows bring their own padding, so they line up with the sheet's title. */
   actions: { marginHorizontal: -spacing.lg },
 });

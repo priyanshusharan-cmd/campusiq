@@ -30,7 +30,7 @@ export function DaySheet({ subject, visible, onClose, date }: DaySheetProps) {
   const choice = useSheetItem<MarkableClass>();
   if (!date) return null;
 
-  // Holidays and exam days are included, because a class may have taken place anyway.
+  // Holidays are included, because a class may have taken place anyway.
   const classes = getClassesOnDate(entries.filter((entry) => entry.subjectId === subject.id), date, { semester });
   const toItem = (entry: TimetableEntry): MarkableClass => ({ subjectId: subject.id, date, entryId: entry.id, startTime: entry.startTime });
   const title = format(parseISO(date), 'EEEE d MMMM');

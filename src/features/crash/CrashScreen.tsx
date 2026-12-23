@@ -6,18 +6,27 @@ import { Button, Text } from '@/components/ui';
 import { exportBackup } from '@/features/settings/data/exportBackup';
 import { spacing, ThemeProvider, useTheme } from '@/theme';
 
+/** Crashes since the app was opened. One can be chance, so saving a backup is only suggested from the second on. */
+let crashes = 0;
+
 /** Takes the place of the whole app when something in it fails, so it depends on as little as possible. */
-export function CrashScreen({ retry }: ErrorBoundaryProps) {
+export function CrashScreen({ error, retry }: ErrorBoundaryProps) {
+  // Read from a connected computer, so a crash on a real phone can be traced.
+  const [isRepeated] = useState(() => crashes > 0);
+  useEffect(() => {
+    crashes += 1;
+    console.error('CampusIQ crashed:', error.message, error.stack);
+  }, [error]);
   // The failure can come before the app has shown anything.
   useEffect(() => void SplashScreen.hideAsync(), []);
   return (
     <ThemeProvider>
-      <CrashMessage onRetry={() => void retry()} />
+      <CrashMessage isRepeated={isRepeated} onRetry={() => void retry()} />
     </ThemeProvider>
   );
 }
 
-function CrashMessage({ onRetry }: { onRetry: () => void }) {
+function CrashMessage({ isRepeated, onRetry }: { isRepeated: boolean; onRetry: () => void }) {
   const { colors } = useTheme();
   const [problem, setProblem] = useState<string | null>(null);
   const save = async () => {
@@ -35,11 +44,11 @@ function CrashMessage({ onRetry }: { onRetry: () => void }) {
           Something went wrong
         </Text>
         <Text tone="secondary" align="center">
-          Your data is safe on this device. Try again first. If this screen comes back, save a backup and reopen CampusIQ.
+          {isRepeated ? 'It happened again. Your data is still safe on this device. Close CampusIQ and open it again.' : 'Your data is safe on this device.'}
         </Text>
         <View style={styles.buttons}>
           <Button label="Try again" size="lg" block onPress={onRetry} />
-          <Button label="Save a backup" variant="quiet" block onPress={() => void save()} />
+          {isRepeated ? <Button label="Save a backup" variant="secondary" block onPress={() => void save()} /> : null}
         </View>
         {problem ? (
           <Text variant="small" tone="danger" align="center" accessibilityLiveRegion="polite">

@@ -12,7 +12,7 @@ interface SubjectCalendarProps {
 }
 
 /** Explained only when the calendar has one, to keep the usual legend to two words. */
-const RARE_MARKS: readonly DayMark[] = ['assumed', 'cancelled', 'holiday', 'exam', 'mixed'];
+const RARE_MARKS: readonly DayMark[] = ['assumed', 'cancelled', 'holiday', 'mixed'];
 
 /** The subject's classes by day. Pressing a day marks it. */
 export function SubjectCalendar({ subject, dayMarks }: SubjectCalendarProps) {

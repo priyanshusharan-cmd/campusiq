@@ -8,7 +8,7 @@ import type { DaySchedule } from '../daySchedule';
 
 interface WeekHeaderProps {
   day: DaySchedule;
-  /** Has room for the word next to the icon of a holiday or exam day. */
+  /** Has room for the word next to the icon of a holiday. */
   isRoomy: boolean;
   onPress: () => void;
 }

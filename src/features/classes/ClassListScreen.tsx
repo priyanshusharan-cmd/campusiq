@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, EmptyState, Screen } from '@/components/ui';
+import { AddButton, EmptyState, Screen } from '@/components/ui';
 import { useLayout } from '@/hooks/useLayout';
 import { useActiveSubjects, useTimetableStore } from '@/stores';
 import { spacing } from '@/theme';
@@ -19,10 +19,10 @@ export default function ClassListScreen() {
   const total = groups.reduce((sum, { classes }) => sum + classes.length, 0);
   const columns = isWide ? [groups.filter((_, index) => index % 2 === 0), groups.filter((_, index) => index % 2 === 1)] : [groups];
 
-  const addClass = (subjectId?: ID) => router.push({ pathname: '/create-class', params: subjectId ? { subjectId } : {} });
+  const addClass = () => router.push('/create-class');
   const editClass = (editId: ID) => router.push({ pathname: '/create-class', params: { editId } });
 
-  const renderGroup = ({ subject, classes }: SubjectClasses) => <SubjectClassesCard key={subject.id} subject={subject} classes={classes} onAdd={addClass} onEdit={editClass} />;
+  const renderGroup = ({ subject, classes }: SubjectClasses) => <SubjectClassesCard key={subject.id} subject={subject} classes={classes} onEdit={editClass} />;
 
   if (groups.length === 0) {
     return (
@@ -37,7 +37,7 @@ export default function ClassListScreen() {
       title="Classes"
       subtitle={`${countClasses(total)} in ${countSubjects(groups.length)}`}
       width="page"
-      actions={<Button label="Add" size="sm" onPress={() => addClass()} accessibilityHint="Adds a class" />}
+      actions={<AddButton label="Add a class" onPress={addClass} />}
     >
       <View style={styles.columns}>
         {columns.map((column, index) => (

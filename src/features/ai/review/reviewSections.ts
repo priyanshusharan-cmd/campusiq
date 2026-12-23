@@ -17,8 +17,6 @@ export const REVIEW_SECTIONS: readonly SectionName[] = [
   { key: 'classes', title: 'Classes', one: 'class', many: 'classes' },
   { key: 'subjects', title: 'Subjects', one: 'subject', many: 'subjects' },
   { key: 'results', title: 'Results', one: 'result', many: 'results' },
-  { key: 'assignments', title: 'Assignments', one: 'assignment', many: 'assignments' },
-  { key: 'exams', title: 'Exams', one: 'exam', many: 'exams' },
 ];
 
 /** What a proposal holds, such as "8 subjects and 18 classes". */
@@ -31,11 +29,9 @@ export function describeContents(draft: AcademicActionDraft): string {
 }
 
 /** Where the student can see what was just saved. */
-export function getResultPlace(draft: AcademicActionDraft): { label: string; href: '/schedule' | '/gpa?tab=tracker' | '/attendance' | '/assignments' | '/exams' | '/academics/subjects' } | null {
+export function getResultPlace(draft: AcademicActionDraft): { label: string; href: '/schedule' | '/gpa?tab=tracker' | '/attendance' | '/academics/subjects' } | null {
   if (draft.classes.length > 0) return { label: 'Open timetable', href: '/schedule' };
   if (draft.results.length > 0 || draft.reportedSgpa !== null) return { label: 'Open results', href: '/gpa?tab=tracker' };
   if (draft.attendance.length > 0 || draft.attendanceRanges.length > 0) return { label: 'Open attendance', href: '/attendance' };
-  if (draft.assignments.length > 0) return { label: 'Open assignments', href: '/assignments' };
-  if (draft.exams.length > 0) return { label: 'Open exams', href: '/exams' };
   return draft.subjects.length > 0 ? { label: 'Open subjects', href: '/academics/subjects' } : null;
 }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, showToast, Text } from '@/components/ui';
+import { Button, Text } from '@/components/ui';
 import { useGradingSettings } from '@/features/grading/hooks/useGradingSettings';
 import { describeLostMarks, followsRules, migrateMarks } from '@/features/grading/schemeMigration';
 import { layout, spacing } from '@/theme';
@@ -32,7 +32,6 @@ export function RulesNotice({ subject, editor }: RulesNoticeProps) {
       }));
     if (!confirmed) return;
     replaceTests(marks);
-    showToast('Tests now follow your grading setup');
   };
 
   return (

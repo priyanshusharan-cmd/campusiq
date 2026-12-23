@@ -1,5 +1,5 @@
 import React from 'react';
-import { showToast, Text } from '@/components/ui';
+import { Text } from '@/components/ui';
 import { FormScreen } from '@/components/form/FormScreen';
 import { useLeaveForm } from '@/hooks/useLeaveForm';
 import { useProfileStore } from '@/stores';
@@ -28,7 +28,6 @@ export function EditProfileScreen() {
       }));
     if (!confirmed) return;
     saveProfile(values);
-    showToast(switchesSemester ? `Now in semester ${values.currentSemester}` : 'Profile saved');
     leave();
   };
 

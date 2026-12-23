@@ -141,8 +141,8 @@ test('a calendar day shows the status that matters most', () => {
   const marks = getDayMarks([
     ...day('2026-12-01', 'present', 'absent'), ...day('2026-12-02', 'absent', 'cancelled'), ...day('2026-12-03', 'present', 'assumed'),
     ...day('2026-12-04', 'assumed'), ...day('2026-12-05', 'cancelled'), ...day('2026-12-06', 'holiday'),
-  ], { '2026-12-05': 'exam' });
-  assert.deepEqual([...marks.values()], ['mixed', 'absent', 'present', 'assumed', 'exam', 'holiday']);
+  ]);
+  assert.deepEqual([...marks.values()], ['mixed', 'absent', 'present', 'assumed', 'cancelled', 'holiday']);
 });
 
 test('theory and lab are counted apart and add up to the subject', () => {

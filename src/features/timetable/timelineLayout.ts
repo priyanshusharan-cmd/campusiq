@@ -1,5 +1,4 @@
-import { rangesOverlap, toMinuteRange, toTimeText, type MinuteRange } from '@/lib/classTime';
-import { formatShortTime } from '@/lib/dateUtils';
+import { rangesOverlap, toMinuteRange, type MinuteRange } from '@/lib/classTime';
 import type { TimeSlot } from '@/types';
 
 const HOUR = 60;
@@ -102,14 +101,6 @@ export function getGaps(taken: readonly MinuteRange[], window: DayWindow): Minut
   }
   if (window.end - free >= SHORTEST_FREE) gaps.push({ start: free, end: window.end });
   return gaps;
-}
-
-const LUNCH = { earliest: 11.5 * HOUR, latest: 14 * HOUR, longest: 90 };
-
-/** "Lunch" for the short midday break, otherwise "Free until 3:00". */
-export function nameGap({ start, end }: MinuteRange): string {
-  const isLunch = start >= LUNCH.earliest && start < LUNCH.latest && end - start <= LUNCH.longest;
-  return isLunch ? 'Lunch' : `Free until ${formatShortTime(toTimeText(end))}`;
 }
 
 /** Cuts a gap at whole hours, so each piece is a natural time to start a class. */

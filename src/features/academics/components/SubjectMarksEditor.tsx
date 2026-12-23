@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, Screen, showToast, Text } from '@/components/ui';
+import { Button, Screen, Text } from '@/components/ui';
 import { useLeaveGuard } from '@/hooks/useLeaveGuard';
 import { useGradingSettings } from '@/features/grading/hooks/useGradingSettings';
 import { useLayout } from '@/hooks/useLayout';
@@ -43,7 +43,7 @@ export function SubjectMarksEditor({ subject }: { subject: Subject }) {
       triggerHaptic('error');
       return;
     }
-    showToast(`${subject.name} marks saved`, { label: 'Undo', onPress: editor.save() });
+    editor.save();
     leave();
   };
 

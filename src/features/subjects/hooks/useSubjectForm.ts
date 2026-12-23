@@ -36,7 +36,6 @@ export function useSubjectForm({ id, semester }: SubjectFormOptions) {
     const data = toSubjectData(draft);
     if (editing) {
       updateSubject(editing.id, data);
-      showToast('Subject saved');
     } else {
       const subject = addSubject({ ...data, semesterId });
       showToast(`${subject.name} added`, { label: 'Add its classes', onPress: () => router.push({ pathname: '/create-class', params: { subjectId: subject.id } }) });

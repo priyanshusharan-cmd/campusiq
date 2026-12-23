@@ -88,7 +88,7 @@ export function getSkipVerdict({ present, total, target }: AttendanceCount): Ski
   };
 }
 
-/** Classes of a subject that are over, from the semester start. Holidays and exam days are left out. */
+/** Classes of a subject that are over, from the semester start. Holidays are left out. */
 export function getPastScheduledClasses(
   subjectId: ID,
   timetableEntries: TimetableEntry[],

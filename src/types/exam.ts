@@ -12,14 +12,3 @@ export interface Exam {
   notes?: string;
   syllabus?: string;
 }
-
-export function getExamTypeLabel(type: ExamType): string {
-  switch (type) {
-    case 'midsem': return 'Mid Semester';
-    case 'endsem': return 'End Semester';
-    case 'quiz': return 'Quiz';
-    case 'viva': return 'Viva';
-    case 'practical': return 'Practical';
-    case 'assignment': return 'Assignment';
-  }
-}

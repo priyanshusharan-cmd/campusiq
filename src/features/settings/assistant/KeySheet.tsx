@@ -65,7 +65,7 @@ export function KeySheet({ provider, visible, onClose, hasKey, enabled, onChange
       footer={
         <>
           <Button label={hasKey && !key ? 'Test connection' : 'Save and test'} block loading={check.status === 'checking'} onPress={() => void submit()} />
-          {hasKey ? <Button label="Remove key" variant="quiet" block onPress={() => void remove()} /> : null}
+          {hasKey ? <Button label="Remove key" variant="danger" block onPress={() => void remove()} /> : null}
         </>
       }
     >

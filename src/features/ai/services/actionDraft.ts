@@ -9,26 +9,24 @@ import { subjectColors } from '@/theme/colors';
 import { DAY_NAMES } from '@/types';
 import { describeFieldChange, showDate, showTime } from '../review/changeText';
 import type { Profile } from '@/stores/useProfileStore';
-import type { Subject, Semester, TimetableEntry, GradeEntry, Assignment, Exam, AttendanceRecord, GradeScheme, DayOfWeek, ClassType, ExamType, AttendanceStatus } from '@/types';
+import type { DayEvents, Subject, Semester, TimetableEntry, GradeEntry, Assignment, Exam, AttendanceRecord, GradeScheme, DayOfWeek, ClassType, AttendanceStatus } from '@/types';
 
 export interface ActionSubject { typeEvidence?: string; id?: string; name: string; code: string; faculty: string; description: string; room: string; shortName: string; type: 'theory' | 'lab' | ''; color: string; icon: string; credits: number | null }
 export interface ActionClass { batch?: string; sourceLabel?: string; mappedFrom?: string; mappingConfirmed?: boolean; subject: string; day: number | null; date: string; start: string; end: string; room: string; color: string; type: 'lecture' | 'lab' | '' }
 export interface ActionResult { code?: string; subject: string; credits: number | null; marks: number | null; maxMarks: number | null; grade: string; gradePoint: number | null }
-export interface ActionAssignment { subject: string; title: string; date: string; notes: string; priority: 'low' | 'medium' | 'high' | '' }
-export interface ActionExam { subject: string; date: string; start: string; room: string; notes: string; syllabus: string; type: ExamType }
 export interface ActionAttendance { subject: string; date: string; start: string; note: string; status: AttendanceStatus }
-export interface ActionChange { target: 'class' | 'subject' | 'assignment' | 'exam' | 'profile' | 'settings' | 'calendar'; id: string; operation: 'update' | 'delete'; field: string; value: string }
+export interface ActionChange { target: 'class' | 'subject' | 'profile' | 'settings' | 'calendar'; id: string; operation: 'update' | 'delete'; field: string; value: string }
 export interface AttendanceRange { subject: string; from: string; to: string; start: string; day: number | null; status: AttendanceStatus | 'unmarked' }
 export interface AcademicActionDraft {
   timeColumns?: { start: string; end: string }[];
   /** What the student should know before saving. */
   notes?: string[];
   message: string; semester: number | null; subjects: ActionSubject[]; classes: ActionClass[]; results: ActionResult[];
-  changes: ActionChange[]; attendanceRanges: AttendanceRange[]; assignments: ActionAssignment[]; exams: ActionExam[]; attendance: ActionAttendance[]; reportedSgpa: number | null; reportedCredits: number | null;
+  changes: ActionChange[]; attendanceRanges: AttendanceRange[]; attendance: ActionAttendance[]; reportedSgpa: number | null; reportedCredits: number | null;
 }
-export const actionCount = (draft: AcademicActionDraft) => draft.changes.length + draft.attendanceRanges.length + draft.subjects.length + draft.classes.length + draft.results.length + draft.assignments.length + draft.exams.length + draft.attendance.length + (draft.reportedSgpa != null ? 1 : 0);
+export const actionCount = (draft: AcademicActionDraft) => draft.changes.length + draft.attendanceRanges.length + draft.subjects.length + draft.classes.length + draft.results.length + draft.attendance.length + (draft.reportedSgpa != null ? 1 : 0);
 /** What CampusIQ stores, so what a request to change something would mention. */
-const APP_DATA = /\b(subjects?|courses?|class(es)?|lectures?|labs?|timetable|schedule|attendance|absent|present|assignments?|exams?|tests?|quiz(zes)?|vivas?|marks?|marksheet|grades?|results?|[sc]?gpa|semester|credits?|holidays?|rooms?|faculty|teachers?|professors?|targets?|goals?|deadlines?|tasks?|theme|(dark|light) mode|accent|haptics?|reminders?|profile|timings?)\b/i;
+const APP_DATA = /\b(subjects?|courses?|class(es)?|lectures?|labs?|timetable|schedule|attendance|absent|present|exams?|tests?|quiz(zes)?|vivas?|marks?|marksheet|grades?|results?|[sc]?gpa|semester|credits?|holidays?|rooms?|faculty|teachers?|professors?|targets?|goals?|deadlines?|tasks?|theme|(dark|light) mode|accent|haptics?|reminders?|profile|timings?)\b/i;
 /** Verbs that are a request on their own: "Delete it", "Add Physics". */
 const CHANGE = /^(add|delete|remove|mark|import|save|rename|reschedule|postpone)\b(.*)/i;
 /** Verbs with everyday meanings. They count only when the sentence names saved data: "set my target", not "set theory". */
@@ -110,19 +108,17 @@ export function parseActionDraft(raw: string): AcademicActionDraft {
     timeColumns: rows('timeColumns', r => ({ start: text(r.start, 20), end: text(r.end, 20) })),
     notes: Array.isArray(data.notes) ? data.notes.slice(0, 10).map(note => text(note, 1000)) : [],
     message: text(data.message, 6000), semester: number(data.semester, 20), reportedSgpa: number(data.reportedSgpa, 10), reportedCredits: number(data.reportedCredits, 100),
-    changes: rows('changes', r => ({ target: choice(r.target, ['class', 'subject', 'assignment', 'exam', 'profile', 'settings', 'calendar']), id: text(r.id), operation: choice(r.operation, ['update', 'delete']), field: text(r.field, 40), value: text(r.value, 500) })),
+    changes: rows('changes', r => ({ target: choice(r.target, ['class', 'subject', 'profile', 'settings', 'calendar']), id: text(r.id), operation: choice(r.operation, ['update', 'delete']), field: text(r.field, 40), value: text(r.value, 500) })),
     attendanceRanges: rows('attendanceRanges', r => ({ subject: text(r.subject, 400), from: text(r.from, 10), to: text(r.to, 10), start: text(r.start, 5), day: rangeDay(r.day), status: choice(r.status, ['present', 'absent', 'cancelled', 'holiday', 'unmarked']) })),
     subjects: rows('subjects', r => ({ typeEvidence: text(r.typeEvidence, 400), id: text(r.id), name: text(r.name, 400), code: text(r.code, 80), faculty: text(r.faculty, 240), description: text(r.description, 1500), room: text(r.room, 120), shortName: text(r.shortName, 40), type: subjectType(r.type), color: text(r.color, 7), icon: text(r.icon, 80), credits: number(r.credits, 30) })),
     classes: rows('classes', r => ({ batch: text(r.batch, 10), sourceLabel: text(r.sourceLabel, 400), mappedFrom: text(r.mappedFrom, 400), mappingConfirmed: r.mappingConfirmed === true, subject: text(r.subject, 400), day: weekday(r.day), date: text(r.date, 10), start: text(r.start, 20), end: text(r.end, 20), room: text(r.room, 120), color: text(r.color, 7), type: classType(r.type) })),
     results: rows('results', r => ({ code: text(r.code, 80), subject: text(r.subject, 400), credits: number(r.credits, 30), marks: number(r.marks, 10000), maxMarks: number(r.maxMarks, 10000), grade: text(r.grade, 12), gradePoint: number(r.gradePoint, 10) })),
-    assignments: rows('assignments', r => ({ subject: text(r.subject, 400), title: text(r.title, 400), date: text(r.date, 10), notes: text(r.notes, 1500), priority: choice(r.priority ?? '', ['', 'low', 'medium', 'high']) })),
-    exams: rows('exams', r => ({ subject: text(r.subject, 400), date: text(r.date, 10), start: text(r.start, 5), room: text(r.room, 120), notes: text(r.notes, 1500), syllabus: text(r.syllabus, 2000), type: choice(r.type ?? 'endsem', ['midsem', 'endsem', 'quiz', 'viva', 'practical', 'assignment']) })),
     attendance: rows('attendance', r => ({ subject: text(r.subject, 400), date: text(r.date, 10), start: text(r.start, 5), note: text(r.note, 1000), status: choice(r.status, ['present', 'absent', 'cancelled', 'holiday']) })),
   };
   if (actionCount(draft) > 180) throw new Error('Import a smaller section at a time.');
   return draft;
 }
-export interface ActionSnapshot { passingMarks?: number; events?: Record<string, 'holiday' | 'exam'>; profile?: Profile | null; preferences?: Record<string, string | number | boolean>; semesterStartDate?: string; semesterEndDate?: string; currentSemester?: number; subjects: Subject[]; semesters: Semester[]; entries: TimetableEntry[]; gradeEntries: GradeEntry[]; assignments: Assignment[]; exams: Exam[]; records: AttendanceRecord[]; gradeScheme: GradeScheme }
+export interface ActionSnapshot { passingMarks?: number; events?: DayEvents; profile?: Profile | null; preferences?: Record<string, string | number | boolean>; semesterStartDate?: string; semesterEndDate?: string; currentSemester?: number; subjects: Subject[]; semesters: Semester[]; entries: TimetableEntry[]; gradeEntries: GradeEntry[]; assignments: Assignment[]; exams: Exam[]; records: AttendanceRecord[]; gradeScheme: GradeScheme }
 export interface ActionPlan extends ActionSnapshot { summary: string[]; calculatedSgpa?: number }
 const key = (v: string) => v.trim().toLowerCase().replace(/\s+/g, ' ');
 const courseAlias = (value: string) => key(value).replace(/[^a-z0-9]/g, '');
@@ -160,7 +156,7 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
   };
   // Adding to a timetable that is already in use must not add attended classes to the past.
   const startsOn = !replaceWeekly && plan.records.some(({ subjectId }) => plan.subjects.some(s => s.id === subjectId && s.semesterId === semesterId)) ? toDateString(new Date()) : undefined;
-  let newSubjects = 0, updatedSubjects = 0, newClasses = 0, tasks = 0, exams = 0, attendance = 0;
+  let newSubjects = 0, updatedSubjects = 0, newClasses = 0, attendance = 0;
   for (const row of draft.subjects) {
     need(row.name && row.name.length <= 400, 'Enter a name for every subject.');
     if (row.color) need(/^#[a-f0-9]{6}$/i.test(row.color), 'Subject color must use a six-digit hex color.');
@@ -266,29 +262,6 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
     plan.summary.push(`${countOf(draft.results.length, 'result')} in semester ${semester}. Your SGPA is ${sgpa.toFixed(2)}, from ${countOf(evaluated.length, 'subject')}`);
     if (draft.reportedSgpa != null && Math.abs(draft.reportedSgpa - sgpa) > 0.02) plan.summary.push(`The marksheet says SGPA ${draft.reportedSgpa}, but these results give ${sgpa}. Check the credits and grade points`);
   }
-  for (const row of draft.assignments) {
-    const s = subject(row.subject);
-    need(row.title && validDate(row.date), 'Assignments need a title and a valid YYYY-MM-DD due date.');
-    const existingTask = plan.assignments.find(a => a.subjectId === s.id && key(a.title) === key(row.title) && a.dueDate === row.date);
-    if (existingTask) {
-      plan.assignments = plan.assignments.map(a => a.id === existingTask.id ? { ...a, notes: row.notes || a.notes, priority: row.priority || a.priority } : a);
-      if ((row.notes && row.notes !== existingTask.notes) || (row.priority && row.priority !== existingTask.priority)) plan.summary.push(`${row.title}: new notes or priority`);
-      continue;
-    }
-    plan.assignments.push({ id: id(), subjectId: s.id, title: row.title, dueDate: row.date, notes: row.notes, priority: row.priority || 'medium', status: 'pending', createdAt: new Date() }); tasks++;
-  }
-  for (const row of draft.exams) {
-    const s = subject(row.subject);
-    need(validDate(row.date) && (!row.start || validTime(row.start)), 'Exams need a valid date and optional HH:MM start time.');
-    const existingExam = plan.exams.find(e => e.subjectId === s.id && e.date === row.date && e.type === row.type);
-    if (existingExam) {
-      const updated = { ...existingExam, startTime: row.start || existingExam.startTime, room: row.room || existingExam.room, notes: row.notes || existingExam.notes, syllabus: row.syllabus || existingExam.syllabus };
-      plan.exams = plan.exams.map(e => e.id === existingExam.id ? updated : e);
-      if (updated.startTime !== existingExam.startTime || updated.room !== existingExam.room || updated.notes !== existingExam.notes || updated.syllabus !== existingExam.syllabus) plan.summary.push(`${s.name} exam on ${showDate(row.date)}: new details`);
-      continue;
-    }
-    plan.exams.push({ id: id(), subjectId: s.id, date: row.date, startTime: row.start || undefined, room: row.room, notes: row.notes, syllabus: row.syllabus, type: row.type }); exams++;
-  }
   for (const change of draft.changes.filter(c => c.target === 'calendar' && c.operation === 'update')) {
     const day = (new Date(`${change.id}T12:00:00Z`).getUTCDay() + 6) % 7;
     const entries = plan.entries.filter(e => activeIds.has(e.subjectId) && (e.date ? e.date === change.id : e.dayOfWeek === day));
@@ -305,7 +278,7 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
   for (const row of draft.attendance) {
     const s = subject(row.subject);
     need(validDate(row.date), 'Attendance needs a valid YYYY-MM-DD date.');
-    need(!plan.events?.[row.date], 'This date is a holiday or exam day. Clear its calendar event before marking attendance.');
+    need(!plan.events?.[row.date], 'This date is a holiday. Clear its calendar event before marking attendance.');
     need(inSemester(row.date, plan), 'Attendance date is outside the semester dates.');
     const date = new Date(`${row.date}T12:00:00`);
     const day = (date.getDay() + 6) % 7;
@@ -322,8 +295,6 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
   if (newSubjects) plan.summary.push(`${countOf(newSubjects, 'new subject')} in semester ${semester}`);
   if (newClasses) plan.summary.push(`${countOf(newClasses, 'new class', 'new classes')} in semester ${semester}`);
   if (draft.classes.length > newClasses) plan.summary.push(`${countOf(draft.classes.length - newClasses, 'class was', 'classes were')} already there`);
-  if (draft.assignments.length) plan.summary.push(`${countOf(tasks, 'new assignment')}`);
-  if (draft.exams.length) plan.summary.push(`${countOf(exams, 'new exam')}`);
   if (attendance) plan.summary.push(`${countOf(attendance, 'attendance mark')}`);
   if (!plan.summary.length) plan.summary.push('Everything was already there');
   return plan;
@@ -335,15 +306,13 @@ const nullableNumber = { type: ['number', 'null'] };
 const objectSchema = (properties: Record<string, unknown>) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 const arraySchema = (properties: Record<string, unknown>) => ({ type: 'array', items: objectSchema(properties) });
 export const academicActionSchema = objectSchema({
-  changes: arraySchema({ target: { type: 'string', enum: ['class', 'subject', 'assignment', 'exam', 'profile', 'settings', 'calendar'] }, id: stringField, operation: { type: 'string', enum: ['update', 'delete'] }, field: stringField, value: stringField }),
+  changes: arraySchema({ target: { type: 'string', enum: ['class', 'subject', 'profile', 'settings', 'calendar'] }, id: stringField, operation: { type: 'string', enum: ['update', 'delete'] }, field: stringField, value: stringField }),
   attendanceRanges: arraySchema({ subject: stringField, from: stringField, to: stringField, start: stringField, day: nullableNumber, status: { type: 'string', enum: ['present', 'absent', 'cancelled', 'holiday', 'unmarked'] } }),
   timeColumns: arraySchema({ start: stringField, end: stringField }),
   message: stringField, semester: nullableNumber, reportedSgpa: nullableNumber, reportedCredits: nullableNumber,
   subjects: arraySchema({ typeEvidence: stringField, id: stringField, name: stringField, code: stringField, faculty: stringField, description: stringField, room: stringField, shortName: stringField, type: { type: 'string', enum: ['', 'theory', 'lab'] }, color: stringField, icon: stringField, credits: nullableNumber }),
   classes: arraySchema({ sourceLabel: stringField, subject: stringField, day: nullableNumber, date: stringField, start: stringField, end: stringField, room: stringField, color: stringField, type: { type: 'string', enum: ['', 'lecture', 'lab'] } }),
   results: arraySchema({ code: stringField, subject: stringField, credits: nullableNumber, marks: nullableNumber, maxMarks: nullableNumber, grade: stringField, gradePoint: nullableNumber }),
-  assignments: arraySchema({ subject: stringField, title: stringField, date: stringField, notes: stringField, priority: { type: 'string', enum: ['', 'low', 'medium', 'high'] } }),
-  exams: arraySchema({ subject: stringField, date: stringField, start: stringField, room: stringField, notes: stringField, syllabus: stringField, type: { type: 'string', enum: ['midsem', 'endsem', 'quiz', 'viva', 'practical', 'assignment'] } }),
   attendance: arraySchema({ subject: stringField, date: stringField, start: stringField, note: stringField, status: { type: 'string', enum: ['present', 'absent', 'cancelled', 'holiday'] } }),
 });
 
@@ -351,8 +320,6 @@ export const academicActionSchema = objectSchema({
 export const editableFields = {
   class: ['dayOfWeek', 'date', 'startTime', 'endTime', 'room', 'type'],
   subject: ['name', 'code', 'shortName', 'faculty', 'description', 'room', 'icon', 'credits', 'attendanceTarget', 'type', 'color'],
-  assignment: ['title', 'dueDate', 'notes', 'priority', 'status'],
-  exam: ['date', 'startTime', 'room', 'type', 'notes', 'syllabus'],
   profile: ['name', 'enrollmentNumber', 'college', 'branch', 'section', 'academicYear', 'currentSemester', 'semesterStartDate', 'semesterEndDate', 'totalSemesters', 'totalCredits'],
   settings: ['theme', 'accentColor', 'attendanceTarget', 'weekStartsOn', 'collegeStartTime', 'collegeEndTime', 'hapticFeedback', 'targetCGPA', 'targetSemester', 'goalMotivation'],
   calendar: ['type'],
@@ -403,8 +370,8 @@ function applyRecordChanges(changes: ActionChange[], plan: ActionPlan, semester:
       if (operation === 'delete') { delete plan.events![change.id]; plan.summary.push(`${showDate(change.id)} is a normal day again`); }
       else {
         need(field === 'type', 'Calendar changes support only the type field.');
-        plan.events![change.id] = choice(value, ['holiday', 'exam']);
-        plan.summary.push(`${showDate(change.id)} is ${value === 'exam' ? 'an exam day' : 'a holiday'}, without classes`);
+        plan.events![change.id] = choice(value, ['holiday']);
+        plan.summary.push(`${showDate(change.id)} is a holiday, without classes`);
       }
       continue;
     }
@@ -418,27 +385,25 @@ function applyRecordChanges(changes: ActionChange[], plan: ActionPlan, semester:
       values[field] = next;
       continue;
     }
-    const collection = target === 'class' ? plan.entries : target === 'subject' ? plan.subjects : target === 'assignment' ? plan.assignments : plan.exams;
+    const collection = target === 'class' ? plan.entries : plan.subjects;
     const item = collection.find(row => row.id === change.id);
     need(item, `The selected ${target} “${change.id}” no longer exists or could not be matched. Prepare the request again or choose the correct subject in this review.`);
-    const subjectId = target === 'subject' ? item.id : (item as TimetableEntry | Assignment | Exam).subjectId;
+    const subjectId = target === 'subject' ? item.id : (item as TimetableEntry).subjectId;
     need(subjectIds.has(subjectId), `The selected ${target} belongs to another semester.`);
     const name = plan.subjects.find(s => s.id === subjectId)?.name ?? target;
     if (operation === 'delete') {
       if (target === 'subject') {
         need(!plan.gradeEntries.some(e => e.subjectId === item.id) && !plan.semesters.some(s => s.sgpaSubjects?.some(r => r.id === item.id)), 'This subject has results. Remove its results in the academic screen before deleting it.');
-        const counts = [plan.entries, plan.assignments, plan.exams, plan.records].map(rows => rows.filter(r => r.subjectId === item.id).length);
+        const counts = [plan.entries, plan.records].map(rows => rows.filter(r => r.subjectId === item.id).length);
         plan.subjects = plan.subjects.filter(s => s.id !== item.id);
         plan.entries = plan.entries.filter(e => e.subjectId !== item.id);
         plan.assignments = plan.assignments.filter(a => a.subjectId !== item.id);
         plan.exams = plan.exams.filter(e => e.subjectId !== item.id);
         plan.records = plan.records.filter(r => r.subjectId !== item.id);
-        plan.summary.push(`${name} deleted, with ${joinWithAnd([countOf(counts[0], 'class', 'classes'), countOf(counts[1], 'assignment'), countOf(counts[2], 'exam'), countOf(counts[3], 'attendance mark')])}`);
+        plan.summary.push(`${name} deleted, with ${joinWithAnd([countOf(counts[0], 'class', 'classes'), countOf(counts[1], 'attendance mark')])}`);
       } else {
         if (target === 'class') plan.entries = plan.entries.filter(e => e.id !== item.id);
-        if (target === 'assignment') plan.assignments = plan.assignments.filter(a => a.id !== item.id);
-        if (target === 'exam') plan.exams = plan.exams.filter(e => e.id !== item.id);
-        const when = 'dayOfWeek' in item ? `${item.date ? showDate(item.date) : DAY_NAMES[item.dayOfWeek]} at ${showTime(item.startTime)}` : 'date' in item ? showDate(item.date) : 'title' in item ? item.title : name;
+        const when = 'dayOfWeek' in item ? `${item.date ? showDate(item.date) : DAY_NAMES[item.dayOfWeek]} at ${showTime(item.startTime)}` : name;
         plan.summary.push(`${name} ${target} deleted: ${when}. Attendance you marked stays`);
       }
       deleted.add(`${target}:${change.id}`);
@@ -446,7 +411,7 @@ function applyRecordChanges(changes: ActionChange[], plan: ActionPlan, semester:
     }
     need((editableFields[target] as readonly string[]).includes(field), `Unsupported ${target} field: ${field}.`);
     let next = fieldValue(field, value);
-    if (field === 'type') next = target === 'class' ? choice(value, ['lecture', 'lab']) : target === 'subject' ? choice(value, ['theory', 'lab']) : choice(value, ['midsem', 'endsem', 'quiz', 'viva', 'practical', 'assignment']);
+    if (field === 'type') next = target === 'class' ? choice(value, ['lecture', 'lab']) : choice(value, ['theory', 'lab']);
     const updated = { ...item, [field]: next };
     if (target === 'class') { plan.entries = plan.entries.map(e => e.id === item.id ? updated as TimetableEntry : e); touchedClasses.add(item.id); }
     if (target === 'subject') {
@@ -454,12 +419,6 @@ function applyRecordChanges(changes: ActionChange[], plan: ActionPlan, semester:
       if (field === 'credits') need(!plan.gradeEntries.some(e => e.subjectId === item.id) && !plan.semesters.some(s => s.sgpaSubjects?.some(r => r.id === item.id)), 'Update credits through semester results for this graded subject.');
       plan.subjects = plan.subjects.map(s => s.id === item.id ? updated as Subject : s);
     }
-    if (target === 'assignment') {
-      const assignment = updated as Assignment;
-      if (field === 'status') assignment.completedAt = value === 'completed' ? new Date() : undefined;
-      plan.assignments = plan.assignments.map(a => a.id === item.id ? assignment : a);
-    }
-    if (target === 'exam') plan.exams = plan.exams.map(e => e.id === item.id ? updated as Exam : e);
     plan.summary.push(`${name}${target === 'subject' ? '' : ` ${target}`}, ${describeFieldChange(change, (item as unknown as Record<string, unknown>)[field])}`);
   }
   for (const entry of plan.entries.filter(e => touchedClasses.has(e.id))) {
@@ -751,7 +710,7 @@ export function constrainSubjectImport(query: string, draft: AcademicActionDraft
   const subjects = /\b(?:add|import|extract|update|save|create)\s+(?:(?:only|the|my|these|those|all|just)\s+)*(?:subjects?|courses?)\b/i.test(query);
   const combined = /\b(?:and|also)\s+(?:(?:the|my|their)\s+)*(?:timetable|classes|schedule|results|grades|attendance)\b|\b(?:classes|sgpa|cgpa|marksheet|attendance)\b/i.test(query);
   if (!subjects || combined) return draft;
-  return { ...draft, classes: [], changes: draft.changes.filter(change => change.target === 'subject'), results: [], reportedSgpa: null, reportedCredits: null, assignments: [], exams: [], attendance: [], attendanceRanges: [] };
+  return { ...draft, classes: [], changes: draft.changes.filter(change => change.target === 'subject'), results: [], reportedSgpa: null, reportedCredits: null, attendance: [], attendanceRanges: [] };
 }
 
 // A much smaller response shape for marksheets avoids irrelevant schedule/action output.

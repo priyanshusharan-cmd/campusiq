@@ -17,52 +17,48 @@ interface MonthCalendarProps {
   legend: readonly DayMark[];
 }
 
-/** How many statuses fit beside the month's name. */
-const INLINE_LEGEND = 2;
+const DAYS_IN_WEEK = 7;
 
 export function MonthCalendar({ getStatus, onPressDay, weekStartsOn, initialMonth, legend }: MonthCalendarProps) {
   const { colors } = useTheme();
   const now = new Date();
   const [month, setMonth] = useState(() => startOfMonth(initialMonth ?? now));
   const today = format(now, 'yyyy-MM-dd');
-  const days = useMemo(() => {
+  // One row for each week. Cells that wrap by width would drop the seventh day to the next line on phones, where widths are rounded.
+  const weeks = useMemo(() => {
     const options = { weekStartsOn: weekStartsOn === 1 ? 0 : 1 } as const;
-    return eachDayOfInterval({ start: startOfWeek(month, options), end: endOfWeek(endOfMonth(month), options) });
+    const days = eachDayOfInterval({ start: startOfWeek(month, options), end: endOfWeek(endOfMonth(month), options) });
+    return Array.from({ length: days.length / DAYS_IN_WEEK }, (_, week) => days.slice(week * DAYS_IN_WEEK, (week + 1) * DAYS_IN_WEEK));
   }, [month, weekStartsOn]);
 
   return (
     <View>
       <View style={styles.header}>
-        <View style={styles.month}>
-          <Text variant="h3" accessibilityLiveRegion="polite">
-            {format(month, isSameYear(month, now) ? 'MMMM' : 'MMMM yyyy')}
-          </Text>
-          <IconButton icon="chevron-back" label="Previous month" color={colors.textSecondary} onPress={() => setMonth((current) => addMonths(current, -1))} />
-          <IconButton icon="chevron-forward" label="Next month" color={colors.textSecondary} onPress={() => setMonth((current) => addMonths(current, 1))} style={styles.next} />
-        </View>
-        <Legend statuses={legend.slice(0, INLINE_LEGEND)} />
+        <Text variant="h3" accessibilityLiveRegion="polite" style={styles.month}>
+          {format(month, isSameYear(month, now) ? 'MMMM' : 'MMMM yyyy')}
+        </Text>
+        <IconButton icon="chevron-back" label="Previous month" color={colors.textSecondary} onPress={() => setMonth((current) => addMonths(current, -1))} />
+        <IconButton icon="chevron-forward" label="Next month" color={colors.textSecondary} onPress={() => setMonth((current) => addMonths(current, 1))} style={styles.next} />
       </View>
-      {legend.length > INLINE_LEGEND ? (
-        <View style={styles.moreLegend}>
-          <Legend statuses={legend.slice(INLINE_LEGEND)} />
-        </View>
-      ) : null}
+      <Legend statuses={legend} />
 
       <View style={styles.week} aria-hidden>
-        {days.slice(0, 7).map((day) => (
+        {weeks[0].map((day) => (
           <Text key={day.getDay()} variant="smallSemiBold" tone="secondary" align="center" style={styles.cell}>
             {format(day, 'EEEEE')}
           </Text>
         ))}
       </View>
 
-      <View style={styles.week}>
-        {days.map((day) => {
-          const date = format(day, 'yyyy-MM-dd');
-          if (!isSameMonth(day, month)) return <View key={date} style={styles.cell} />;
-          return <Day key={date} day={day} status={getStatus(date)} isToday={date === today} onPress={() => onPressDay(date)} />;
-        })}
-      </View>
+      {weeks.map((week) => (
+        <View key={week[0].getTime()} style={styles.week}>
+          {week.map((day) => {
+            const date = format(day, 'yyyy-MM-dd');
+            if (!isSameMonth(day, month)) return <View key={date} style={styles.cell} />;
+            return <Day key={date} day={day} status={getStatus(date)} isToday={date === today} onPress={() => onPressDay(date)} />;
+          })}
+        </View>
+      ))}
     </View>
   );
 }
@@ -107,17 +103,15 @@ function Legend({ statuses }: { statuses: readonly DayMark[] }) {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.md },
-  month: { flexDirection: 'row', alignItems: 'center', flexGrow: 1 },
-  /** Two arrows read as one control when they stand close together. */
-  next: { marginLeft: -spacing.md },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 0 },
-  moreLegend: { marginTop: -spacing.sm, paddingBottom: spacing.xs },
-  /** Tall enough to keep its distance from the days when it wraps below the month. */
+  header: { flexDirection: 'row', alignItems: 'center' },
+  month: { flex: 1 },
+  /** The arrow, not its touch area, ends where the text below it does. */
+  next: { marginRight: -spacing.md },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, paddingBottom: spacing.sm },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 28 },
   dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
-  week: { flexDirection: 'row', flexWrap: 'wrap' },
-  cell: { width: `${100 / 7}%` },
+  week: { flexDirection: 'row' },
+  cell: { flex: 1 },
   day: { alignItems: 'center', paddingVertical: 3 },
   pressed: { opacity: 0.6 },
   disc: { width: 34, height: 34, borderRadius: 17, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },

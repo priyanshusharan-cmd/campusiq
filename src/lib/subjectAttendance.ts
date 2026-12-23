@@ -147,11 +147,8 @@ export interface HistoryClass {
   status: HistoryStatus;
 }
 
-/** What an unmarked class counts as on its date. An exam day cancels the class. */
-function getUnmarkedStatus(date: string, events: DayEvents): HistoryStatus {
-  if (events[date] === 'holiday') return 'holiday';
-  return events[date] === 'exam' ? 'cancelled' : 'assumed';
-}
+/** What an unmarked class counts as on its date. */
+const getUnmarkedStatus = (date: string, events: DayEvents): HistoryStatus => events[date] ?? 'assumed';
 
 /** The last `limit` scheduled classes of a subject, oldest first. A class today appears once it is marked or over. */
 export function getRecentHistory(

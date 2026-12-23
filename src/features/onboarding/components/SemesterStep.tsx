@@ -8,9 +8,10 @@ import type { ProfileFieldProps } from '@/features/profile/profileForm';
 import { STORAGE_PLACE } from '@/features/settings/storagePlace';
 import { spacing } from '@/theme';
 import { SegmentedControl } from '@/components/form';
-import { useSettingsStore } from '@/stores';
+import { useProfileStore, useSettingsStore } from '@/stores';
 import { OnboardingFrame } from './OnboardingFrame';
 import { RestoreLink } from './RestoreLink';
+import { RestoreOffer } from './RestoreOffer';
 import { SampleDataLink } from './SampleDataLink';
 
 const TARGETS = ['75', '80', '85', '90'].map((value) => ({ value, label: `${value}%` }));
@@ -24,6 +25,8 @@ export function SemesterStep({ onContinue, ...fields }: SemesterStepProps) {
   const { values, errors, onChange } = fields;
   const attendanceTarget = useSettingsStore((s) => s.attendanceTarget);
   const setAttendanceTarget = useSettingsStore((s) => s.setAttendanceTarget);
+  // Asked on the first visit only, not to someone who comes back to correct a date.
+  const isNew = useProfileStore((s) => s.profile === null);
   return (
     <OnboardingFrame
       progress="Step 1 of 2"
@@ -33,7 +36,7 @@ export function SemesterStep({ onContinue, ...fields }: SemesterStepProps) {
         <>
           <Button label="Continue" size="lg" block onPress={onContinue} />
           <View style={styles.links}>
-            <RestoreLink />
+            {isNew ? <RestoreLink /> : null}
             <SampleDataLink />
           </View>
           <Text variant="small" tone="secondary" align="center">
@@ -43,6 +46,7 @@ export function SemesterStep({ onContinue, ...fields }: SemesterStepProps) {
       }
     >
       <View style={styles.fields}>
+        {isNew ? <RestoreOffer /> : null}
         <SemesterPicker value={values.currentSemester} onChange={(currentSemester) => onChange({ currentSemester })} error={errors.currentSemester} />
         <View style={styles.dates}>
           <SemesterDateFields {...fields} />
@@ -67,7 +71,7 @@ export function SemesterStep({ onContinue, ...fields }: SemesterStepProps) {
 const styles = StyleSheet.create({
   fields: { gap: spacing.xl },
   dates: { gap: 6 },
-  links: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' },
+  links: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   /** The disclosure brings its own side padding. */
   more: { marginHorizontal: -spacing.lg, marginTop: spacing.md },
 });

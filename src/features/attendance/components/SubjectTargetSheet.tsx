@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Slider } from '@/components/form';
 import { WeatherIcon } from '@/components/sky';
-import { Button, Sheet, showToast, Text } from '@/components/ui';
+import { Button, Sheet, Text } from '@/components/ui';
 import { calcCanMiss, calcNeedToAttend } from '@/lib/attendanceUtils';
 import { describeOutlook, getWeather } from '@/lib/forecast';
 import { useSettingsStore, useSubjectStore } from '@/stores';
@@ -31,7 +31,6 @@ export function SubjectTargetSheet({ subject, attendance, visible, onClose }: Su
   };
   const save = (attendanceTarget: number | undefined) => {
     updateSubject(subject.id, { attendanceTarget });
-    showToast(attendanceTarget === undefined ? `Using the overall target, ${overallTarget}%` : `Target set to ${attendanceTarget}%`);
     close();
   };
 
@@ -44,7 +43,7 @@ export function SubjectTargetSheet({ subject, attendance, visible, onClose }: Su
       footer={
         <>
           <Button label="Save target" block onPress={() => save(target)} />
-          {subject.attendanceTarget !== undefined ? <Button label={`Use the overall target, ${overallTarget}%`} variant="quiet" block onPress={() => save(undefined)} /> : null}
+          {subject.attendanceTarget !== undefined ? <Button label={`Use the overall target, ${overallTarget}%`} variant="secondary" block onPress={() => save(undefined)} /> : null}
         </>
       }
     >

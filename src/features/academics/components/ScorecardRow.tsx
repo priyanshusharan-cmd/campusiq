@@ -39,7 +39,7 @@ export function ScorecardRow({ row, scheme, passingMarks, problem, onChangeMarks
       <Text variant="stat" align="center" accessibilityLabel={grade ? `Grade ${grade.letter}, ${grade.points} points` : 'No grade yet'} accessibilityLiveRegion="polite" style={styles.letter}>
         {grade?.letter ?? '–'}
       </Text>
-      <IconButton icon="ellipsis-horizontal" label={`More for ${row.name}`} onPress={onEdit} style={styles.more} />
+      <IconButton icon="create-outline" label={`Edit ${row.name}`} onPress={onEdit} style={styles.more} />
     </View>
   );
 }

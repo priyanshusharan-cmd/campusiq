@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActionMenu, Avatar, PressableScale, showToast } from '@/components/ui';
+import { ActionMenu, Avatar, PressableScale } from '@/components/ui';
 import { Alert } from '@/platform/alert';
 import { chooseAvatar, removeAvatar } from '../avatar/avatar';
 
@@ -14,16 +14,11 @@ export function AvatarEditor({ name, uri }: AvatarEditorProps) {
 
   const choose = async () => {
     try {
-      if (await chooseAvatar()) showToast('Photo saved');
+      await chooseAvatar();
     } catch (error) {
       Alert.alert("Couldn't use this photo", error instanceof Error ? error.message : 'Try another one.');
     }
   };
-  const remove = () => {
-    removeAvatar();
-    showToast('Photo removed');
-  };
-
   return (
     <>
       <PressableScale accessibilityLabel={uri ? 'Change your photo' : 'Add a photo'} onPress={() => setMenuOpen(true)}>
@@ -35,7 +30,7 @@ export function AvatarEditor({ name, uri }: AvatarEditorProps) {
         title="Profile photo"
         actions={[
           { label: uri ? 'Choose another photo' : 'Choose a photo', icon: 'image-outline', onPress: () => void choose() },
-          ...(uri ? [{ label: 'Remove photo', icon: 'trash-outline' as const, destructive: true, onPress: remove }] : []),
+          ...(uri ? [{ label: 'Remove photo', icon: 'trash-outline' as const, destructive: true, onPress: removeAvatar }] : []),
         ]}
       />
     </>

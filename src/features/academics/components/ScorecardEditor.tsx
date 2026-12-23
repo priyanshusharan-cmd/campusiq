@@ -96,7 +96,7 @@ export function ScorecardEditor({ number }: { number: number }) {
           ))}
         </RowGroup>
       ) : null}
-      {hiddenCount > 0 ? <Button label={`Bring back ${countOf(hiddenCount, 'subject')} taken off`} variant="quiet" onPress={editor.showHidden} /> : null}
+      {hiddenCount > 0 ? <Button label={`Bring back ${countOf(hiddenCount, 'subject')} taken off`} variant="secondary" onPress={editor.showHidden} /> : null}
     </Section>
   );
   // Typing a total is the quickest way to add a semester, until there are results that say more.

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { WeatherIcon } from '@/components/sky';
-import { Icon, statusLooks, Text } from '@/components/ui';
+import { ButtonLabel, Icon, statusLooks, Text } from '@/components/ui';
 import { formatTimeRange } from '@/lib/classTime';
 import { useLayout } from '@/hooks/useLayout';
 import { getWeather, type Weather } from '@/lib/forecast';
@@ -71,11 +71,7 @@ export function ClassBlock({ item, isToday, height, isNarrow, onPress }: ClassBl
           </Text>
         ) : null}
       </View>
-      {showsTrailing && waitsForMark ? (
-        <Text variant="buttonSmall" tone="accent">
-          Mark
-        </Text>
-      ) : null}
+      {showsTrailing && waitsForMark ? <ButtonLabel>Mark</ButtonLabel> : null}
       {showsTrailing && isSettled && !waitsForMark ? <Icon name={statusLooks[status ?? 'assumed'].icon} size={24} color={text} /> : null}
       {showsWeather && weather ? <WeatherIcon weather={weather} size={34} /> : null}
     </Pressable>

@@ -1,4 +1,3 @@
-import { showToast, statusLooks } from '@/components/ui';
 import { findClassRecord } from '@/lib/subjectAttendance';
 import { useAttendanceStore, useTimetableStore } from '@/stores';
 import type { AttendanceStatus } from '@/types';
@@ -30,12 +29,5 @@ export function useClassMarks() {
     else if (recordId) removeRecord(recordId);
   };
 
-  const setStatusWithUndo = (item: ClassOnDate, status: AttendanceStatus | undefined) => {
-    const previous = getStatus(item);
-    if (status === previous) return;
-    setStatus(item, status);
-    showToast(status ? `Marked as ${statusLooks[status].label.toLowerCase()}` : 'Mark removed', { label: 'Undo', onPress: () => setStatus(item, previous) });
-  };
-
-  return { getStatus, setStatus, setStatusWithUndo };
+  return { getStatus, setStatus };
 }

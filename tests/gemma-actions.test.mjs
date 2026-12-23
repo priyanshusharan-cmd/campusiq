@@ -64,21 +64,21 @@ test('unreadable credits and grade points block saving; a reported SGPA alone is
   assert.throws(() => actions.planAcademicActions(draft({ subjects: [subject()], results: [{ subject: 'Math', grade: 'unknown' }] }), snapshot(), 1, id), /grade point/);
   assert.throws(() => actions.planAcademicActions(draft({ reportedSgpa: 9 }), snapshot(), 1, id), /total semester credits/);
 });
-test('assignments, exams and attendance may be proposed together and are idempotent', () => {
+test('attendance proposed twice is saved once', () => {
   const base = actions.planAcademicActions(draft({ subjects: [subject()], classes: [lesson()] }), snapshot(), 4, id);
-  const request = draft({ assignments: [{ subject: 'Math', title: 'Problem set', date: '2026-10-20' }], exams: [{ subject: 'Math', date: '2026-10-22', type: 'quiz', start: '10:00' }], attendance: [{ subject: 'Math', date: '2026-10-19', start: '09:00', status: 'absent' }] });
+  const request = draft({ attendance: [{ subject: 'Math', date: '2026-10-19', start: '09:00', status: 'absent' }] });
   const plan = actions.planAcademicActions(request, base, 4, id);
-  assert.equal(plan.assignments.length, 1); assert.equal(plan.exams.length, 1); assert.equal(plan.records.length, 1);
+  assert.equal(plan.records.length, 1);
   assert.equal(plan.records[0].timetableEntryId, base.entries[0].id);
   const again = actions.planAcademicActions(request, plan, 4, id);
-  assert.equal(again.assignments.length, 1); assert.equal(again.exams.length, 1); assert.equal(again.records.length, 1);
+  assert.equal(again.records.length, 1);
 });
 test('missing and ambiguous subjects, invalid dates, and unsupported values never pass validation', () => {
   assert.throws(() => actions.parseActionDraft('{"attendance":[{"status":"whatever"}]}'), /Unsupported/);
   assert.equal(actions.parseActionDraft('{"classes":[{"day":9}]}').classes[0].day, null, 'the review asks for the day');
   assert.throws(() => actions.parseActionDraft('{"attendanceRanges":[{"day":9,"status":"absent"}]}'), /weekday was unreadable/);
-  assert.throws(() => actions.planAcademicActions(draft({ subjects: [subject()], assignments: [{ subject: 'Math', title: 'Test', date: '2026-02-30' }] }), snapshot(), 1, id), /valid.*date/);
-  assert.throws(() => actions.planAcademicActions(draft({ subjects: [subject()], exams: [{ subject: 'Math', date: '2026-99-99' }] }), snapshot(), 1, id), /valid date/);
+  assert.throws(() => actions.planAcademicActions(draft({ subjects: [subject()], attendance: [{ subject: 'Math', date: '2026-02-30', status: 'absent' }] }), snapshot(), 1, id), /valid.*date/);
+  assert.throws(() => actions.planAcademicActions(draft({ subjects: [subject()], attendance: [{ subject: 'Math', date: '2026-99-99', status: 'absent' }] }), snapshot(), 1, id), /valid.*date/);
   assert.throws(() => actions.planAcademicActions(draft({ classes: [lesson()] }), snapshot(), 1, id), /Add or select/);
   const base = actions.planAcademicActions(draft({ subjects: [subject()], classes: [lesson(), lesson('Math', '11:00', '12:00')] }), snapshot(), 1, id);
   assert.throws(() => actions.planAcademicActions(draft({ attendance: [{ subject: 'Math', date: '2026-10-19', status: 'present' }] }), base, 1, id), /Choose one scheduled/);
@@ -138,14 +138,14 @@ test('review does not write stores; confirmed plans write app stores and roll ba
   data = { ...data, events: { '2026-10-19': 'holiday' } };
   assert.throws(() => adapter.applyAcademicActions(request, 1, false, preview.snapshotSignature), /changed while this review/);
   assert.equal(writes, writesBefore);
-  const saved = draft({ changes: [change('settings', '', 'attendanceTarget', '80'), change('profile', '', 'currentSemester', '2'), change('calendar', '2026-10-20', 'type', 'exam')] });
+  const saved = draft({ changes: [change('settings', '', 'attendanceTarget', '80'), change('profile', '', 'currentSemester', '2'), change('calendar', '2026-10-20', 'type', 'holiday')] });
   adapter.applyAcademicActions(saved, 1, false);
   assert.equal(data.preferences.attendanceTarget, 80);
   assert.equal(data.profile.currentSemester, 2);
-  assert.equal(data.events['2026-10-20'], 'exam');
+  assert.equal(data.events['2026-10-20'], 'holiday');
 });
 test('natural language actions cover text beyond timetable imports', () => {
-  for (const text of ['Add a math assignment due tomorrow', 'Update my semester grades', 'Mark me absent today', 'Create my exam schedule', 'I was absent for math', 'Save this to my app']) assert.equal(actions.isActionRequest(text), true);
+  for (const text of ['Add a math exam tomorrow', 'Update my semester grades', 'Mark me absent today', 'Create my exam schedule', 'I was absent for math', 'Save this to my app']) assert.equal(actions.isActionRequest(text), true);
   assert.equal(actions.isActionRequest('Hello'), false);
 });
 
@@ -236,23 +236,11 @@ test('one occurrence can be cancelled and rescheduled as a dated class without m
   assert.equal(plan.records[0].timetableEntryId, base.entries[0].id); assert.equal(plan.records[0].status, 'cancelled');
 });
 
-test('tasks and exams can be edited, completed, reopened and deleted without duplicate creation', () => {
-  const base = actions.planAcademicActions(draft({ subjects: [subject()], assignments: [{ subject: 'Math', title: 'Homework', date: '2026-10-20' }], exams: [{ subject: 'Math', date: '2026-10-22', type: 'quiz' }] }), snapshot(), 1, id);
-  const task = base.assignments[0].id; const exam = base.exams[0].id;
-  const plan = actions.planAcademicActions(draft({ changes: [change('assignment', task, 'status', 'completed'), change('assignment', task, 'priority', 'high'), change('exam', exam, 'date', '2026-10-24')] }), base, 1, id);
-  assert.equal(plan.assignments[0].status, 'completed'); assert.ok(plan.assignments[0].completedAt);
-  assert.equal(plan.assignments[0].priority, 'high'); assert.equal(plan.exams[0].date, '2026-10-24');
-  const reopened = actions.planAcademicActions(draft({ changes: [change('assignment', task, 'status', 'pending')] }), plan, 1, id);
-  assert.equal(reopened.assignments[0].completedAt, undefined);
-  const removed = actions.planAcademicActions(draft({ changes: [change('assignment', task, '', '', 'delete'), change('exam', exam, '', '', 'delete')] }), reopened, 1, id);
-  assert.equal(removed.assignments.length, 0); assert.equal(removed.exams.length, 0);
-});
-
 test('subject deletion previews dependent data removal and refuses to silently discard results', () => {
   const base = actions.planAcademicActions(draft({ subjects: [subject()], classes: [lesson()] }), snapshot(), 1, id);
   const plan = actions.planAcademicActions(draft({ changes: [change('subject', base.subjects[0].id, '', '', 'delete')] }), base, 1, id);
   assert.equal(plan.subjects.length, 0); assert.equal(plan.entries.length, 0);
-  assert.ok(plan.summary.some(s => s.includes('deleted, with 1 class,')));
+  assert.ok(plan.summary.some(s => s.includes('deleted, with 1 class')));
   base.gradeEntries.push({ subjectId: base.subjects[0].id });
   assert.throws(() => actions.planAcademicActions(draft({ changes: [change('subject', base.subjects[0].id, '', '', 'delete')] }), base, 1, id), /has results/);
 });
@@ -307,16 +295,12 @@ test('course names longer than a narrow field can be used as class references wi
   assert.equal(plan.entries[0].subjectId, plan.subjects[0].id);
 });
 
-test('assignment priorities, exam syllabus, attendance notes and class details are saved and updated without duplicates', () => {
-  const request = draft({ subjects: [subject()], classes: [{ ...lesson(), room: 'Lab 3', color: '#123456', type: 'lab' }], assignments: [{ subject: 'Math', title: 'Homework', date: '2026-10-20', priority: 'high', notes: 'Chapter 4' }], exams: [{ subject: 'Math', date: '2026-10-22', syllabus: 'Units 1–3', notes: 'Bring ID', type: 'quiz' }], attendance: [{ subject: 'Math', date: '2026-10-19', status: 'absent', note: 'Medical leave' }] });
+test('attendance notes and class details are saved and updated without duplicates', () => {
+  const request = draft({ subjects: [subject()], classes: [{ ...lesson(), room: 'Lab 3', color: '#123456', type: 'lab' }], attendance: [{ subject: 'Math', date: '2026-10-19', status: 'absent', note: 'Medical leave' }] });
   const base = actions.planAcademicActions(request, snapshot(), 1, id);
-  assert.equal(base.assignments[0].priority, 'high');
-  assert.equal(base.exams[0].syllabus, 'Units 1–3'); assert.equal(base.exams[0].notes, 'Bring ID');
   assert.equal(base.records[0].note, 'Medical leave'); assert.equal(base.entries[0].color, '#123456');
-  const updated = actions.planAcademicActions(draft({ classes: [{ ...lesson(), room: 'Lab 4', type: '' }], assignments: [{ subject: 'Math', title: 'Homework', date: '2026-10-20', notes: 'Chapter 5' }], exams: [{ subject: 'Math', date: '2026-10-22', syllabus: 'Units 1–4', type: 'quiz' }] }), base, 1, id);
+  const updated = actions.planAcademicActions(draft({ classes: [{ ...lesson(), room: 'Lab 4', type: '' }] }), base, 1, id);
   assert.equal(updated.entries.length, 1); assert.equal(updated.entries[0].room, 'Lab 4'); assert.equal(updated.entries[0].type, 'lab');
-  assert.equal(updated.assignments.length, 1); assert.equal(updated.assignments[0].priority, 'high'); assert.equal(updated.assignments[0].notes, 'Chapter 5');
-  assert.equal(updated.exams.length, 1); assert.equal(updated.exams[0].syllabus, 'Units 1–4'); assert.equal(updated.exams[0].notes, 'Bring ID');
 });
 
 test('duplicate subject field edits become one named card with a real saved ID and preserve omitted details', () => {

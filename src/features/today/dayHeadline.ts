@@ -50,7 +50,6 @@ export function getHeadline(context: DayContext): Headline {
   const { current, next, minutesLeft, minutesToNext } = status;
 
   if (event === 'holiday') return { title: "It's a holiday", detail: describeUpcoming(context) };
-  if (event === 'exam') return { title: 'Exam day', detail: `No classes today. ${describeUpcoming(context)}` };
   if (current && minutesLeft !== null) {
     return { title: `${current.subjectName} now`, detail: `Ends in ${formatMinutes(minutesLeft)}${inRoom(current.room)}` };
   }

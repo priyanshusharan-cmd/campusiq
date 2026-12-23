@@ -1,22 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, type RefObject } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
-import { Button, Chip, IconButton, Text } from '@/components/ui';
+import { ActionMenu, Chip, IconButton, Text, type MenuAction } from '@/components/ui';
 import ChatPasteWrapper from '@/platform/ChatPasteWrapper';
-import { maxFontScale, spacing, useTheme } from '@/theme';
+import { maxFontScale, MIN_TOUCH, spacing, useTheme } from '@/theme';
 import { useComposerInput } from '../hooks/useComposerInput';
 import { MAX_QUESTION_LENGTH } from '../messages';
 import type { ChatPhoto } from '../photos/chatPhoto';
 import { extractPastedPhoto } from '../photos/extractPastedPhoto';
+import { PHOTO_TASKS, type PhotoTaskName } from '../starters';
 import { HideKeyboardBar, KEYBOARD_BAR_ID } from './HideKeyboardBar';
 import { PhotoPreview } from './PhotoPreview';
 
 interface ComposerProps {
+  inputRef: RefObject<TextInput | null>;
   text: string;
   onChangeText: (text: string) => void;
   photo: ChatPhoto | null;
   onChangePhoto: (photo: ChatPhoto | null) => void;
   onPickPhoto: () => void;
   onPhotoError: (message: string) => void;
+  onPhotoTask: (task: PhotoTaskName) => void;
   canChangeData: boolean;
   onToggleChanges: () => void;
   isAnswering: boolean;
@@ -24,16 +27,17 @@ interface ComposerProps {
   onStop: () => void;
 }
 
-export function Composer({ text, onChangeText, photo, onChangePhoto, onPickPhoto, onPhotoError, canChangeData, onToggleChanges, isAnswering, onSend, onStop }: ComposerProps) {
+/** One line to write on. Everything that can be added to it is behind the plus. */
+export function Composer({ inputRef, text, onChangeText, photo, onChangePhoto, onPickPhoto, onPhotoError, onPhotoTask, canChangeData, onToggleChanges, isAnswering, onSend, onStop }: ComposerProps) {
   const { colors, textStyles } = useTheme();
-  const [focused, setFocused] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const length = text.trim().length;
   const isTooLong = length > MAX_QUESTION_LENGTH;
   const canSend = !isAnswering && !isTooLong && (length > 0 || photo !== null);
   const send = () => {
     if (canSend) onSend();
   };
-  const input = useComposerInput(text, send);
+  const input = useComposerInput(inputRef, text, send);
 
   const changeText = (next: string) => {
     const pasted = extractPastedPhoto(next);
@@ -41,54 +45,67 @@ export function Composer({ text, onChangeText, photo, onChangePhoto, onPickPhoto
     if (pasted.photo) onChangePhoto(pasted.photo);
   };
 
+  const additions: MenuAction[] = [
+    { label: 'Add a photo', icon: 'image-outline', onPress: onPickPhoto },
+    { label: PHOTO_TASKS.timetable.title, icon: PHOTO_TASKS.timetable.icon, onPress: () => onPhotoTask('timetable') },
+    { label: PHOTO_TASKS.marksheet.title, icon: PHOTO_TASKS.marksheet.icon, onPress: () => onPhotoTask('marksheet') },
+    ...(canChangeData ? [] : [{ label: 'Change my data', description: 'Write what to change, then check it', icon: 'flash-outline' as const, onPress: onToggleChanges }]),
+  ];
+
   return (
     <View style={styles.composer}>
       {photo ? <PhotoPreview photo={photo} onRemove={() => onChangePhoto(null)} /> : null}
-      <View style={[styles.field, { borderColor: focused ? colors.primary : colors.border }]}>
-        <ChatPasteWrapper disabled={isAnswering} onImage={onChangePhoto} onError={onPhotoError}>
-          <TextInput
-            {...input}
-            accessibilityLabel="Message CampusIQ"
-            inputAccessoryViewID={KEYBOARD_BAR_ID}
-            maxFontSizeMultiplier={maxFontScale}
-            multiline
-            numberOfLines={1}
-            placeholder="Ask anything"
-            placeholderTextColor={colors.textTertiary}
-            value={text}
-            onChangeText={changeText}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            style={[textStyles.body, styles.input, { color: colors.textPrimary }]}
-          />
-        </ChatPasteWrapper>
+      {canChangeData ? (
+        <View style={styles.mode}>
+          <Chip icon="close" label="Can change my data" selected onPress={onToggleChanges} />
+        </View>
+      ) : null}
+      <View style={styles.line}>
+        <IconButton icon="add" label="Add a photo or a change" variant="filled" onPress={() => setMenuOpen(true)} disabled={isAnswering} />
+        <View style={[styles.field, { backgroundColor: colors.surfaceMuted }]}>
+          <ChatPasteWrapper disabled={isAnswering} onImage={onChangePhoto} onError={onPhotoError}>
+            <TextInput
+              {...input}
+              ref={inputRef}
+              accessibilityLabel="Message CampusIQ"
+              inputAccessoryViewID={KEYBOARD_BAR_ID}
+              maxFontSizeMultiplier={maxFontScale}
+              multiline
+              numberOfLines={1}
+              placeholder="Ask anything"
+              placeholderTextColor={colors.textTertiary}
+              value={text}
+              onChangeText={changeText}
+              style={[textStyles.body, styles.input, { color: colors.textPrimary }]}
+            />
+          </ChatPasteWrapper>
+          {isAnswering ? (
+            <IconButton icon="stop" label="Stop" onPress={onStop} color={colors.onPrimary} style={[styles.send, { backgroundColor: colors.primary }]} />
+          ) : (
+            <IconButton icon="arrow-up" label="Send" onPress={send} disabled={!canSend} color={canSend ? colors.onPrimary : undefined} style={[styles.send, { backgroundColor: canSend ? colors.primary : 'transparent' }]} />
+          )}
+        </View>
       </View>
       {isTooLong ? (
         <Text variant="small" tone="danger" accessibilityLiveRegion="polite">
           {`Shorten this by ${length - MAX_QUESTION_LENGTH} characters to send it.`}
         </Text>
       ) : null}
-      <View style={styles.tools}>
-        <IconButton icon="image-outline" label={photo ? 'Choose another photo' : 'Add a photo'} onPress={onPickPhoto} disabled={isAnswering} style={styles.photoButton} />
-        <Chip icon="flash-outline" label="Change my data" selected={canChangeData} onPress={onToggleChanges} />
-        <View style={styles.spacer} />
-        {isAnswering ? (
-          <Button label="Stop" icon="stop-outline" variant="secondary" size="sm" onPress={onStop} />
-        ) : (
-          <IconButton icon="arrow-up" label="Send" onPress={send} disabled={!canSend} color={canSend ? colors.onPrimary : undefined} style={{ backgroundColor: canSend ? colors.primary : colors.surfaceMuted }} />
-        )}
-      </View>
+      <ActionMenu visible={menuOpen} onClose={() => setMenuOpen(false)} title="Add to this chat" actions={additions} />
       <HideKeyboardBar />
     </View>
   );
 }
 
+/** The send button sits inside the field, which is this much taller. */
+const FIELD_INSET = 3;
+
 const styles = StyleSheet.create({
   composer: { gap: spacing.sm },
-  field: { flexDirection: 'row', borderWidth: 1.5, borderRadius: 22, borderCurve: 'continuous', paddingHorizontal: spacing.lg },
+  mode: { flexDirection: 'row' },
+  line: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
+  field: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'flex-end', borderRadius: MIN_TOUCH / 2 + FIELD_INSET, borderCurve: 'continuous', paddingLeft: spacing.lg, paddingRight: FIELD_INSET },
   /** About five lines, then the text scrolls inside. */
-  input: { flex: 1, minWidth: 0, maxHeight: 132, paddingTop: 11, paddingBottom: 11, textAlignVertical: 'top' },
-  tools: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  photoButton: { marginLeft: -11 },
-  spacer: { flex: 1 },
+  input: { width: '100%', minWidth: 0, minHeight: MIN_TOUCH + FIELD_INSET * 2, maxHeight: 132, paddingTop: 13, paddingBottom: 13, textAlignVertical: 'top' },
+  send: { marginBottom: FIELD_INSET },
 });

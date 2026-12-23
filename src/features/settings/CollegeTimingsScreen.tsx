@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { DateTimeField } from '@/components/form';
-import { showToast, Text } from '@/components/ui';
+import { Text } from '@/components/ui';
 import { FormScreen } from '@/components/form/FormScreen';
 import { useLeaveForm } from '@/hooks/useLeaveForm';
 import { useSettingsStore } from '@/stores';
@@ -28,7 +28,6 @@ export function CollegeTimingsScreen() {
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     setCollegeTimings(timings.startTime, timings.endTime);
-    showToast('College timings saved');
     leave();
   };
 

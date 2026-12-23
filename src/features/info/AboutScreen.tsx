@@ -1,9 +1,7 @@
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import logo from '@/assets/images/logo-transparent.png';
-import { ListRow, RowGroup, Screen, Section, Text } from '@/components/ui';
+import { ListRow, Logo, RowGroup, Screen, Section, Text } from '@/components/ui';
 import { layout, spacing } from '@/theme';
 import { ABOUT_SECTIONS, REPOSITORY } from './aboutContent';
 import { APP_VERSION } from './appVersion';
@@ -13,7 +11,7 @@ import { LinkRow } from './components/LinkRow';
 const PROMISES = [
   { icon: 'phone-portrait-outline', title: 'Works on your device', subtitle: 'No sign-up, and no CampusIQ server' },
   { icon: 'shield-checkmark-outline', title: 'You approve every AI change', subtitle: 'Nothing is saved before you check it' },
-  { icon: 'key-outline', title: 'Your own AI', subtitle: 'With your Google key, or on your computer' },
+  { icon: 'key-outline', title: 'Your own AI', subtitle: 'Gemma, Claude or ChatGPT with your key, or your computer' },
 ] as const;
 
 export function AboutScreen() {
@@ -21,7 +19,7 @@ export function AboutScreen() {
   return (
     <Screen title="About" contentStyle={styles.content}>
       <View style={styles.intro}>
-        <Image source={logo} style={styles.logo} contentFit="contain" accessibilityLabel="CampusIQ logo" />
+        <Logo size={64} />
         <View style={styles.name}>
           <Text variant="h2">CampusIQ</Text>
           <Text tone="secondary">{`Version ${APP_VERSION}, by Priyanshu Sharan`}</Text>
@@ -53,6 +51,5 @@ export function AboutScreen() {
 const styles = StyleSheet.create({
   content: { gap: spacing.lg },
   intro: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: layout.gutter - layout.cardGutter },
-  logo: { width: 64, height: 64 },
   name: { flex: 1, minWidth: 0 },
 });

@@ -3,7 +3,7 @@ import { Stack } from 'expo-router';
 
 export default function ModalsLayout() {
   return (
-    <Stack screenOptions={{ headerShown: false, animation: 'default', gestureEnabled: true, fullScreenGestureEnabled: true }}>
+    <Stack screenOptions={{ headerShown: false, animation: 'default', gestureEnabled: true }}>
       <Stack.Screen name="create" />
     </Stack>
   );

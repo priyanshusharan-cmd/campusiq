@@ -1,6 +1,6 @@
-import React from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
-import { Button, EmptyState } from '@/components/ui';
+import React, { useEffect, useEffectEvent } from 'react';
+import { ScrollView } from 'react-native';
+import { EmptyState } from '@/components/ui';
 import { PHOTO_TASKS, type PhotoTaskName } from '../starters';
 
 interface PhotoTaskIntroProps {
@@ -9,9 +9,6 @@ interface PhotoTaskIntroProps {
   reader?: string;
   onChoose: () => void;
   onSetUp: () => void;
-  /** Another way to get the same thing done. */
-  onImport: () => void;
-  onLeave: () => void;
 }
 
 const INTROS: Record<PhotoTaskName, { title: string; message: string }> = {
@@ -21,23 +18,29 @@ const INTROS: Record<PhotoTaskName, { title: string; message: string }> = {
 
 const NO_MODEL = 'Reading a photo needs AI, which is not set up yet. A free key from Google takes about a minute.';
 
-/** Opens straight on the task when the student came here to add a photo. */
-export function PhotoTaskIntro({ task, reader, onChoose, onSetUp, onImport, onLeave }: PhotoTaskIntroProps) {
+/** The photos cannot open while the screen is still sliding in. */
+const SCREEN_TRANSITION_MS = 500;
+
+/** Opens the photos right away. This page is what is left when the student closes them, or has no AI yet. */
+export function PhotoTaskIntro({ task, reader, onChoose, onSetUp }: PhotoTaskIntroProps) {
   const { title, message } = INTROS[task];
+  const canRead = reader !== undefined;
+  const openPhotos = useEffectEvent(onChoose);
+
+  useEffect(() => {
+    if (!canRead) return undefined;
+    const timer = setTimeout(() => openPhotos(), SCREEN_TRANSITION_MS);
+    return () => clearTimeout(timer);
+  }, [canRead]);
+
   return (
     <ScrollView>
       <EmptyState
         icon={PHOTO_TASKS[task].icon}
         title={title}
-        message={reader ? `${message} It is sent to ${reader} as soon as you choose it.` : NO_MODEL}
-        action={reader ? { label: 'Choose a photo', onPress: onChoose } : { label: 'Set up AI', onPress: onSetUp }}
+        message={canRead ? `${message} It is sent to ${reader} as soon as you choose it.` : NO_MODEL}
+        action={canRead ? { label: 'Choose a photo', onPress: onChoose } : { label: 'Set up AI', onPress: onSetUp }}
       />
-      {reader ? null : <Button label="Import a list instead" variant="quiet" onPress={onImport} style={styles.other} />}
-      <Button label="Ask something else" variant="quiet" onPress={onLeave} style={styles.other} />
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  other: { alignSelf: 'center' },
-});

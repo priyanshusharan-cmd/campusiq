@@ -26,12 +26,11 @@ interface AttendanceState {
   hasRecordForEntry: (date: string, timetableEntryId: ID) => boolean;
   markBulkAttendance: (date: string, status: AttendanceStatus) => void;
   markDayAsHoliday: (date: string) => void;
-  markDayAsExam: (date: string) => void;
   loadRecords: (records: AttendanceRecord[]) => void;
   clearRecords: () => void;
 }
 
-/** This semester's classes on a date, including those a holiday or exam day replaces. */
+/** This semester's classes on a date, including those a holiday replaces. */
 function getActiveClassesOnDate(date: string): TimetableEntry[] {
   const activeSubjectIds = new Set(getActiveSubjects().map((subject) => subject.id));
   const { entries } = useTimetableStore.getState();
@@ -116,12 +115,6 @@ export const useAttendanceStore = create<AttendanceState>()(
   markDayAsHoliday: (date) => {
     useTimetableStore.getState().setEvent(date, 'holiday');
     get().markBulkAttendance(date, 'holiday');
-  },
-
-  // Regular classes do not take place on an exam day.
-  markDayAsExam: (date) => {
-    useTimetableStore.getState().setEvent(date, 'exam');
-    get().markBulkAttendance(date, 'cancelled');
   },
 
   loadRecords: (records) => set({ records }),

@@ -13,7 +13,7 @@ export interface DaySources {
 
 export interface DaySummary {
   event?: DayEvent;
-  /** Scheduled classes, including those a holiday or exam day replaces. */
+  /** Scheduled classes, including those a holiday replaces. */
   classes: number;
   records: AttendanceRecord[];
 }
@@ -53,7 +53,7 @@ const plural = (count: number) => (count === 1 ? '1 class' : `${count} classes`)
 
 /** What is saved for a day, in one or two short sentences. */
 export function describeDay({ event, classes, records }: DaySummary, isPast: boolean): string {
-  if (event) return `${event === 'holiday' ? 'Holiday' : 'Exam day'}. ${classes > 0 ? `The ${plural(classes)} on this day ${classes === 1 ? "doesn't" : "don't"} count.` : ''}`.trim();
+  if (event) return `Holiday. ${classes > 0 ? `The ${plural(classes)} on this day ${classes === 1 ? "doesn't" : "don't"} count.` : ''}`.trim();
   if (records.length === 0) {
     if (classes === 0) return 'No classes on this day.';
     return `${plural(classes)}${isPast ? ', not marked. They count as attended.' : '.'}`;
@@ -66,25 +66,16 @@ export function describeDay({ event, classes, records }: DaySummary, isPast: boo
   return `${parts.filter(Boolean).join(', ')}.`;
 }
 
-export type DayChange = 'attended' | 'missed' | 'holiday' | 'exam' | 'clear';
-
-/** What a student can do with a whole day. A day still to come cannot have been attended. */
-export function getDayChanges({ event, classes, records }: DaySummary, date: string, now: Date): DayChange[] {
-  const isFuture = date > toDateString(now);
-  const changes: DayChange[] = [];
-  if (classes > 0 && !isFuture) changes.push('attended');
-  if (classes > 0) changes.push('missed');
-  if (event !== 'holiday') changes.push('holiday');
-  if (event !== 'exam') changes.push('exam');
-  if (event || records.length > 0) changes.push('clear');
-  return changes;
+/** What a student can mark a whole day as, the same as one class. A day still to come cannot have been attended. */
+export function getDayChoices({ classes }: DaySummary, date: string, now: Date): AttendanceStatus[] {
+  if (classes === 0) return ['holiday'];
+  return date > toDateString(now) ? ['absent', 'cancelled', 'holiday'] : ['present', 'absent', 'cancelled', 'holiday'];
 }
 
-/** Names what a change overwrites or removes, or null when nothing is lost. */
-export function describeLoss({ event, records }: DaySummary, change: DayChange): string | null {
-  const marks = records.length === 1 ? 'the mark' : `the ${records.length} marks`;
-  // A holiday or exam day made these marks itself, so replacing them loses nothing the student entered.
-  if (change !== 'clear') return records.length > 0 && !event ? `This replaces ${marks} you already have on this day.` : null;
-  const label = event === 'holiday' ? 'the holiday' : event === 'exam' ? 'the exam day' : null;
-  return `This removes ${[records.length > 0 ? marks : null, label].filter(Boolean).join(' and ')}. Classes you don't mark count as attended.`;
+/** The one mark that every class of the day has, or undefined when they differ or some are not marked. */
+export function getDayStatus({ event, classes, records }: DaySummary): AttendanceStatus | undefined {
+  if (event) return event;
+  const [first] = records;
+  const isUniform = first !== undefined && records.length >= classes && records.every(({ status }) => status === first.status);
+  return isUniform ? first.status : undefined;
 }

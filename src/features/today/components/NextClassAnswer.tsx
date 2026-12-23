@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { WeatherIcon } from '@/components/sky';
-import { AttendanceStatusSheet, Button, showToast, Text } from '@/components/ui';
+import { AttendanceStatusSheet, Button, Text } from '@/components/ui';
 import { formatTime } from '@/lib/dateUtils';
 import { answerSkip, getWeather } from '@/lib/forecast';
 import { calcAttendancePercentage } from '@/lib/attendanceUtils';
 import { formatPercent } from '@/lib/percent';
 import { spacing } from '@/theme';
 import type { AttendanceStatus, SubjectAttendance, TimetableEntryWithSubject } from '@/types';
-import { getMarkLabel } from '@/components/ui/attendanceStatus';
 
 interface NextClassAnswerProps {
   entry: TimetableEntryWithSubject;
@@ -33,11 +32,6 @@ export function NextClassAnswer({ entry, attendance, inProgress, status, onMark,
   const { present, totalClasses } = attendance;
   const answer = answerSkip(attendance, calcAttendancePercentage(present, totalClasses + 1));
 
-  const mark = (next: AttendanceStatus) => {
-    onMark(next);
-    showToast(`Marked as ${getMarkLabel(next, !inProgress).toLowerCase()}`, { label: 'Undo', onPress: onClear });
-  };
-
   return (
     <View style={styles.answer}>
       <View style={styles.top}>
@@ -55,8 +49,8 @@ export function NextClassAnswer({ entry, attendance, inProgress, status, onMark,
         <Button label="Change" variant="secondary" block onPress={() => setSheetOpen(true)} />
       ) : (
         <View style={styles.buttons}>
-          <Button label={inProgress ? "I'm here" : "I'm going"} onPress={() => mark('present')} style={styles.button} />
-          <Button label={inProgress ? "I'm not there" : "I'll skip it"} variant="secondary" onPress={() => mark('absent')} style={styles.button} />
+          <Button label={inProgress ? "I'm here" : "I'm going"} onPress={() => onMark('present')} style={styles.button} />
+          <Button label={inProgress ? "I'm not there" : "I'll skip it"} variant="secondary" onPress={() => onMark('absent')} style={styles.button} />
         </View>
       )}
       <AttendanceStatusSheet
@@ -66,8 +60,7 @@ export function NextClassAnswer({ entry, attendance, inProgress, status, onMark,
         when={`Today, ${formatTime(entry.startTime)}`}
         isPlan={!inProgress}
         current={status}
-        onSelect={onMark}
-        onClear={onClear}
+        onSelect={(next) => (next ? onMark(next) : onClear())}
       />
     </View>
   );

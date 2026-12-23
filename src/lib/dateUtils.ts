@@ -1,4 +1,4 @@
-import { addDays, differenceInCalendarDays, format, isBefore, isToday, isTomorrow, isValid, isYesterday, parseISO, startOfDay, startOfWeek } from 'date-fns';
+import { addDays, format, isToday, isTomorrow, isValid, isYesterday, parseISO, startOfWeek } from 'date-fns';
 import { timeToMinutes, toDateString } from './schedule';
 
 /** "Today", "Tomorrow" or "25 Dec". Earlier versions could save an unreadable date, which must not crash a list. */
@@ -39,18 +39,4 @@ export function formatShortTime(time: string): string {
 export function getWeekDates(referenceDate: Date = new Date()): Date[] {
   const monday = startOfWeek(referenceDate, { weekStartsOn: 1 });
   return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
-}
-
-// Check if a date string is overdue
-export function isOverdue(dateStr: string): boolean {
-  return isBefore(startOfDay(parseISO(dateStr)), startOfDay(new Date()));
-}
-
-// Get due urgency color. Counts calendar days, so work due tomorrow is never "today".
-export function getDueUrgency(dateStr: string, now: Date = new Date()): 'danger' | 'warning' | 'info' | 'success' {
-  const days = differenceInCalendarDays(parseISO(dateStr), now);
-  if (days <= 0) return 'danger';
-  if (days <= 2) return 'warning';
-  if (days <= 7) return 'info';
-  return 'success';
 }

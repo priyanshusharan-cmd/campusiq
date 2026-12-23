@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 import { RadioRows } from '@/components/form/RadioRows';
 import { Button, Icon, PressableScale, Sheet, Text } from '@/components/ui';
 import type { AiProviderId } from '@/lib/aiProviders';
-import { MIN_TOUCH, useTheme } from '@/theme';
+import { spacing, useTheme } from '@/theme';
 import type { useAiProviders } from '../hooks/useAiProviders';
 import { PROVIDERS } from '../providers/catalog';
 
@@ -29,11 +29,11 @@ export function AnswererButton({ choices, setChoices, isSetUp, ready }: ReturnTy
 
   return (
     <>
-      <PressableScale accessibilityLabel={`${label} answers. Change`} onPress={() => setOpen(true)} style={styles.button}>
-        <Text variant="smallSemiBold" tone="accent">
+      <PressableScale accessibilityLabel={`${label} answers. Change`} onPress={() => setOpen(true)} hitSlop={4} style={[styles.button, { backgroundColor: colors.primarySoft }]}>
+        <Text variant="buttonSmall" color={colors.onPrimarySoft}>
           {label}
         </Text>
-        <Icon name="chevron-down" size={16} color={colors.primary} />
+        <Icon name="chevron-down" size={16} color={colors.onPrimarySoft} />
       </PressableScale>
       <Sheet
         visible={open}
@@ -58,5 +58,5 @@ export function AnswererButton({ choices, setChoices, isSetUp, ready }: ReturnTy
 }
 
 const styles = StyleSheet.create({
-  button: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: MIN_TOUCH },
+  button: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingHorizontal: spacing.md, borderRadius: 999 },
 });

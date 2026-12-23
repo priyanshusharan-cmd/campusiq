@@ -6,9 +6,9 @@ import { pickTextFile } from '@/platform/pickTextFile';
 import { useAcademicStore, useAssignmentStore, useAttendanceStore, useExamStore, useProfileStore, useSettingsStore, useSubjectStore, useTimetableStore } from '@/stores';
 import { confirmAction } from '@/utils/confirm';
 import { parseBackup, type Backup } from './backupFile';
-import { getSavedData, type SavedData } from './savedData';
+import { getSavedData, hasRecords, type SavedData } from './savedData';
 
-type RestoreResult = { status: 'cancelled' } | { status: 'failed'; message: string } | { status: 'done'; undo: () => void };
+export type RestoreResult = { status: 'cancelled' } | { status: 'failed'; message: string } | { status: 'done'; undo: () => void };
 
 type Records = Omit<SavedData, 'settings'>;
 
@@ -31,22 +31,23 @@ function restoreSettings(saved: Backup['settings']) {
   useSettingsStore.setState({ ...settings, appLockEnabled, classReminders, weeklyDigest, webLayout, onboardingCompleted: true });
 }
 
-const describe = ({ subjects, timetable, attendance }: Pick<Records, 'subjects' | 'timetable' | 'attendance'>) =>
+/** Such as "11 subjects, 18 classes and 40 attendance marks". */
+export const describeRecords = ({ subjects, timetable, attendance }: Pick<Records, 'subjects' | 'timetable' | 'attendance'>) =>
   joinWithAnd([countOf(subjects.length, 'subject'), countOf(timetable.length, 'class', 'classes'), countOf(attendance.length, 'attendance mark')]);
 
 function confirmRestore(backup: Backup, current: SavedData): Promise<boolean> {
   const from = backup.exportedOn ? `The backup of ${formatDate(backup.exportedOn)}` : 'The backup';
-  const hasData = current.subjects.length + current.timetable.length + current.attendance.length + current.academic.semesters.length > 0;
+  const hasData = hasRecords(current);
   return confirmAction({
     title: hasData ? 'Replace everything with this backup?' : 'Restore this backup?',
-    message: `${from} has ${describe(backup)}.${hasData ? ` It replaces what you have now: ${describe(current)}.` : ''} AI keys aren't part of a backup, and reminders stay as they are on this device.`,
+    message: `${from} has ${describeRecords(backup)}.${hasData ? ` It replaces what you have now: ${describeRecords(current)}.` : ''} AI keys aren't part of a backup, and reminders stay as they are on this device.`,
     confirmLabel: hasData ? 'Replace' : 'Restore',
     destructive: hasData,
   });
 }
 
-/** Lets the student pick a backup, checks all of it and asks before it replaces anything. */
-export async function restoreBackup(): Promise<RestoreResult> {
+/** Lets the student pick a file, checks all of it and asks before it replaces anything. */
+export async function restoreFile(): Promise<RestoreResult> {
   let text: string | null;
   try {
     text = await pickTextFile();
@@ -56,16 +57,20 @@ export async function restoreBackup(): Promise<RestoreResult> {
   if (text === null) return { status: 'cancelled' };
   const result = parseBackup(text);
   if (!result.ok) return { status: 'failed', message: `This file can't be restored. ${result.problem} Nothing was changed.` };
+  return restoreBackup(result.backup);
+}
 
+/** Asks before it replaces anything. */
+export async function restoreBackup(backup: Backup): Promise<RestoreResult> {
   const before = getSavedData();
-  if (!(await confirmRestore(result.backup, before))) return { status: 'cancelled' };
+  if (!(await confirmRestore(backup, before))) return { status: 'cancelled' };
   const undo = () => {
     replaceRecords(before);
     useSettingsStore.setState(before.settings);
   };
   try {
-    replaceRecords(result.backup);
-    restoreSettings(result.backup.settings);
+    replaceRecords(backup);
+    restoreSettings(backup.settings);
   } catch {
     undo();
     return { status: 'failed', message: "The backup couldn't be restored. Everything is as it was." };

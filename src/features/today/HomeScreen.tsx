@@ -2,7 +2,7 @@ import { format } from 'date-fns';
 import { useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Card, Chip, EmptyState, Section, StatRow, Text } from '@/components/ui';
+import { Card, EmptyState, StatRow, Text } from '@/components/ui';
 import { OutlookRow } from '@/components/subject/OutlookRow';
 import { useLayout } from '@/hooks/useLayout';
 import { MarkTodaySheet } from '@/features/attendance/components/MarkTodaySheet';
@@ -14,21 +14,12 @@ import { useActiveSubjects, useAttendanceStore, useCurrentMinute, useDrawerStore
 import { layout, radius, spacing, useTheme } from '@/theme';
 import type { TimetableEntryWithSubject } from '@/types';
 import { ClassList } from './components/ClassList';
-import { ComingUp } from './components/ComingUp';
 import { DaySummary } from './components/DaySummary';
 import { NextClassAnswer } from './components/NextClassAnswer';
 import { SkyHeader } from './components/SkyHeader';
 import { describeDay, getHeadline, getSkyMode, getSunPosition, type Headline } from './dayHeadline';
 import { useTodayData } from './hooks/useTodayData';
 import { useUpcomingDay } from '@/hooks/useUpcomingDay';
-
-const SHORTCUTS = [
-  { label: 'Subjects', icon: 'book-outline', href: '/academics/subjects' },
-  { label: 'Classes', icon: 'albums-outline', href: '/academics/classes' },
-  { label: 'All semesters', icon: 'school-outline', href: '/gpa?tab=tracker' },
-  { label: 'Assignments', icon: 'document-text-outline', href: '/assignments' },
-  { label: 'Exams', icon: 'ribbon-outline', href: '/exams' },
-] as const;
 
 /** Below this width the full date does not fit between the header buttons. */
 const NARROW = 370;
@@ -48,7 +39,7 @@ export default function HomeScreen() {
   const subjects = useActiveSubjects();
   const attendance = useSubjectAttendance();
   const upcoming = useUpcomingDay(today);
-  const { todayClasses, cgpa, sgpaProjection, isSemesterComplete, overallAttendance, pendingAssignments, upcomingExams, getClassAttendanceStatus, markClassAttendance } = useTodayData();
+  const { todayClasses, cgpa, sgpaProjection, isSemesterComplete, overallAttendance, getClassAttendanceStatus, markClassAttendance } = useTodayData();
 
   const status = useMemo(() => getDayStatus(todayClasses, format(now, 'HH:mm')), [now, todayClasses]);
   const focus = status.current ?? status.next;
@@ -121,14 +112,6 @@ export default function HomeScreen() {
           { label: isSemesterComplete ? 'SGPA' : 'Expected SGPA', value: formatProjectedSgpa(sgpaProjection), onPress: () => router.push('/gpa?tab=goals') },
         ]}
       />
-      <ComingUp assignments={pendingAssignments} exams={upcomingExams} subjects={subjects} />
-      <Section title="Go to">
-        <View style={styles.shortcuts}>
-          {SHORTCUTS.map(({ label, icon, href }) => (
-            <Chip key={label} label={label} icon={icon} onPress={() => router.push(href)} />
-          ))}
-        </View>
-      </Section>
     </>
   );
 
@@ -207,7 +190,6 @@ const styles = StyleSheet.create({
   divider: { height: StyleSheet.hairlineWidth, marginHorizontal: spacing.lg },
   cardTitle: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
   dayClasses: { paddingTop: spacing.sm },
-  shortcuts: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingHorizontal: layout.gutter - layout.cardGutter },
   wideBody: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xl, marginTop: -34, paddingHorizontal: spacing['2xl'], width: '100%', maxWidth: layout.pageMaxWidth + spacing['2xl'] * 2, alignSelf: 'center' },
   wideColumn: { flex: 1, minWidth: 0, gap: spacing['2xl'] },
 });

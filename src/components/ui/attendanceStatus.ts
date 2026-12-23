@@ -3,7 +3,7 @@ import type { AttendanceStatus } from '@/types';
 import type { IconName } from './Icon';
 
 /** `assumed` is a past class nobody marked, which counts as attended. */
-export type DayMark = AttendanceStatus | 'assumed' | 'exam' | 'mixed';
+export type DayMark = AttendanceStatus | 'assumed' | 'mixed';
 
 interface StatusLook {
   label: string;
@@ -19,7 +19,6 @@ export const statusLooks: Record<DayMark, StatusLook> = {
   absent: { label: 'Missed', icon: 'close', background: 'dangerSoft', color: 'danger' },
   cancelled: { label: 'Cancelled', icon: 'remove', background: 'warningSoft', color: 'warning' },
   holiday: { label: 'Holiday', icon: 'sunny', background: 'primarySoft', color: 'onPrimarySoft' },
-  exam: { label: 'Exam day', icon: 'ribbon', background: 'primarySoft', color: 'onPrimarySoft' },
   mixed: { label: 'Some attended, some missed', icon: 'contrast', background: 'warningSoft', color: 'warning' },
 };
 
@@ -31,7 +30,6 @@ export const legendLabels: Record<DayMark, string> = {
   assumed: 'Not marked',
   cancelled: 'Cancelled',
   holiday: 'Holiday',
-  exam: 'Exam day',
 };
 
 /** What a mark is called: a class still to come is a plan, not a fact. */
@@ -66,7 +64,5 @@ export function getDayDisc(mark: DayMark, colors: ThemeColors): DayDisc {
       return { fill: colors.track, text: colors.textSecondary, strike: true };
     case 'holiday':
       return { fill: colors.primarySoft, text: colors.onPrimarySoft };
-    case 'exam':
-      return { ring: colors.primary, text: colors.onPrimarySoft };
   }
 }

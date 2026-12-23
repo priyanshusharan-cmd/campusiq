@@ -107,7 +107,7 @@ test('a one-off class needs a date on which classes show', () => {
   const semester = { semesterStartDate: '2026-12-01', semesterEndDate: '2026-12-25' };
   assert.match(validate({ repeat: 'once', date: NEXT_MONDAY }, { semester }).date, /ends on Fri 25 Dec/);
   assert.match(validate({ repeat: 'once', date: '2026-11-30' }, { semester }).date, /starts on Tue 1 Dec/);
-  assert.match(validate({ repeat: 'once' }, { events: { [TODAY]: 'exam' } }).date, /exam day/);
+  assert.match(validate({ repeat: 'once' }, { events: { [TODAY]: 'holiday' } }).date, /holiday/);
 });
 
 test('saved data keeps one-off classes dated and drops a colour that is just the subject colour', () => {

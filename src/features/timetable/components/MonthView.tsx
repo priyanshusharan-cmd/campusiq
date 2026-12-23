@@ -15,9 +15,9 @@ interface MonthViewProps {
 }
 
 /** Explained when a day uses them. Attended and missed always are. */
-const RARER_MARKS: readonly DayMark[] = ['mixed', 'cancelled', 'assumed', 'holiday', 'exam'];
+const RARER_MARKS: readonly DayMark[] = ['mixed', 'cancelled', 'assumed', 'holiday'];
 
-/** A month of attendance, holidays and exam days. */
+/** A month of attendance and holidays. */
 export function MonthView({ date, sources, onPressDay }: MonthViewProps) {
   const weekStartsOn = useSettingsStore((s) => s.weekStartsOn);
   const now = useCurrentMinute();
@@ -28,7 +28,7 @@ export function MonthView({ date, sources, onPressDay }: MonthViewProps) {
     <Panel phoneStyle={styles.phone} wideStyle={styles.wide}>
       <MonthCalendar getStatus={(day) => marks[day]} onPressDay={onPressDay} weekStartsOn={weekStartsOn} initialMonth={parseISO(date)} legend={['present', 'absent', ...RARER_MARKS.filter((mark) => used.has(mark))]} />
       <Text variant="small" tone="secondary" style={styles.hint}>
-        Tap a day to mark all its classes at once, or to make it a holiday or exam day.
+        Tap a day to mark all its classes at once.
       </Text>
     </Panel>
   );

@@ -44,21 +44,27 @@ function replaceEntries(previous: readonly TimetableEntry[], next: readonly Time
   return () => swap(next, previous);
 }
 
-/** Saves the class and its teacher, turns the timetable to it, and offers Undo. */
-function saveClass(draft: ClassDraft, subject: Subject, editing: TimetableEntry | undefined): void {
+interface SavedClass {
+  /** Such as "Added on Mondays". */
+  text: string;
+  undo: () => void;
+}
+
+/** Saves the class and its teacher, and turns the timetable to it. */
+function saveClass(draft: ClassDraft, subject: Subject, editing: TimetableEntry | undefined): SavedClass {
   const { updateSubject } = useSubjectStore.getState();
   const data = toEntryData(draft, subject.color);
   const next = planClassChange({ data, countsFrom: draft.countsFrom, editing, now: new Date(), createId: generateId });
   const restoreClass = replaceEntries(editing ? [editing] : [], next);
   updateSubject(subject.id, { faculty: draft.faculty.trim() });
   showInTimetable(data);
-  showToast(editing ? 'Class saved' : describeAdded(data), {
-    label: 'Undo',
-    onPress: () => {
+  return {
+    text: describeAdded(data),
+    undo: () => {
       restoreClass();
       updateSubject(subject.id, { faculty: subject.faculty });
     },
-  });
+  };
 }
 
 /** State and actions of the class form, for new and saved classes. */
@@ -97,16 +103,15 @@ export function useClassForm(params: RouteParams, route: ClassRoute): ClassForm 
 
   const change = (changes: Partial<ClassDraft>) => setDraft((current) => ({ ...current, ...changes }));
 
-  /** Saves a valid form. Otherwise shows what is wrong and returns false. */
-  const trySave = (): boolean => {
+  /** Saves a valid form. Otherwise shows what is wrong. */
+  const trySave = (): SavedClass | null => {
     const subject = findSubject(draft.subjectId);
-    if (isLeaving) return false;
+    if (isLeaving) return null;
     if (!subject || Object.keys(errors).length > 0) {
       setShowErrors(true);
-      return false;
+      return null;
     }
-    saveClass(draft, subject, editing);
-    return true;
+    return saveClass(draft, subject, editing);
   };
 
   return {
@@ -124,7 +129,10 @@ export function useClassForm(params: RouteParams, route: ClassRoute): ClassForm 
       if (trySave()) leave();
     },
     saveAndAddAnother: () => {
-      if (!trySave()) return;
+      const saved = trySave();
+      if (!saved) return;
+      // The form stays open, so nothing else says that the class was saved.
+      showToast(saved.text, { label: 'Undo', onPress: saved.undo });
       // The same subject and room, ready for its next day and time.
       const next = { ...draft, day: undefined, startTime: '', endTime: '' };
       setInitial(next);

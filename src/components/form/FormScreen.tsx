@@ -37,7 +37,7 @@ export function FormScreen({ title, subtitle, submitLabel, onSubmit, another, pr
             </Text>
           ) : null}
           <Button label={submitLabel} size="lg" block onPress={submit} />
-          {another ? <Button label={another.label} variant="quiet" block onPress={another.onPress} /> : null}
+          {another ? <Button label={another.label} variant="secondary" block onPress={another.onPress} /> : null}
         </>
       }
     >

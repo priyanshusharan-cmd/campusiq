@@ -15,7 +15,7 @@ export function OtherWeekNotice({ week, onToday }: OtherWeekNoticeProps) {
       <Text variant="h3" heading accessibilityLiveRegion="polite" style={styles.week}>
         {week}
       </Text>
-      <Button label="Back to today" variant="quiet" size="sm" onPress={onToday} style={styles.today} />
+      <Button label="Back to today" variant="secondary" size="sm" onPress={onToday} />
     </View>
   );
 }
@@ -23,5 +23,4 @@ export function OtherWeekNotice({ week, onToday }: OtherWeekNoticeProps) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   week: { flex: 1 },
-  today: { marginRight: -14 },
 });

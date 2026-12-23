@@ -62,7 +62,6 @@ test('the headline follows the day', () => {
   assert.deepEqual(headline('12:00', { classes: [] }), ['No classes today', 'Tomorrow starts at 9:00 AM']);
   assert.deepEqual(headline('12:00', { classes: [], upcoming: null }), ['No classes today', 'No more classes this week']);
   assert.equal(headline('09:00', { event: 'holiday' })[0], "It's a holiday");
-  assert.equal(headline('09:00', { event: 'exam' })[0], 'Exam day');
 });
 
 test('days are named the way people say them', () => {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, ListRow, RowGroup, Section, showToast } from '@/components/ui';
+import { Button, ListRow, RowGroup, Section } from '@/components/ui';
 import { countOf } from '@/lib/subjectData';
 import { DEFAULT_GRADE_SCHEME } from '@/types';
 import { createScaleRow, FEWEST_GRADES, findScaleProblems, toScaleRows, type ScaleRow } from '../gradeScale';
@@ -16,10 +16,6 @@ export function GradeScaleForm({ rows, onChange }: GradeScaleFormProps) {
   const problems = findScaleProblems(rows);
   const editing = rows.find(({ id }) => id === editingId) ?? null;
 
-  const replaceAll = (next: ScaleRow[], message: string) => {
-    onChange(next);
-    showToast(message, { label: 'Undo', onPress: () => onChange(rows) });
-  };
   const add = () => {
     const row = createScaleRow();
     onChange([...rows.slice(0, -1), row, ...rows.slice(-1)]);
@@ -27,7 +23,7 @@ export function GradeScaleForm({ rows, onChange }: GradeScaleFormProps) {
   };
   const remove = () => {
     setEditingId(null);
-    replaceAll(rows.filter(({ id }) => id !== editingId), 'Grade removed');
+    onChange(rows.filter(({ id }) => id !== editingId));
   };
   const close = () => {
     setEditingId(null);
@@ -50,7 +46,7 @@ export function GradeScaleForm({ rows, onChange }: GradeScaleFormProps) {
           />
         ))}
       </RowGroup>
-      <Button label="Reset to the standard scale" variant="quiet" icon="refresh" onPress={() => replaceAll(toScaleRows(DEFAULT_GRADE_SCHEME), 'Standard scale restored')} />
+      <Button label="Reset to the standard scale" variant="secondary" icon="refresh" onPress={() => onChange(toScaleRows(DEFAULT_GRADE_SCHEME))} />
       <GradeSheet
         row={editing}
         onChange={(changed) => onChange(rows.map((row) => (row.id === changed.id ? changed : row)))}

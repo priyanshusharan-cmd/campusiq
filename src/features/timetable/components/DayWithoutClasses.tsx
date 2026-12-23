@@ -20,11 +20,10 @@ export function DayWithoutClasses({ day, onAddClass, onChangeDay }: DayWithoutCl
   const semesterEnd = useProfileStore((s) => s.profile?.semesterEndDate);
 
   if (day.event) {
-    const isHoliday = day.event === 'holiday';
     return (
       <EmptyState
-        icon={isHoliday ? 'sunny-outline' : 'ribbon-outline'}
-        title={isHoliday ? 'Holiday' : 'Exam day'}
+        icon="sunny-outline"
+        title="Holiday"
         message="Regular classes are off and don't count towards your attendance."
         action={{ label: 'Change this day', onPress: onChangeDay }}
       />

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useProfileStore, useActiveSubjects, useTodayClasses, useOverallAttendance, useAssignmentStore, useExamStore, useAcademicStore, useSettingsStore, useAttendanceStore, useTimetableStore, useCurrentMinute } from '@/stores';
+import { useProfileStore, useActiveSubjects, useTodayClasses, useOverallAttendance, useAcademicStore, useSettingsStore, useAttendanceStore, useTimetableStore, useCurrentMinute } from '@/stores';
 import { findClassRecord, projectSgpa, toDateString, type OverallAttendance, type SgpaProjection } from '@/lib';
 import { getFinalSgpa } from '@/lib/semesterResults';
 import type { AttendanceStatus, TimetableEntryWithSubject } from '@/types';
@@ -14,8 +14,6 @@ export interface TodayData {
   sgpaProjection: SgpaProjection;
   isSemesterComplete: boolean;
   overallAttendance: OverallAttendance;
-  pendingAssignments: ReturnType<typeof useAssignmentStore.getState>['assignments'];
-  upcomingExams: ReturnType<typeof useExamStore.getState>['exams'];
   streakCount: number;
   getClassAttendanceStatus: (entryId: string) => AttendanceStatus | undefined;
   markClassAttendance: (subjectId: string, entryId: string, status: AttendanceStatus) => void;
@@ -25,8 +23,6 @@ export function useTodayData(): TodayData {
   const profile = useProfileStore((s) => s.profile);
   const todayClasses = useTodayClasses();
   const overall = useOverallAttendance();
-  const assignments = useAssignmentStore((s) => s.assignments);
-  const exams = useExamStore((s) => s.exams);
   const cgpa = useAcademicStore((s) => s.getCGPA());
   const streakCount = useSettingsStore((s) => s.streakCount);
   const attendanceRecords = useAttendanceStore((s) => s.records);
@@ -37,18 +33,6 @@ export function useTodayData(): TodayData {
   const todayStr = toDateString(useCurrentMinute());
 
   const activeSubjects = useActiveSubjects();
-  const activeSubjectIds = useMemo(() => new Set(activeSubjects.map(s => s.id)), [activeSubjects]);
-
-  const pendingAssignments = useMemo(
-    () => assignments.filter((a) => a.status !== 'completed' && activeSubjectIds.has(a.subjectId)),
-    [assignments, activeSubjectIds]
-  );
-
-  const upcomingExams = useMemo(
-    () => exams.filter((e) => e.date >= todayStr && activeSubjectIds.has(e.subjectId)).sort((a, b) => a.date.localeCompare(b.date)),
-    [exams, todayStr, activeSubjectIds]
-  );
-
   const getClassAttendanceStatus = (entryId: string): AttendanceStatus | undefined => {
     const todayClass = todayClasses.find((entry) => entry.id === entryId);
     if (!todayClass) return undefined;
@@ -81,8 +65,6 @@ export function useTodayData(): TodayData {
     sgpaProjection,
     isSemesterComplete: finalSgpa !== undefined,
     overallAttendance: overall,
-    pendingAssignments,
-    upcomingExams,
     streakCount,
     getClassAttendanceStatus,
     markClassAttendance,

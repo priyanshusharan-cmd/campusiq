@@ -52,7 +52,7 @@ function getDateError(date: string, { semester, events }: ClassFormContext): str
   const { semesterStartDate: first, semesterEndDate: last } = semester ?? {};
   if (first && date < first) return `Your semester starts on ${formatDay(first)}.`;
   if (last && date > last) return `Your semester ends on ${formatDay(last)}.`;
-  if (events[date]) return `${formatDay(date)} is marked as ${events[date] === 'holiday' ? 'a holiday' : 'an exam day'}. Clear it in Timetable, under Month, to add classes.`;
+  if (events[date]) return `${formatDay(date)} is marked as a holiday. Clear it in Timetable, under Month, to add classes.`;
   return undefined;
 }
 

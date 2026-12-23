@@ -58,7 +58,7 @@ function NoClassesToday({ now, onClose }: { now: Date; onClose: () => void }) {
   const today = toDateString(now);
   const event = useTimetableStore((s) => s.events[today]);
   const upcoming = useUpcomingDay(today);
-  const title = event === 'holiday' ? 'Today is a holiday' : event === 'exam' ? 'Today is an exam day' : 'No classes today';
+  const title = event ? 'Today is a holiday' : 'No classes today';
 
   if (!upcoming) {
     const addClass = () => {

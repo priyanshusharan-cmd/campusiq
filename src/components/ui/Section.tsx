@@ -23,7 +23,7 @@ export function Section({ title, footnote, action, flush = false, children }: Se
           <Text variant="h3" heading style={styles.title}>
             {title}
           </Text>
-          {action ? <Button label={action.label} onPress={action.onPress} variant="quiet" size="sm" style={styles.action} /> : null}
+          {action ? <Button label={action.label} onPress={action.onPress} variant="secondary" size="sm" /> : null}
         </View>
       ) : null}
       {children}
@@ -38,9 +38,8 @@ export function Section({ title, footnote, action, flush = false, children }: Se
 
 const styles = StyleSheet.create({
   section: { gap: spacing.sm },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 32 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, minHeight: 40 },
   title: { flex: 1 },
-  action: { marginRight: -16 },
   /** Matches the screen gutter when the content is a card. */
   inset: { paddingHorizontal: layout.gutter - layout.cardGutter },
 });

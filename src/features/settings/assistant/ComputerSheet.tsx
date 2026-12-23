@@ -49,7 +49,7 @@ export function ComputerSheet({ visible, onClose, enabled, onChangeEnabled }: Co
       footer={
         <>
           <Button label="Save and test" block loading={check.status === 'checking'} onPress={submit} />
-          {address ? <Button label="Disconnect" variant="quiet" block onPress={disconnect} /> : null}
+          {address ? <Button label="Disconnect" variant="secondary" block onPress={disconnect} /> : null}
         </>
       }
     >

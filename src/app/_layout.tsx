@@ -7,8 +7,7 @@ import { LogBox, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { TapShield, ToastHost } from '@/components/ui';
 import MoreScreen from '@/features/more/MoreScreen';
-// The router shows this one when any screen fails.
-export { CrashScreen as ErrorBoundary } from '@/features/crash/CrashScreen';
+import { useAutomaticBackup } from '@/features/settings/hooks/useAutomaticBackup';
 import { AppLockGate } from '@/features/security/AppLockGate';
 import { useStoresHydrated } from '@/hooks/useAppReady';
 import { useLayout } from '@/hooks/useLayout';
@@ -19,6 +18,8 @@ import { useDrawerStore } from '@/stores';
 import { setStorageErrorListener } from '@/stores/storage';
 import { ThemeProvider, useTheme } from '@/theme';
 import { setupNotificationListeners } from '@/utils/notificationListeners';
+// The router shows this one when any screen fails.
+export { CrashScreen as ErrorBoundary } from '@/features/crash/CrashScreen';
 
 // Expo Go prints these for push notifications, which the app does not use.
 LogBox.ignoreLogs(['expo-notifications: Android Push notifications', '`expo-notifications` functionality is not fully supported in Expo Go']);
@@ -43,6 +44,7 @@ export default function RootLayout() {
   const hydrated = useStoresHydrated();
   const ready = hydrated && (fontsLoaded || fontError !== null);
   useStorageWarning();
+  useAutomaticBackup();
 
   useEffect(() => {
     if (!ready) return undefined;
@@ -67,23 +69,24 @@ export default function RootLayout() {
 function Navigation() {
   const { colors, isDark } = useTheme();
   const { isWide } = useLayout();
-  const isHome = usePathname() === '/';
+  // The clock and battery are white on the sky, which these screens start with.
+  const hasSky = ['/', '/welcome'].includes(usePathname());
   const isOpen = useDrawerStore((s) => s.isOpen);
   const setDrawerOpen = useDrawerStore((s) => s.setDrawerOpen);
 
   return (
     <>
-      <StatusBar style={isDark || isHome ? 'light' : 'dark'} />
+      <StatusBar style={isDark || hasSky ? 'light' : 'dark'} />
       <Drawer
         open={isOpen && !isWide}
         overlayAccessibilityLabel="Close menu"
         onOpen={() => setDrawerOpen(true)}
         onClose={() => setDrawerOpen(false)}
-        // Elsewhere an edge swipe means "go back".
-        swipeEnabled={isHome && !isWide}
+        // A swipe closes the menu but never opens it. From the left edge it always means "go back".
+        swipeEnabled={isOpen && !isWide}
         renderDrawerContent={() => <MoreScreen />}
       >
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: isWide ? 'none' : 'default', fullScreenGestureEnabled: true }}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: isWide ? 'none' : 'default' }}>
           <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
         </Stack>
       </Drawer>

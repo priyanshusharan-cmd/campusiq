@@ -1,5 +1,5 @@
 import { formatShortTime } from '@/lib/dateUtils';
-import { DAY_NAMES, DAY_SHORT_NAMES, getExamTypeLabel } from '@/types';
+import { DAY_NAMES, DAY_SHORT_NAMES } from '@/types';
 import type { AcademicActionDraft, ActionChange, ActionClass, ActionSnapshot, AttendanceRange } from '../services/actionDraft';
 import { describeFieldChange, isTime, showDate, showTime, showValue } from './changeText';
 import type { RowProblem } from './reviewProblems';
@@ -50,14 +50,6 @@ function findChanged({ target, id, field }: ActionChange, saved: ActionSnapshot)
       const when = entry && `${entry.date ? showDate(entry.date) : DAY_NAMES[entry.dayOfWeek]} ${showTime(entry.startTime)}`;
       return { name: join([entry && subjectName(entry.subjectId), when]) || 'A class', current: read(entry) };
     }
-    case 'assignment': {
-      const assignment = saved.assignments.find((item) => item.id === id);
-      return { name: assignment?.title ?? 'An assignment', current: read(assignment) };
-    }
-    case 'exam': {
-      const exam = saved.exams.find((item) => item.id === id);
-      return { name: join([exam && `${subjectName(exam.subjectId) ?? ''} ${getExamTypeLabel(exam.type).toLowerCase()}`.trim(), exam && showDate(exam.date)]) || 'An exam', current: read(exam) };
-    }
     case 'subject':
       return { name: subjectName(id) ?? 'Unknown subject', current: read(saved.subjects.find((subject) => subject.id === id)) };
     case 'calendar':
@@ -71,7 +63,7 @@ function findChanged({ target, id, field }: ActionChange, saved: ActionSnapshot)
 
 function describeChange(change: ActionChange, saved: ActionSnapshot): RowText {
   const { name, current } = findChanged(change, saved);
-  if (change.operation === 'delete') return { title: name, note: change.target === 'calendar' ? 'Clear the holiday or exam day' : 'Delete' };
+  if (change.operation === 'delete') return { title: name, note: change.target === 'calendar' ? 'Clear the holiday' : 'Delete' };
   return { title: name, note: describeFieldChange(change, current) };
 }
 
@@ -101,14 +93,6 @@ export function describeRow(draft: AcademicActionDraft, section: SectionKey, ind
         title: subject || 'Result without a subject',
         note: join([credits !== null && `${credits} credits`, marks !== null && `${marks} of ${maxMarks ?? '?'}`, grade && `grade ${grade}`, gradePoint !== null && `${gradePoint} points`]) || 'Nothing read yet',
       };
-    }
-    case 'assignments': {
-      const { title, subject, date, priority } = draft.assignments[index];
-      return { title: title || 'Assignment without a title', note: join([subject, `due ${showDate(date)}`, priority && `${priority} priority`]) };
-    }
-    case 'exams': {
-      const { subject, type, date, start, room } = draft.exams[index];
-      return { title: `${subject || 'No subject'} ${getExamTypeLabel(type).toLowerCase()}`, note: join([showDate(date), start && showTime(start), room]) };
     }
     case 'attendance': {
       const { subject, status, date, start } = draft.attendance[index];

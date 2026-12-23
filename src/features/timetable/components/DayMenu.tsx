@@ -1,12 +1,17 @@
 import { format, parseISO } from 'date-fns';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { ActionMenu, type MenuAction } from '@/components/ui';
+import { StyleSheet, View } from 'react-native';
+import { Button, ListRow, Sheet } from '@/components/ui';
+import { getMarkLabel } from '@/components/ui/attendanceStatus';
+import { StatusChoices } from '@/components/ui/StatusChoices';
 import { toDateString } from '@/lib/schedule';
 import { useCurrentMinute } from '@/stores';
-import { confirmAction } from '@/utils/confirm';
+import { spacing } from '@/theme';
+import type { AttendanceStatus } from '@/types';
+import { triggerHaptic } from '@/utils/haptics';
 import { changeDay } from '../changeDay';
-import { describeDay, describeLoss, getDayChanges, summarizeDay, type DayChange, type DaySources } from '../dayMarks';
+import { describeDay, getDayChoices, getDayStatus, summarizeDay, type DaySources } from '../dayMarks';
 import { isInSemester } from '../daySchedule';
 
 interface DayMenuProps {
@@ -14,21 +19,11 @@ interface DayMenuProps {
   sources: DaySources;
   visible: boolean;
   onClose: () => void;
-  /** Shows the day's classes. */
-  onOpenDay: (date: string) => void;
+  /** Shows the day's classes. Left out where they are already on the screen. */
+  onOpenDay?: (date: string) => void;
 }
 
-type ChangeLook = Omit<MenuAction, 'onPress'>;
-
-const LOOKS: Record<DayChange, ChangeLook> = {
-  attended: { label: 'I attended every class', icon: 'checkmark-circle-outline' },
-  missed: { label: 'I missed every class', icon: 'close-circle-outline' },
-  holiday: { label: "It's a holiday", icon: 'sunny-outline' },
-  exam: { label: "It's an exam day", icon: 'ribbon-outline' },
-  clear: { label: 'Clear this day', icon: 'trash-outline', destructive: true },
-};
-
-/** Marks or clears a whole day, and asks first when that would replace existing marks. */
+/** Marks a whole day with the same buttons that mark one class. */
 export function DayMenu({ date, sources, visible, onClose, onOpenDay }: DayMenuProps) {
   const router = useRouter();
   const now = useCurrentMinute();
@@ -36,29 +31,34 @@ export function DayMenu({ date, sources, visible, onClose, onOpenDay }: DayMenuP
 
   const today = toDateString(now);
   const summary = summarizeDay(date, sources);
-  const dayName = format(parseISO(date), 'EEEE d MMMM');
-
-  const apply = async (change: DayChange) => {
-    const loss = describeLoss(summary, change);
-    if (!loss) {
-      changeDay(date, change);
-      return;
-    }
-    const isClear = change === 'clear';
-    const confirmed = await confirmAction({ title: isClear ? `Clear ${dayName}?` : `Change ${dayName}?`, message: loss, confirmLabel: isClear ? 'Clear day' : 'Replace marks', destructive: true });
-    if (confirmed) changeDay(date, change);
+  const current = getDayStatus(summary);
+  const choices = getDayChoices(summary, date, now).map((status) => ({ status, label: getMarkLabel(status, date > today) }));
+  const change = (next: AttendanceStatus | undefined) => {
+    triggerHaptic('success');
+    changeDay(date, next);
+    onClose();
+  };
+  const closeAnd = (action: () => void) => () => {
+    onClose();
+    action();
   };
 
-  const actions: MenuAction[] = getDayChanges(summary, date, now).map((change) => ({
-    ...LOOKS[change],
-    ...(change === 'missed' && date > today ? { label: "I'll miss every class" } : null),
-    onPress: () => void apply(change),
-  }));
-  if (!summary.event && summary.classes > 0) {
-    actions.unshift({ label: 'See the classes', icon: 'list-outline', onPress: () => onOpenDay(date) });
-  } else if (!summary.event && isInSemester(date, sources.semester ?? {})) {
-    actions.unshift({ label: 'Add an extra class', icon: 'add-outline', onPress: () => router.push({ pathname: '/create-extra-class', params: { date } }) });
-  }
-
-  return <ActionMenu visible={visible} onClose={onClose} title={dayName} message={describeDay(summary, date < today)} actions={actions} />;
+  return (
+    <Sheet visible={visible} onClose={onClose} title={format(parseISO(date), 'EEEE d MMMM')} message={describeDay(summary, date < today)}>
+      <StatusChoices label="The whole day" choices={choices} current={current} onSelect={change} />
+      {summary.records.length > 0 && !current ? <Button label="Clear all marks" variant="secondary" size="sm" onPress={() => change(undefined)} style={styles.clear} /> : null}
+      <View style={styles.actions}>
+        {onOpenDay && summary.classes > 0 ? <ListRow title="Open this day" icon="calendar-outline" onPress={closeAnd(() => onOpenDay(date))} /> : null}
+        {!summary.event && isInSemester(date, sources.semester ?? {}) ? (
+          <ListRow title="Add an extra class" icon="add-outline" onPress={closeAnd(() => router.push({ pathname: '/create-extra-class', params: { date } }))} />
+        ) : null}
+      </View>
+    </Sheet>
+  );
 }
+
+const styles = StyleSheet.create({
+  clear: { alignSelf: 'center' },
+  /** Rows bring their own padding, so they line up with the sheet's title. */
+  actions: { marginHorizontal: -spacing.lg },
+});

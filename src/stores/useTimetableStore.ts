@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { TimetableEntry, TimetableEntryWithSubject, ID, DayEvent, DayEvents, DayOfWeek, ClassType, Subject } from '@/types';
 import { generateId } from '@/types';
-import { getClassesOnDate, getWeeklyClasses, toDateString } from '@/lib/schedule';
+import { getClassesOnDate, getWeeklyClasses, toDateString, toHolidays } from '@/lib/schedule';
 import { useActiveSubjects } from './useSubjectStore';
 import { useCurrentMinute } from './useCurrentMinute';
 import { useProfileStore } from './useProfileStore';
@@ -77,6 +77,11 @@ export const useTimetableStore = create<TimetableState>()(
   // The app's first name. Renaming the key would lose every saved timetable.
   name: 'campora-timetable-storage',
   storage: createJSONStorage(() => zustandStorage),
+  version: 1,
+  migrate: (saved) => {
+    const state = saved as Pick<TimetableState, 'entries' | 'events'>;
+    return { ...state, events: toHolidays(state.events) };
+  },
 }
 )
 );
@@ -97,7 +102,7 @@ export function withSubjects(entries: TimetableEntry[], subjects: Subject[]): Ti
   });
 }
 
-/** Classes on a date: weekly and extra ones. Empty on holidays, exam days and outside the semester. */
+/** Classes on a date: weekly and extra ones. Empty on holidays and outside the semester. */
 export function useClassesForDate(date: string): TimetableEntryWithSubject[] {
   const entries = useTimetableStore((s) => s.entries);
   const events = useTimetableStore((s) => s.events);

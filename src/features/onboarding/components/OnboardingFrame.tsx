@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SkyScene } from '@/components/sky';
 import { IconButton, Text } from '@/components/ui';
@@ -38,7 +38,7 @@ export function OnboardingFrame({ progress, title, detail, sun, onBack, footer, 
   const gutter = { paddingHorizontal: isWide ? spacing['3xl'] : layout.gutter };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.fill, { backgroundColor: colors.surface }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.fill, { backgroundColor: colors.surface }]}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
         <View style={{ height }}>
           <SkyScene mode={sun === undefined ? 'evening' : 'day'} sun={sun} width={width} height={height} dimmed={isDark} />

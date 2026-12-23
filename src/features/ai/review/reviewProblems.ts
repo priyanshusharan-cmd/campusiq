@@ -22,7 +22,7 @@ export interface RowProblem {
 
 /** Checks one row alone with the rules used for saving, so its message is about that row. */
 function checkRow(draft: AcademicActionDraft, section: SectionKey, index: number, saved: ActionSnapshot, semester: number): string | undefined {
-  const empty: AcademicActionDraft = { message: '', semester, subjects: [], classes: [], results: [], changes: [], attendanceRanges: [], assignments: [], exams: [], attendance: [], reportedSgpa: null, reportedCredits: null };
+  const empty: AcademicActionDraft = { message: '', semester, subjects: [], classes: [], results: [], changes: [], attendanceRanges: [], attendance: [], reportedSgpa: null, reportedCredits: null };
   // Other rows may belong to a new subject that still has a problem of its own.
   const subjects = section === 'subjects' ? [] : draft.subjects.filter(({ name }) => name).map((subject) => ({ ...subject, type: subject.type || ('theory' as const) }));
   let id = 0;
@@ -67,7 +67,7 @@ const CLASHES_WITH_SAVED = /Overlaps saved class/;
 export const countClashes = (problems: readonly RowProblem[]) => problems.filter(({ message }) => CLASHES_WITH_SAVED.test(message)).length;
 
 /** Attendance can point at classes that are only being added now, so it is checked with the whole proposal instead. */
-const CHECKED_ALONE: readonly SectionKey[] = ['changes', 'subjects', 'results', 'assignments', 'exams'];
+const CHECKED_ALONE: readonly SectionKey[] = ['changes', 'subjects', 'results'];
 
 /** Every row that needs a look, in the order it is shown. */
 export function findProblems(draft: AcademicActionDraft, saved: ActionSnapshot, { semester, replaceWeekly, replaceDated }: ReviewOptions): RowProblem[] {

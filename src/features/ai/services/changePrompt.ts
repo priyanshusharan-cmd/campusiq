@@ -29,7 +29,6 @@ FIRST DECIDE
 WHICH LIST
 - subjects: new courses, or more details for a saved one. One row for each course. Use the saved id for a saved subject and "" for a new one. type is "lab" when it also has a lab, "theory" when the student says it has none, otherwise "".
 - classes: new classes. Weekly: day and date "". Extra class on one date: that date. Include a subjects row only if the course is not saved yet.
-- assignments, exams: new ones. Use the exact name of the saved subject.
 - attendance: one known class on one date. attendanceRanges: a period. subject "" means all subjects, start "" all times, day null every weekday, "unmarked" clears marks. The app finds the classes and leaves out holidays.
 - results: final marks or grades of courses. "90 out of 100" is marks 90 and maxMarks 100. gradePoint only if it is given. The app calculates SGPA and CGPA itself. reportedSgpa and reportedCredits: only a total the student gives without courses.
 - changes: edit or delete something SAVED: {target, id, operation, field, value}. Copy the id from the saved data below. Never invent an ID. One row for each field. value is text. To delete, leave field and value "".
@@ -38,8 +37,8 @@ COMMON CASES
 - Move a class every week: changes on its dayOfWeek, startTime and endTime.
 - Move a class once: attendanceRanges "cancelled" on the old date, and a class with the new date.
 - Cancel a class once: attendanceRanges "cancelled" on that date.
-- Assignment done: changes, field status, value completed. Open again: pending.
-- Holiday or exam day: changes, target calendar, id the date, field type, value holiday or exam.
+- Holiday: changes, target calendar, id the date, field type, value holiday.
+- No classes on a day for another reason, such as exams: attendanceRanges "cancelled" on that date.
 - Settings and profile: changes with id "".
 - A table in a photo: return every readable row. Copy names, codes and times as printed, and list all times of its header in timeColumns.
 

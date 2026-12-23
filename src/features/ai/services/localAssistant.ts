@@ -9,7 +9,6 @@ import { getClassesOnDate, toDateString } from '@/lib/schedule';
 import { useProfileStore } from '@/stores/useProfileStore';
 import { useTimetableStore } from '@/stores/useTimetableStore';
 import { getActiveSubjects } from '@/stores/useSubjectStore';
-import { useAssignmentStore } from '@/stores/useAssignmentStore';
 
 type AssistantSubject = { name: string; attendance: { percentage: number; present: number; totalClasses: number; target: number } };
 
@@ -55,11 +54,6 @@ export async function askLocalAssistant(query: string, _isAlreadyOffline = false
     const mentioned = currentSubjects.filter(s => q.includes(s.name.toLowerCase()));
     const subjects = mentioned.length ? mentioned : currentSubjects;
     reply = subjects.length ? describeAttendance(subjects) : 'Add your subjects and classes first. Then I can tell you how many you can miss.';
-  } else if (/assignment|deadline|due|task/.test(q)) {
-    const assignments = useAssignmentStore.getState().assignments.filter(a => a.status !== 'completed');
-    reply = assignments.length
-      ? `Upcoming assignments:\n\n` + assignments.map(a => `- ${a.title}${a.dueDate ? `, due ${formatDateShort(a.dueDate)}` : ''}`).join('\n')
-      : 'You have no pending assignments.';
   } else if (/target.*cgpa|reach.*cgpa|need.*sgpa|goal/.test(q)) {
     const targetMatch = q.match(/([0-9]+(?:\.[0-9]+)?)/);
     const targetVal = targetMatch ? parseFloat(targetMatch[1]) : 9.0;
@@ -71,7 +65,7 @@ export async function askLocalAssistant(query: string, _isAlreadyOffline = false
   } else if (/grade|sgpa|cgpa|performance|summary/.test(q)) {
     reply = `Semester: ${context.currentSemester}\nCGPA: ${context.cgpa > 0 ? context.cgpa.toFixed(2) : 'Not entered yet'}\nSGPA: ${context.sgpa != null ? context.sgpa.toFixed(2) : 'Not entered yet'}\n\n` + currentSubjects.map(s => `${s.name} · ${s.credits} credits${s.grade ? ` · Grade ${s.grade}` : ''}`).join('\n') + '\n\nOpen Grades to see what you need for a target SGPA.';
   } else {
-    reply = 'I can answer this kind of question from your saved data:\n\n- How many classes can I skip?\n- What classes do I have tomorrow?\n- Which assignments are due?\n- Can I reach a 9 CGPA?\n\nOpen questions need AI. Add a key in Settings.';
+    reply = 'I can answer this kind of question from your saved data:\n\n- How many classes can I skip?\n- What classes do I have tomorrow?\n- Can I reach a 9 CGPA?\n\nOpen questions need AI. Add a key in Settings.';
   }
   return { reply, isFallback: true };
 }

@@ -13,9 +13,10 @@ export function toDate(mode: DateTimeMode, value: string): Date | null {
 
 export const toStored = (mode: DateTimeMode, date: Date): string => format(date, STORED[mode]);
 
-export function toShown(mode: DateTimeMode, value: string): string {
+/** `isNarrow` leaves the weekday out. */
+export function toShown(mode: DateTimeMode, value: string, isNarrow = false): string {
   const date = toDate(mode, value);
-  return date ? format(date, SHOWN[mode]) : '';
+  return date ? format(date, mode === 'date' && isNarrow ? 'd MMM yyyy' : SHOWN[mode]) : '';
 }
 
 export interface DateTimeFieldProps {
@@ -24,6 +25,8 @@ export interface DateTimeFieldProps {
   /** Stored value, or an empty string when nothing is chosen. */
   value: string;
   onChange: (value: string) => void;
+  /** Shares its line with another field. */
+  isNarrow?: boolean;
   required?: boolean;
   hint?: string;
   error?: string;

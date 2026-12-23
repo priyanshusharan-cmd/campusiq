@@ -38,6 +38,6 @@ export function StatRow({ stats }: { stats: readonly Stat[] }) {
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', paddingHorizontal: spacing.xs },
-  stat: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', gap: 1, paddingHorizontal: spacing.md, paddingVertical: 14 },
+  card: { flexDirection: 'row', paddingHorizontal: spacing.sm },
+  stat: { flex: 1, gap: 1, paddingHorizontal: spacing.sm, paddingVertical: 14 },
 });

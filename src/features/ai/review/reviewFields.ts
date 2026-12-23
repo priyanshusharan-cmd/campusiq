@@ -1,7 +1,7 @@
-import { DAY_SHORT_NAMES, getExamTypeLabel, type ExamType } from '@/types';
+import { DAY_SHORT_NAMES } from '@/types';
 import type { AcademicActionDraft, ActionChange } from '../services/actionDraft';
 
-export type SectionKey = 'subjects' | 'classes' | 'results' | 'assignments' | 'exams' | 'attendance' | 'attendanceRanges' | 'changes';
+export type SectionKey = 'subjects' | 'classes' | 'results' | 'attendance' | 'attendanceRanges' | 'changes';
 export type ReviewRow = AcademicActionDraft[SectionKey][number];
 
 export interface Choice {
@@ -28,7 +28,6 @@ export type ReviewField = FieldBase &
   );
 
 const DAYS: readonly Choice[] = DAY_SHORT_NAMES.map((label, day) => ({ value: String(day), label }));
-const EXAM_TYPES: readonly ExamType[] = ['midsem', 'endsem', 'quiz', 'viva', 'practical', 'assignment'];
 
 const CLASS_TYPES: readonly Choice[] = [
   { value: 'lecture', label: 'Lecture' },
@@ -38,12 +37,6 @@ const SUBJECT_TYPES: readonly Choice[] = [
   { value: 'theory', label: 'Theory' },
   { value: 'lab', label: 'With lab' },
 ];
-const PRIORITIES: readonly Choice[] = [
-  { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'high', label: 'High' },
-];
-const EXAM_TYPE_CHOICES: readonly Choice[] = EXAM_TYPES.map((value) => ({ value, label: getExamTypeLabel(value) }));
 const ATTENDANCE: readonly Choice[] = [
   { value: 'present', label: 'Attended' },
   { value: 'absent', label: 'Missed' },
@@ -82,22 +75,6 @@ export const SECTION_FIELDS: Record<Exclude<SectionKey, 'changes'>, FieldList> =
     { key: 'grade', label: 'Grade', kind: 'text' },
     { key: 'gradePoint', label: 'Grade point', kind: 'number', max: 10, decimals: 2 },
   ],
-  assignments: [
-    { key: 'title', label: 'Title', kind: 'text' },
-    { key: 'subject', label: 'Subject', kind: 'subject' },
-    { key: 'date', label: 'Due', kind: 'date' },
-    { key: 'priority', label: 'Priority', kind: 'choice', choices: PRIORITIES },
-    { key: 'notes', label: 'Notes', kind: 'longText' },
-  ],
-  exams: [
-    { key: 'subject', label: 'Subject', kind: 'subject' },
-    { key: 'type', label: 'Type', kind: 'choice', choices: EXAM_TYPE_CHOICES },
-    { key: 'date', label: 'Date', kind: 'date' },
-    { key: 'start', label: 'Starts', kind: 'time', optional: true },
-    { key: 'room', label: 'Room', kind: 'text' },
-    { key: 'syllabus', label: 'Syllabus', kind: 'longText' },
-    { key: 'notes', label: 'Notes', kind: 'longText' },
-  ],
   attendance: [
     { key: 'subject', label: 'Subject', kind: 'subject' },
     { key: 'date', label: 'Date', kind: 'date' },
@@ -118,11 +95,7 @@ export const SECTION_FIELDS: Record<Exclude<SectionKey, 'changes'>, FieldList> =
 const CHANGE_TYPES: Partial<Record<ActionChange['target'], readonly Choice[]>> = {
   class: CLASS_TYPES,
   subject: SUBJECT_TYPES,
-  exam: EXAM_TYPE_CHOICES,
-  calendar: [
-    { value: 'holiday', label: 'Holiday' },
-    { value: 'exam', label: 'Exam day' },
-  ],
+  calendar: [{ value: 'holiday', label: 'Holiday' }],
 };
 
 const value = (label: string, field: { kind: 'text' | 'longText' | 'date' | 'time' | 'color' | 'icon' }): ReviewField => ({ key: 'value', label, ...field });
@@ -145,15 +118,6 @@ const CHANGE_FIELDS: Record<string, ReviewField> = {
   color: value('Colour', { kind: 'color' }),
   credits: numberValue('Credits', 30, 1),
   attendanceTarget: numberValue('Attendance target', 100, 0, 1),
-  title: value('Title', { kind: 'text' }),
-  dueDate: value('Due', { kind: 'date' }),
-  notes: value('Notes', { kind: 'longText' }),
-  priority: choiceValue('Priority', PRIORITIES),
-  status: choiceValue('Status', [
-    { value: 'pending', label: 'To do' },
-    { value: 'completed', label: 'Done' },
-  ]),
-  syllabus: value('Syllabus', { kind: 'longText' }),
   enrollmentNumber: value('Roll number', { kind: 'text' }),
   college: value('College', { kind: 'text' }),
   branch: value('Branch', { kind: 'text' }),

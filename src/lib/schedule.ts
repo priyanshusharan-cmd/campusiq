@@ -75,7 +75,7 @@ export function getWeeklyClasses<T extends TimetableEntry>(entries: readonly T[]
 
 export interface ScheduleRules {
   semester?: SemesterBounds | null;
-  /** Leave out to include the classes that a holiday or exam day replaces. */
+  /** Leave out to include the classes that a holiday replaces. */
   events?: DayEvents;
 }
 
@@ -148,3 +148,6 @@ export function getDayStatus<T extends TimeSlot>(classes: readonly T[], now: str
     done,
   };
 }
+
+/** Earlier versions of the app also marked exam days. Their classes did not count either, which is what a holiday does. */
+export const toHolidays = (events: Record<string, unknown> | undefined): DayEvents => Object.fromEntries(Object.keys(events ?? {}).map((date) => [date, 'holiday' as const]));

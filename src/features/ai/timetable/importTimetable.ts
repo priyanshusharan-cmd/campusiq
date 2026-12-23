@@ -62,7 +62,7 @@ export function draftFromTimetable(grid: TimetableGrid, { request, semester, sav
     subjects: read.subjects.map(toSubject),
     classes: classes.map(toClass),
     changes: correctCollegeHours(read, collegeHours),
-    results: [], attendanceRanges: [], assignments: [], exams: [], attendance: [],
+    results: [], attendanceRanges: [], attendance: [],
     reportedSgpa: null, reportedCredits: null,
   };
 }

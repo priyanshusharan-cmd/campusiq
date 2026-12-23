@@ -1,4 +1,5 @@
 import { FileProblem, isRow, type Row } from '@/features/transfer/readFields';
+import { toHolidays } from '@/lib/schedule';
 import { DEFAULT_GRADE_SCHEME } from '@/types';
 import type { SavedData } from './savedData';
 
@@ -53,13 +54,13 @@ function readBackup(file: unknown): Backup {
   if (!isRow(file) || !Array.isArray(file.subjects) || !Array.isArray(file.timetable)) throw new FileProblem("It isn't a CampusIQ backup.");
   const academic = readRow(file, 'academic') ?? {};
   const scheme = readRow(academic, 'gradeScheme');
-  const events = Object.entries(readRow(file, 'events') ?? {}).filter(([date, type]) => DATE.test(date) && (type === 'holiday' || type === 'exam'));
+  const events = Object.entries(readRow(file, 'events') ?? {}).filter(([date]) => DATE.test(date));
   return {
     exportedOn: typeof file.exportedAt === 'string' ? file.exportedAt.slice(0, 10) : undefined,
     profile: readRow(file, 'profile') as SavedData['profile'],
     subjects: readItems(file, 'subjects', 'subject'),
     timetable: readItems(file, 'timetable', 'class'),
-    events: Object.fromEntries(events) as SavedData['events'],
+    events: toHolidays(Object.fromEntries(events)),
     attendance: readItems(file, 'attendance', 'attendance mark'),
     assignments: readItems(file, 'assignments', 'assignment'),
     exams: readItems(file, 'exams', 'exam'),

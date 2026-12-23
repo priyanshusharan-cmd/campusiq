@@ -1,10 +1,8 @@
-import { addDays, differenceInCalendarDays, parseISO } from 'date-fns';
+import { addDays } from 'date-fns';
 import { getClassesOnDate, getWeeklyClasses, timeToMinutes, toDateString } from '@/lib/schedule';
 import { summarizeSubjectAttendance } from '@/lib/subjectAttendance';
 import { useAcademicStore } from '@/stores/useAcademicStore';
-import { useAssignmentStore } from '@/stores/useAssignmentStore';
 import { useAttendanceStore } from '@/stores/useAttendanceStore';
-import { useExamStore } from '@/stores/useExamStore';
 import { useProfileStore } from '@/stores/useProfileStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { useSubjectStore } from '@/stores/useSubjectStore';
@@ -40,19 +38,6 @@ function describeTimetable(now: Date, getName: NameSubject) {
     today: { ...describeDay(now), stillToCome: describeClasses(today.filter(({ startTime }) => timeToMinutes(startTime) > minutes), getName) },
     tomorrow: describeDay(addDays(now, 1)),
     comingHolidays: Object.entries(events ?? {}).filter(([date]) => date >= toDateString(now)).sort().slice(0, 10).map(([date, type]) => ({ date, type })),
-  };
-}
-
-function describeDeadlines(now: Date, getName: NameSubject) {
-  const today = toDateString(now);
-  const daysUntil = (date: string) => differenceInCalendarDays(parseISO(date), parseISO(today));
-  const { exams } = useExamStore.getState();
-  const { assignments } = useAssignmentStore.getState();
-  return {
-    exams: exams.filter(({ date }) => date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 20)
-      .map(({ subjectId, type, date, startTime, room, syllabus }) => ({ subject: getName(subjectId), type, date, daysLeft: daysUntil(date), start: startTime || null, room: room || null, syllabus: syllabus?.slice(0, 300) || null })),
-    openAssignments: assignments.filter(({ status }) => status !== 'completed').sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 20)
-      .map(({ title, subjectId, dueDate, priority }) => ({ title, subject: getName(subjectId), due: dueDate || null, daysLeft: dueDate ? daysUntil(dueDate) : null, priority })),
   };
 }
 
@@ -107,6 +92,5 @@ export function buildAcademicContext(now = new Date()) {
     semesters: academic.semesters.map(({ number, name, sgpa, totalCredits }) => ({ number, name, sgpa: sgpa ?? null, totalCredits: totalCredits ?? null })),
     subjects,
     timetable: describeTimetable(now, getCurrentName),
-    ...describeDeadlines(now, getCurrentName),
   };
 }

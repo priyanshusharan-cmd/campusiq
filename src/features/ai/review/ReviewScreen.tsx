@@ -120,8 +120,8 @@ export function ReviewScreen({ draft: initial, onChangeDraft, onClose, onSaved }
             ) : null;
           })}
       <View style={styles.add}>
-        <Button label="Add a subject" icon="add" variant="quiet" size="sm" onPress={() => add('subjects')} />
-        {draft.classes.length > 0 ? <Button label="Add a class" icon="add" variant="quiet" size="sm" onPress={() => add('classes')} /> : null}
+        <Button label="Add a subject" icon="add" variant="secondary" size="sm" onPress={() => add('subjects')} />
+        {draft.classes.length > 0 ? <Button label="Add a class" icon="add" variant="secondary" size="sm" onPress={() => add('classes')} /> : null}
       </View>
       {summary.length > 0 || draft.message ? (
         <RowGroup>

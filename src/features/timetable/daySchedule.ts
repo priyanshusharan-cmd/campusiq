@@ -22,7 +22,7 @@ export interface DaySchedule {
   date: string;
   isToday: boolean;
   isInSemester: boolean;
-  /** Set when a holiday or an exam day replaces the classes. */
+  /** Set when a holiday replaces the classes. */
   event?: DayEvent;
   classes: ScheduledClass[];
 }
@@ -73,7 +73,8 @@ export function describeClassState({ status, moment, attendance }: ScheduledClas
 /** The same in two or three words, to follow the room. */
 function describeBriefly({ status, moment, attendance }: ScheduledClass, isToday: boolean): string {
   if (status) return statusLooks[status].label.toLowerCase();
-  if (moment === 'past') return isToday ? 'not marked yet' : 'counted as attended';
+  // Today's class has a "Mark" beside it, which says that it is not marked.
+  if (moment === 'past') return isToday ? '' : 'counted as attended';
   return attendance ? describeOutlookBriefly(attendance) : '';
 }
 

@@ -38,12 +38,12 @@ test('changes to saved items name the item, its field, and both values', () => {
   assert.equal(dependsOnSemester(draft(change({ target: 'settings', field: 'theme', value: 'dark' }))), false);
   assert.equal(dependsOnSemester(draft(change({ target: 'class', id: 'c1', field: 'room', value: '1' }))), true);
   assert.equal(row(change({ target: 'subject', id: 'nope', field: 'name', value: 'X' }), 'changes').title, 'Unknown subject');
-  assert.equal(getChangeField({ target: 'exam', field: 'type' }).choices.length, 6);
+  assert.equal(getChangeField({ target: 'calendar', field: 'type' }).choices.length, 1);
 });
 
 test('a proposal is summed up in words and leads to where the result can be seen', () => {
-  const proposal = draft({ subjects: [{ name: 'A' }], classes: [{ subject: 'A' }, { subject: 'A' }], exams: [{ subject: 'A', date: '' }] });
-  assert.equal(describeContents(proposal), '2 classes, 1 subject and 1 exam');
+  const proposal = draft({ subjects: [{ name: 'A' }], classes: [{ subject: 'A' }, { subject: 'A' }], attendance: [{ subject: 'A', date: '', status: 'absent' }] });
+  assert.equal(describeContents(proposal), '1 attendance mark, 2 classes and 1 subject');
   assert.equal(getResultPlace(proposal).href, '/schedule');
   assert.equal(getResultPlace(draft({ reportedSgpa: 8 })).href, '/gpa?tab=tracker');
 });
@@ -53,9 +53,8 @@ test('each row gets its own problem, found with the rules used for saving', () =
     subjects: [{ name: 'Physics', type: '' }, { name: 'Maths', type: 'theory' }],
     classes: [{ subject: 'Physics', day: 1, start: '09:00', end: '10:00' }, { subject: 'Computer Networks', day: 0, start: '09:30', end: '10:30' }],
     results: [{ subject: 'Physics', credits: 4 }, { subject: 'Maths', credits: 4, gradePoint: 9 }],
-    assignments: [{ subject: 'Physics', title: 'Lab report', date: '2026-12-30' }, { subject: 'Physics', title: '', date: '' }],
   }), saved(), options);
-  assert.deepEqual(problems.map(({ section, index }) => `${section} ${index}`), ['classes 1', 'subjects 0', 'results 0', 'assignments 1']);
+  assert.deepEqual(problems.map(({ section, index }) => `${section} ${index}`), ['classes 1', 'subjects 0', 'results 0']);
   assert.match(problems[0].message, /Overlaps saved class: Computer Networks 9:00 AM to 10:00 AM/);
   assert.deepEqual(problems.map(({ short }) => short).slice(0, 3), ['clashes with Computer Networks', 'say if it has a lab', 'add marks or a grade point']);
   assert.equal(describeProblem(draft({ classes: [{ subject: 'A', day: 3, start: '01:05', end: '02:00' }] }), { section: 'classes', index: 0, short: 'check AM or PM' }), 'Thu 1:05 AM, check AM or PM');

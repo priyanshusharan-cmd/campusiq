@@ -1,60 +1,40 @@
 import React from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
-import { ListRow, RowGroup, Section, Text } from '@/components/ui';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Chip, Logo, Text } from '@/components/ui';
+import { useProfileStore } from '@/stores';
 import { layout, spacing } from '@/theme';
-import { describeChatTime, type SavedChat } from '../chats/savedChat';
-import { PHOTO_TASKS, STARTER_QUESTIONS, type PhotoTaskName } from '../starters';
+import { STARTER_QUESTIONS } from '../starters';
 
 interface ChatStartProps {
-  /** False until a model is set up. Only simple questions can be answered then. */
-  hasModel: boolean;
-  /** Past chats to continue. */
-  recent: readonly SavedChat[];
-  onOpenChat: (chat: SavedChat) => void;
-  onShowChats: () => void;
-  onAsk: (text: string) => void;
-  onPhotoTask: (task: PhotoTaskName) => void;
-  onSetUp: () => void;
+  /** Puts a suggestion in the message field, where it can still be changed. */
+  onSuggest: (text: string) => void;
 }
 
-const TASKS: readonly PhotoTaskName[] = ['timetable', 'marksheet'];
-
-/** An empty chat: what can be asked, one tap away. */
-export function ChatStart({ hasModel, recent, onOpenChat, onShowChats, onAsk, onPhotoTask, onSetUp }: ChatStartProps) {
+/** A new chat: a greeting, and a few ideas right above the message field. */
+export function ChatStart({ onSuggest }: ChatStartProps) {
+  const firstName = useProfileStore((s) => s.profile?.name?.trim().split(/\s+/)[0]);
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.start}>
-      <Text tone="secondary" style={styles.intro}>
-        Ask about your classes, attendance and grades, or anything else you study.
-      </Text>
-      <RowGroup>
-        {STARTER_QUESTIONS.map(({ text, icon }) => (
-          <ListRow key={text} icon={icon} title={text} onPress={() => onAsk(text)} />
-        ))}
-      </RowGroup>
-      <RowGroup>
-        {TASKS.map((task) => (
-          <ListRow key={task} icon={PHOTO_TASKS[task].icon} title={PHOTO_TASKS[task].title} onPress={() => onPhotoTask(task)} />
-        ))}
-      </RowGroup>
-      {recent.length > 0 ? (
-        <Section title="Past chats" action={{ label: 'See all', onPress: onShowChats }}>
-          <RowGroup>
-            {recent.map((chat) => (
-              <ListRow key={chat.id} icon="chatbubble-ellipses-outline" title={chat.title} subtitle={describeChatTime(chat.updatedAt)} onPress={() => onOpenChat(chat)} />
-            ))}
-          </RowGroup>
-        </Section>
-      ) : null}
-      {hasModel ? null : (
-        <RowGroup>
-          <ListRow icon="key-outline" title="Set up AI" subtitle="Needed for photos and open questions" onPress={onSetUp} />
-        </RowGroup>
-      )}
-    </ScrollView>
+    <>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.greeting}>
+        <Logo size={56} />
+        <Text variant="h2" align="center" heading>
+          {firstName ? `Hi ${firstName}, what do you want to know?` : 'What do you want to know?'}
+        </Text>
+      </ScrollView>
+      <View style={styles.bleed}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.suggestions}>
+          {STARTER_QUESTIONS.map((text) => (
+            <Chip key={text} label={text} onPress={() => onSuggest(text)} />
+          ))}
+        </ScrollView>
+      </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  start: { gap: spacing.lg, paddingBottom: spacing['2xl'] },
-  intro: { paddingHorizontal: layout.gutter - layout.cardGutter },
+  greeting: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, padding: spacing['2xl'] },
+  /** The suggestions scroll from edge to edge. */
+  bleed: { marginHorizontal: -layout.cardGutter },
+  suggestions: { gap: spacing.sm, paddingHorizontal: layout.gutter, paddingBottom: spacing.md },
 });

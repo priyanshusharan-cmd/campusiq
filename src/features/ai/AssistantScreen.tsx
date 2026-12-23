@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
-import { Keyboard } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Keyboard, type TextInput } from 'react-native';
 import { IconButton, Screen, showToast } from '@/components/ui';
 import { Alert } from '@/platform/alert';
 import ImageDropZone from '@/platform/ImageDropZone';
@@ -22,9 +22,6 @@ import { ReviewScreen } from './review/ReviewScreen';
 import { isActionRequest } from './services/actionDraft';
 import { PHOTO_TASKS, type PhotoTaskName } from './starters';
 
-/** How many past chats an empty chat offers to continue. */
-const RECENT_CHATS = 3;
-
 type OpenSheet = 'about-changes' | 'change-request' | null;
 
 const showPhotoError = (message: string) => Alert.alert("Couldn't add this photo", message);
@@ -40,20 +37,20 @@ async function choosePhoto(): Promise<ChatPhoto | null> {
 }
 
 interface AssistantScreenProps {
-  /** Opens on adding this kind of photo. */
-  start?: PhotoTaskName;
+  /** Set when the screen was opened for this one task. It then has a back button, and saving returns too. */
+  photoTask?: { name: PhotoTaskName; onLeave: () => void };
   /** A past chat to continue. */
   openChatId?: string;
-  /** `start` or `openChatId` has been dealt with. */
-  onRequestDone: () => void;
+  onChatOpened?: () => void;
 }
 
 /** Questions about the student's college life, and changes to it that they check before saving. */
-export function AssistantScreen({ start, openChatId, onRequestDone }: AssistantScreenProps) {
+export function AssistantScreen({ photoTask, openChatId, onChatOpened }: AssistantScreenProps) {
   const router = useRouter();
   const providers = useAiProviders();
   const reader = providers.ready.at(0);
   const hasModel = reader !== undefined;
+  const input = useRef<TextInput>(null);
   const [text, setText] = useState('');
   const [photo, setPhoto] = useState<ChatPhoto | null>(null);
   const [canChangeData, setCanChangeData] = useState(false);
@@ -71,8 +68,8 @@ export function AssistantScreen({ start, openChatId, onRequestDone }: AssistantS
     if (!openChatId) return;
     const saved = chats.find(({ id }) => id === openChatId);
     if (saved) chat.open(saved);
-    onRequestDone();
-  }, [chat, chats, onRequestDone, openChatId]);
+    onChatOpened?.();
+  }, [chat, chats, onChatOpened, openChatId]);
 
   const ask = (question: Question) => {
     followAgain();
@@ -92,19 +89,24 @@ export function AssistantScreen({ start, openChatId, onRequestDone }: AssistantS
   const toggleChanges = () => {
     if (!canChangeData) return setSheet('about-changes');
     setCanChangeData(false);
-    showToast('It can no longer change your data');
   };
   const pick = async () => {
     const picked = await choosePhoto();
     if (picked) setPhoto(picked);
   };
+  const suggest = (suggestion: string) => {
+    setText(suggestion);
+    input.current?.focus();
+  };
   const setUp = () => router.push('/settings/assistant');
+  const sendPhotoTask = (task: PhotoTaskName, taskPhoto: ChatPhoto) => {
+    setCanChangeData(true);
+    ask({ text: PHOTO_TASKS[task].request, photo: taskPhoto, changes: true });
+  };
   const startPhotoTask = async (task: PhotoTaskName) => {
     if (!hasModel) return setUp();
     const picked = await choosePhoto();
-    if (!picked) return;
-    setCanChangeData(true);
-    ask({ text: PHOTO_TASKS[task].request, photo: picked, changes: true });
+    if (picked) sendPhotoTask(task, picked);
   };
 
   const reviewed = chat.messages.find(({ id }) => id === reviewId)?.proposal;
@@ -124,34 +126,40 @@ export function AssistantScreen({ start, openChatId, onRequestDone }: AssistantS
               chat.markUndone(reviewId, draft);
             },
           });
+          photoTask?.onLeave();
         }}
       />
     );
   }
 
   const isEmpty = chat.messages.length === 0;
+  const waitsForPhoto = isEmpty ? photoTask?.name : undefined;
+  const drop = (dropped: ChatPhoto) => (waitsForPhoto && hasModel ? sendPhotoTask(waitsForPhoto, dropped) : setPhoto(dropped));
   return (
-    <ImageDropZone disabled={chat.isAnswering} onImage={setPhoto} onError={showPhotoError}>
+    <ImageDropZone disabled={chat.isAnswering || (waitsForPhoto !== undefined && !hasModel)} onImage={drop} onError={showPhotoError}>
       <Screen
-        title="Ask"
-        back={false}
-        isTab
+        title={photoTask ? PHOTO_TASKS[photoTask.name].screen : 'Ask'}
+        back={photoTask !== undefined}
+        onBack={photoTask?.onLeave}
+        isTab={!photoTask}
         actions={
-          <>
-            {isEmpty ? null : <IconButton icon="add" label="New chat" onPress={chat.startNew} />}
+          photoTask ? null : <>
+            {hasModel ? <AnswererButton {...providers} /> : null}
             <IconButton icon="time-outline" label="Past chats" onPress={() => router.push('/chats')} />
-            <AnswererButton {...providers} />
+            {isEmpty ? null : <IconButton icon="create-outline" label="New chat" onPress={chat.startNew} />}
           </>
         }
         scroll={false}
         footer={
-          <Composer
+          waitsForPhoto ? null : <Composer
+            inputRef={input}
             text={text}
             onChangeText={setText}
             photo={photo}
             onChangePhoto={setPhoto}
             onPickPhoto={() => void pick()}
             onPhotoError={showPhotoError}
+            onPhotoTask={(task) => void startPhotoTask(task)}
             canChangeData={canChangeData}
             onToggleChanges={toggleChanges}
             isAnswering={chat.isAnswering}
@@ -160,10 +168,10 @@ export function AssistantScreen({ start, openChatId, onRequestDone }: AssistantS
           />
         }
       >
-        {isEmpty && start ? (
-          <PhotoTaskIntro task={start} reader={reader && PROVIDERS[reader].company} onChoose={() => void startPhotoTask(start)} onSetUp={setUp} onImport={() => router.push('/import-subjects')} onLeave={onRequestDone} />
+        {waitsForPhoto ? (
+          <PhotoTaskIntro task={waitsForPhoto} reader={reader && PROVIDERS[reader].company} onChoose={() => void startPhotoTask(waitsForPhoto)} onSetUp={setUp} />
         ) : isEmpty ? (
-          <ChatStart hasModel={hasModel} recent={chats.slice(0, RECENT_CHATS)} onOpenChat={chat.open} onShowChats={() => router.push('/chats')} onAsk={(question) => ask({ text: question, changes: false })} onPhotoTask={(task) => void startPhotoTask(task)} onSetUp={setUp} />
+          <ChatStart onSuggest={suggest} />
         ) : (
           <MessageList messages={chat.messages} scrollProps={scrollProps} onQuestionTop={setQuestionTop} onRetry={chat.retry} onReview={setReviewId} />
         )}

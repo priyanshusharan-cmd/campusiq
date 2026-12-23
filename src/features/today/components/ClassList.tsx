@@ -48,8 +48,11 @@ export function ClassList({ classes, attendance, today }: ClassListProps) {
           subjectName={marking?.subjectName ?? ''}
           when={marking ? `Today, ${formatTime(marking.startTime)}` : ''}
           current={marking ? today.getStatus(marking.id) : undefined}
-          onSelect={(status) => marking && today.onMark(marking, status)}
-          onClear={() => marking && today.onClear(marking)}
+          onSelect={(status) => {
+            if (!marking) return;
+            if (status) today.onMark(marking, status);
+            else today.onClear(marking);
+          }}
         />
       ) : null}
     </View>

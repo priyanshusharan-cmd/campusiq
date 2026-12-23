@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { WeatherIcon } from '@/components/sky';
-import { Icon, PressableScale, statusLooks, Text } from '@/components/ui';
+import { ButtonLabel, Icon, PressableScale, statusLooks, Text } from '@/components/ui';
 import { formatShortTime, formatTime } from '@/lib/dateUtils';
 import { describeOutlookBriefly, getWeather } from '@/lib/forecast';
 import { MIN_TOUCH, spacing, useTheme } from '@/theme';
@@ -20,7 +20,7 @@ interface ClassRowProps {
 
 /** "Room 203, don't miss it" from whatever is known about the class. */
 function describeClass({ entry, attendance, status, started }: Pick<ClassRowProps, 'entry' | 'attendance' | 'status' | 'started'>): string {
-  const state = status ? statusLooks[status].label.toLowerCase() : started ? 'not marked yet' : attendance ? describeOutlookBriefly(attendance) : '';
+  const state = status ? statusLooks[status].label.toLowerCase() : attendance && !started ? describeOutlookBriefly(attendance) : '';
   const note = [entry.room.trim() || entry.faculty.trim(), state].filter(Boolean).join(', ');
   return note.charAt(0).toUpperCase() + note.slice(1);
 }
@@ -56,9 +56,7 @@ export function ClassRow({ entry, attendance, status, started, onPress, onMark }
           {status ? (
             <Icon name={statusLooks[status].icon} size={24} color={colors[statusLooks[status].color]} />
           ) : (
-            <Text variant="bodySemiBold" tone="accent">
-              Mark
-            </Text>
+            <ButtonLabel>Mark</ButtonLabel>
           )}
         </PressableScale>
       ) : weather ? (

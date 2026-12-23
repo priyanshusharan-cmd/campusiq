@@ -1,6 +1,6 @@
 import { addDays, format } from 'date-fns';
 import { getClassesOnDate, toDateString } from '@/lib/schedule';
-import { useAcademicStore, useAssignmentStore, useAttendanceStore, useExamStore, useProfileStore, useSettingsStore, useSubjectStore, useTimetableStore } from '@/stores';
+import { useAcademicStore, useAttendanceStore, useProfileStore, useSettingsStore, useSubjectStore, useTimetableStore } from '@/stores';
 import type { AssessmentComponent, ClassType, DayOfWeek } from '@/types';
 
 interface DemoSubject {
@@ -95,10 +95,6 @@ export function loadDemoData() {
 
   markPastClasses(today, idOf);
 
-  const { addAssignment } = useAssignmentStore.getState();
-  addAssignment({ title: 'Build a binary search tree', subjectId: idOf('DS'), dueDate: dateIn(3), priority: 'high', notes: 'Sample assignment. Try editing or completing it.' });
-  addAssignment({ title: 'Design a campus database', subjectId: idOf('DB'), dueDate: dateIn(6), priority: 'medium' });
-  useExamStore.getState().addExam({ subjectId: idOf('CN'), type: 'midsem', date: dateIn(8), startTime: '10:00', room: 'Hall A', syllabus: 'Network layers, routing and transport protocols' });
 }
 
 /** Marks every class before today, missing them at each subject's own rate. */

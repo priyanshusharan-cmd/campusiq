@@ -10,7 +10,7 @@ import { toDate, toShown, toStored, type DateTimeFieldProps } from './dateTimeVa
 import { FieldFrame, fieldStyles } from './FieldFrame';
 
 /** Opens the platform's own date or time picker. */
-export function DateTimeField({ mode, label, value, onChange, min, max, ...frame }: DateTimeFieldProps) {
+export function DateTimeField({ mode, label, value, onChange, min, max, isNarrow, ...frame }: DateTimeFieldProps) {
   const { colors, isDark } = useTheme();
   const [open, setOpen] = useState(false);
   const picker = {
@@ -32,7 +32,7 @@ export function DateTimeField({ mode, label, value, onChange, min, max, ...frame
         style={({ pressed }) => [fieldStyles.box, { backgroundColor: pressed ? colors.surfacePressed : colors.surface, borderColor: frame.error ? colors.danger : colors.border }]}
       >
         <Text style={styles.value} tone={value ? 'primary' : 'tertiary'} numberOfLines={1}>
-          {value ? toShown(mode, value) : mode === 'date' ? 'Choose a date' : 'Choose a time'}
+          {value ? toShown(mode, value, isNarrow) : mode === 'date' ? 'Choose a date' : 'Choose a time'}
         </Text>
         <Icon name={mode === 'date' ? 'calendar-outline' : 'time-outline'} size={20} />
       </Pressable>

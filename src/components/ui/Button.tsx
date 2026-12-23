@@ -6,7 +6,7 @@ import { Icon, type IconName } from './Icon';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
 
-type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger';
+type ButtonVariant = 'primary' | 'secondary' | 'danger';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface ButtonProps {
@@ -28,10 +28,9 @@ const NARROW = 360;
 
 const heights: Record<ButtonSize, number> = { sm: 40, md: 48, lg: 52 };
 
-const palette: Record<ButtonVariant, { background: keyof ThemeColors | null; text: keyof ThemeColors }> = {
+const palette: Record<ButtonVariant, { background: keyof ThemeColors; text: keyof ThemeColors }> = {
   primary: { background: 'primary', text: 'onPrimary' },
   secondary: { background: 'primarySoft', text: 'onPrimarySoft' },
-  quiet: { background: null, text: 'primary' },
   danger: { background: 'dangerSoft', text: 'danger' },
 };
 
@@ -41,7 +40,7 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
   const inactive = disabled || loading;
   const { background, text } = palette[variant];
   const textColor = disabled ? colors.textTertiary : colors[text];
-  const backgroundColor = disabled ? colors.surfaceMuted : background ? colors[background] : 'transparent';
+  const backgroundColor = disabled ? colors.surfaceMuted : colors[background];
   const height = heights[size];
 
   return (

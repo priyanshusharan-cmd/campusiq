@@ -42,15 +42,6 @@ test('a damaged file is kept aside and no longer locks the app', async () => {
   assert.equal(saved.size, 0, 'deleting everything also deletes the copy');
 });
 
-test('Home always shows the next exam, however many assignments come first', () => {
-  const { pickNearest } = createLoader()('src/features/today/comingUp.ts');
-  const assignments = ['24', '25', '26', '27', '28'].map((day) => ({ id: `a${day}`, dueDate: `2026-12-${day}` }));
-  const { items, hiddenIn } = pickNearest(assignments, [{ id: 'exam', date: '2026-12-30' }]);
-  assert.deepEqual(items.map(({ value }) => value.id), ['a24', 'a25', 'a26', 'exam']);
-  assert.equal(hiddenIn, 'assignments');
-  assert.equal(pickNearest(assignments.slice(0, 2), []).hiddenIn, undefined);
-});
-
 test('the next semester never overlaps the one before it', () => {
   const { suggestNextDates } = createLoader()('src/features/profile/profileForm.ts');
   for (const [today, semester, lastEnd] of [['2026-12-22', 5, '2027-03-07'], ['2026-12-22', 5, '2026-12-31'], ['2026-06-10', 5, '2026-05-31'], ['2026-12-22', 4, undefined]]) {

@@ -13,10 +13,9 @@ export function MenuContent({ onOpen }: { onOpen: (href: Href) => void }) {
   const { isWide } = useLayout();
   const profile = useProfileStore((s) => s.profile);
   const attendanceTarget = useSettingsStore((s) => s.attendanceTarget);
-  const passingMarks = useSettingsStore((s) => s.passingMarks);
   const details = profile ? [profile.enrollmentNumber, `Semester ${profile.currentSemester}`].filter(Boolean).join(', ') : 'Add your name and college';
 
-  const settingsGroups = getSettingsGroups({ attendanceTarget, passingMarks, version: APP_VERSION });
+  const settingsGroups = getSettingsGroups({ attendanceTarget, version: APP_VERSION });
   const groups = isWide ? settingsGroups : [semesterGroup, ...settingsGroups];
 
   return (

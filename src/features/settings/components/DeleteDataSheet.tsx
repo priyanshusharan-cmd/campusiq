@@ -59,7 +59,7 @@ export function DeleteDataSheet({ visible, onClose, onExport, onDeleted }: Delet
           : null}
       </View>
       <Text variant="small" tone="secondary">
-        An export is a copy to read. CampusIQ can&apos;t load it back in. Files you exported and anything you sent to an AI provider are not affected.
+        To bring your data back later, export a copy first. Files you exported and anything you sent to an AI provider are not affected.
       </Text>
     </Sheet>
   );

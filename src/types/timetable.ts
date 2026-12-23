@@ -17,7 +17,7 @@ export interface TimetableEntry {
 }
 
 /** A day without regular classes. */
-export type DayEvent = 'holiday' | 'exam';
+export type DayEvent = 'holiday';
 
 /** Day events by date, "YYYY-MM-DD". */
 export type DayEvents = Record<string, DayEvent>;

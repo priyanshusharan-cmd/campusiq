@@ -13,7 +13,6 @@ interface DayPickerProps {
   onSelect: (date: string) => void;
 }
 
-const EVENT_LABELS = { holiday: 'Holiday', exam: 'Exam' } as const;
 /** More dots than this go in two rows of four. Screen readers get the exact count. */
 const ONE_ROW = 5;
 const MAX_DOTS = 8;
@@ -38,7 +37,7 @@ export function DayPicker({ days, selected, onSelect }: DayPickerProps) {
             key={date}
             accessibilityRole="radio"
             aria-checked={isSelected}
-            accessibilityLabel={[format(day, 'EEEE d MMMM'), isToday ? 'today' : null, event ? EVENT_LABELS[event] : countClasses(classes.length)].filter(Boolean).join(', ')}
+            accessibilityLabel={[format(day, 'EEEE d MMMM'), isToday ? 'today' : null, event ? statusLooks[event].label : countClasses(classes.length)].filter(Boolean).join(', ')}
             onPress={() => onSelect(date)}
             style={({ pressed }) => [
               styles.day,
@@ -55,7 +54,7 @@ export function DayPicker({ days, selected, onSelect }: DayPickerProps) {
             <View style={[styles.marks, !event && classes.length > ONE_ROW ? styles.twoRows : null]}>
               {event && hasRoomForWord ? (
                 <Text variant="caption" color={isSelected ? text : colors.textSecondary} maxFontSizeMultiplier={1} numberOfLines={1}>
-                  {EVENT_LABELS[event]}
+                  {statusLooks[event].label}
                 </Text>
               ) : event ? (
                 <Icon name={statusLooks[event].icon} size={14} color={quiet} />

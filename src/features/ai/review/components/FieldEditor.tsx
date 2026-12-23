@@ -48,7 +48,7 @@ export function FieldEditor({ field, value, onChange, subjects, savedSubjects }:
       return (
         <View>
           <DateTimeField mode={field.kind} label={label} value={value} onChange={onChange} />
-          {field.optional && value ? <Button label="Clear" variant="quiet" size="sm" onPress={() => onChange('')} style={styles.clear} /> : null}
+          {field.optional && value ? <Button label="Clear" variant="secondary" size="sm" onPress={() => onChange('')} style={styles.clear} /> : null}
         </View>
       );
     case 'subject':
@@ -69,5 +69,5 @@ export function FieldEditor({ field, value, onChange, subjects, savedSubjects }:
 }
 
 const styles = StyleSheet.create({
-  clear: { alignSelf: 'flex-end', marginRight: -16 },
+  clear: { alignSelf: 'flex-end' },
 });

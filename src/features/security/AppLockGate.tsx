@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Image, StyleSheet, View } from 'react-native';
-import { Button, Text } from '@/components/ui';
+import { AppState, StyleSheet, View } from 'react-native';
+import { Button, Logo, Text } from '@/components/ui';
 import * as LocalAuthentication from '@/platform/localAuthentication';
 import { AppLockedContext } from '@/hooks/useAppLocked';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { spacing, useTheme } from '@/theme';
-import logo from '@/assets/images/logo-transparent.png';
 
 /** Resolves to true when the student may see the app. */
 async function unlock(): Promise<boolean> {
@@ -55,12 +54,9 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
   const locked = enabled && !unlocked;
   const lockScreen = (
     <View style={[styles.lock, { backgroundColor: colors.bg }]}>
-      <Image source={logo} style={styles.logo} accessibilityIgnoresInvertColors />
+      <Logo size={96} />
       <Text variant="h2" heading align="center">
         CampusIQ is locked
-      </Text>
-      <Text tone="secondary" align="center">
-        Unlock it to see your classes, attendance and grades.
       </Text>
       <Button label="Unlock" icon="lock-open-outline" onPress={() => void prompt()} style={styles.button} />
     </View>
@@ -81,6 +77,5 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
 const styles = StyleSheet.create({
   app: { flex: 1 },
   lock: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: spacing['3xl'], gap: spacing.sm },
-  logo: { width: 104, height: 104, marginBottom: spacing.md },
   button: { alignSelf: 'center', marginTop: spacing.lg },
 });

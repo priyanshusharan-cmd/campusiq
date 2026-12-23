@@ -7,5 +7,5 @@ import { useRestoreBackup } from '@/features/settings/hooks/useRestoreBackup';
 export function RestoreLink() {
   const router = useRouter();
   const restore = useRestoreBackup(() => router.replace('/(tabs)'));
-  return <Button label="Restore a backup" variant="quiet" size="sm" onPress={() => void restore()} />;
+  return <Button label="Restore a backup" variant="secondary" size="sm" onPress={() => void restore.fromFile()} />;
 }

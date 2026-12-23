@@ -38,10 +38,10 @@ test('a dated extra class happens only on its own date', () => {
   assert.deepEqual(ids(lib.getWeeklyClasses(entries, 0)), ['early', 'late']);
 });
 
-test('holidays, exam days and dates outside the semester have no classes', () => {
+test('holidays and dates outside the semester have no classes', () => {
   const entries = [weekly('monday', 0), extra('extra', MONDAY, '12:00', '13:00')];
   assert.deepEqual(lib.getClassesOnDate(entries, MONDAY, { events: { [MONDAY]: 'holiday' } }), []);
-  assert.deepEqual(lib.getClassesOnDate(entries, MONDAY, { events: { [MONDAY]: 'exam' } }), []);
+  assert.deepEqual(lib.getClassesOnDate(entries, MONDAY, { events: { [MONDAY]: 'holiday' } }), []);
   assert.deepEqual(lib.getClassesOnDate(entries, MONDAY, { semester: { semesterEndDate: '2026-12-20' } }), []);
   assert.deepEqual(lib.getClassesOnDate(entries, MONDAY, { semester: { semesterStartDate: '2026-12-22' } }), []);
   assert.equal(lib.getClassesOnDate(entries, MONDAY, { semester: { semesterStartDate: MONDAY, semesterEndDate: MONDAY } }).length, 2);
@@ -195,24 +195,17 @@ test('getRecentHistory lists the last classes, oldest first', () => {
   const sources = {
     entries: [weekly('monday', 0), weekly('wednesday', 2)],
     records: [mark('2026-12-02', 'present', 'wednesday'), mark('2026-12-07', 'absent', 'monday'), mark('2026-12-09', 'cancelled', 'wednesday')],
-    events: { '2026-12-14': 'holiday', '2026-12-16': 'exam' },
+    events: { '2026-12-14': 'holiday', '2026-12-16': 'holiday' },
     semester,
     now: at(MONDAY, '10:30'),
   };
   const history = (limit, changes) => lib.getRecentHistory('maths', { ...sources, ...changes }, limit).map(({ date, status }) => `${date.slice(-2)} ${status}`);
-  assert.deepEqual(history(10), ['02 present', '07 absent', '09 cancelled', '14 holiday', '16 cancelled', '21 assumed']);
-  assert.deepEqual(history(2), ['16 cancelled', '21 assumed']);
-  assert.deepEqual(history(1, { now: at(MONDAY, '09:30') }), ['16 cancelled']);
+  assert.deepEqual(history(10), ['02 present', '07 absent', '09 cancelled', '14 holiday', '16 holiday', '21 assumed']);
+  assert.deepEqual(history(2), ['16 holiday', '21 assumed']);
+  assert.deepEqual(history(1, { now: at(MONDAY, '09:30') }), ['16 holiday']);
   const markedEarly = [...sources.records, mark(MONDAY, 'present', 'monday')];
   assert.deepEqual(history(1, { now: at(MONDAY, '09:30'), records: markedEarly }), ['21 present']);
   assert.deepEqual(lib.getRecentHistory('maths', sources, 1), [{ date: MONDAY, entryId: 'monday', status: 'assumed' }]);
-});
-
-test('due dates use calendar days', () => {
-  const now = at(MONDAY, '10:00');
-  const urgency = date => lib.getDueUrgency(date, now);
-  assert.deepEqual(['2026-12-20', MONDAY, '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-28', '2026-12-29'].map(urgency),
-    ['danger', 'danger', 'warning', 'warning', 'info', 'info', 'success']);
 });
 
 test('attendance below the target is critical however high it is', () => {
@@ -256,9 +249,6 @@ test('bulk marking covers only the classes held on that date this semester', () 
   useAttendanceStore.getState().markDayAsHoliday(MONDAY);
   assert.deepEqual(marked(), ['monday holiday', 'extra holiday']);
   assert.equal(useTimetableStore.getState().events[MONDAY], 'holiday');
-  useAttendanceStore.getState().markDayAsExam(MONDAY);
-  assert.deepEqual(marked(), ['monday cancelled', 'extra cancelled']);
-  assert.equal(useTimetableStore.getState().events[MONDAY], 'exam');
   useAttendanceStore.getState().markBulkAttendance('2027-01-04', 'present'); // after the semester
   assert.equal(marked().length, 2);
   assert.deepEqual(ids(useTimetableStore.getState().getEntriesForDay(0)), ['monday', 'last-semester']);

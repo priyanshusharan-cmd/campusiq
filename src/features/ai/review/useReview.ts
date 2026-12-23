@@ -31,7 +31,7 @@ const NEW_ROWS: Pick<AcademicActionDraft, 'subjects' | 'classes'> = {
 /** Everything that belongs to a new subject follows when the subject gets another name. */
 function renameSubject(draft: AcademicActionDraft, from: string, to: string): AcademicActionDraft {
   const rename = <Row extends { subject: string }>(rows: readonly Row[]) => rows.map((row) => (row.subject === from ? { ...row, subject: to } : row));
-  return { ...draft, classes: rename(draft.classes), assignments: rename(draft.assignments), exams: rename(draft.exams), attendance: rename(draft.attendance), attendanceRanges: rename(draft.attendanceRanges) };
+  return { ...draft, classes: rename(draft.classes), attendance: rename(draft.attendance), attendanceRanges: rename(draft.attendanceRanges) };
 }
 
 /** The proposal while the student checks it. Every edit is passed on, so nothing is lost by closing the review. */

@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Text } from '@/components/ui';
+import { ButtonLabel, Text } from '@/components/ui';
 import { MIN_TOUCH, spacing, useTheme } from '@/theme';
 
 /** Explains the tick on the bars, and leads to the place where the target is set. */
@@ -15,9 +15,7 @@ export function TargetLegend({ target }: { target?: number }) {
       <Text variant="small" tone="secondary">
         {label}
       </Text>
-      <Text variant="smallSemiBold" tone="accent">
-        Change
-      </Text>
+      <ButtonLabel>Change</ButtonLabel>
     </Pressable>
   );
 }

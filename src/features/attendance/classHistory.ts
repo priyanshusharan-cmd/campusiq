@@ -1,7 +1,7 @@
 import type { DayMark } from '@/components/ui';
 import { compareByStartTime, getClassesOnDate } from '@/lib/schedule';
 import { findClassRecord, getRecentHistory, summarizeSubjectAttendance, type AttendanceSources, type HistoryStatus } from '@/lib/subjectAttendance';
-import type { AttendanceRecord, ClassType, DayEvents, Subject, SubjectAttendance, TimetableEntry } from '@/types';
+import type { AttendanceRecord, ClassType, Subject, SubjectAttendance, TimetableEntry } from '@/types';
 
 /** A class that counts towards a subject, or was called off. */
 export interface PastClass {
@@ -57,18 +57,17 @@ export const matchesFilter = ({ status }: PastClass, filter: HistoryFilter): boo
 /** When a day has several classes, the status a student most needs to see wins. */
 const DAY_PRIORITY: readonly HistoryStatus[] = ['absent', 'cancelled', 'holiday', 'present', 'assumed'];
 
-function getDayMark(statuses: readonly HistoryStatus[], isExamDay: boolean): DayMark {
+function getDayMark(statuses: readonly HistoryStatus[]): DayMark {
   const attended = statuses.some((status) => status === 'present' || status === 'assumed');
   if (attended && statuses.includes('absent')) return 'mixed';
-  if (isExamDay && statuses.every((status) => status === 'cancelled')) return 'exam';
   return DAY_PRIORITY.find((status) => statuses.includes(status)) ?? 'assumed';
 }
 
 /** One mark per date for a calendar. */
-export function getDayMarks(classes: readonly PastClass[], events: DayEvents): Map<string, DayMark> {
+export function getDayMarks(classes: readonly PastClass[]): Map<string, DayMark> {
   const byDate = new Map<string, HistoryStatus[]>();
   for (const { date, status } of classes) byDate.set(date, [...(byDate.get(date) ?? []), status]);
-  return new Map([...byDate].map(([date, statuses]) => [date, getDayMark(statuses, events[date] === 'exam')]));
+  return new Map([...byDate].map(([date, statuses]) => [date, getDayMark(statuses)]));
 }
 
 /** Whether a mark belongs to a theory class or a lab, including marks saved before the class had its current id. */

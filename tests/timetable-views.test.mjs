@@ -54,9 +54,6 @@ test('free time leaves out short breaks and is cut at whole hours', () => {
   assert.deepEqual(layout.getGaps(taken, window), [{ start: 480, end: 540 }, { start: 650, end: 780 }]);
   assert.deepEqual(layout.splitIntoSlots({ start: 650, end: 780 }), [{ start: 650, end: 720 }, { start: 720, end: 780 }]);
   assert.deepEqual(layout.splitIntoSlots({ start: 480, end: 510 }), [{ start: 480, end: 510 }]);
-  assert.equal(layout.nameGap({ start: 720, end: 780 }), 'Lunch');
-  assert.equal(layout.nameGap({ start: 720, end: 900 }), 'Free until 3:00');
-  assert.equal(layout.nameGap({ start: 600, end: 660 }), 'Free until 11:00');
   assert.equal(layout.isFreeAt(595, taken), true);
   assert.equal(layout.isFreeAt(540, taken), false);
 });
@@ -117,7 +114,7 @@ test('an overnight college stays on the same day until it closes', () => {
 
 test('the note joins the room and the outlook, and gives odd times in full', () => {
   const note = (date, changes) => getDay(date, changes).classes.map((item) => schedule.describeClassNote(item, date === TODAY));
-  assert.deepEqual(note(TODAY, { entries: [entry('a', '09:00', '10:00', { room: 'Room 201' }), entry('c', '11:10', '12:00', { room: 'Room 202' })] }), ['Room 201, not marked yet', '11:10 – 12:00, Room 202, can miss 2']);
+  assert.deepEqual(note(TODAY, { entries: [entry('a', '09:00', '10:00', { room: 'Room 201' }), entry('c', '11:10', '12:00', { room: 'Room 202' })] }), ['Room 201', '11:10 – 12:00, Room 202, can miss 2']);
   assert.deepEqual(note('2026-12-29', { entries: [entry('a', '09:00', '10:00', { type: 'lab' })] }), ['Lab, can miss 2']);
 });
 
@@ -139,7 +136,7 @@ test('calendar marks combine the classes of a day, and unmarked ones count as at
   assert.equal(getMark([at('a', 'absent'), at('b', 'absent')]), 'absent');
   assert.equal(getMark([at('a', 'cancelled'), at('b', 'cancelled')]), 'cancelled');
   assert.equal(getMark([at('a', 'cancelled'), at('b', 'present')]), 'present');
-  assert.equal(getMark([at('a', 'present')], { '2026-12-15': 'exam' }), 'exam');
+  assert.equal(getMark([at('a', 'present')], { '2026-12-15': 'holiday' }), 'holiday');
 });
 
 test('marks of an older semester stay out of this one', () => {
@@ -149,20 +146,24 @@ test('marks of an older semester stay out of this one', () => {
 });
 
 test('a day offers only what makes sense for it', () => {
-  const changes = (date, extra) => marks.getDayChanges(marks.summarizeDay(date, sources(extra)), date, NOW);
-  assert.deepEqual(changes(TODAY), ['attended', 'missed', 'holiday', 'exam']);
-  assert.deepEqual(changes('2026-12-29'), ['missed', 'holiday', 'exam']);
-  assert.deepEqual(changes('2026-12-23'), ['holiday', 'exam']);
-  assert.deepEqual(changes(TODAY, { events: { [TODAY]: 'exam' } }), ['attended', 'missed', 'holiday', 'clear']);
+  const choices = (date, extra) => marks.getDayChoices(marks.summarizeDay(date, sources(extra)), date, NOW);
+  assert.deepEqual(choices(TODAY), ['present', 'absent', 'cancelled', 'holiday']);
+  assert.deepEqual(choices('2026-12-29'), ['absent', 'cancelled', 'holiday']);
+  assert.deepEqual(choices('2026-12-23'), ['holiday']);
 });
 
-test('a day says what is saved, and what a change would remove', () => {
+test('a day has a mark of its own only when all its classes share it', () => {
+  const status = (extra) => marks.getDayStatus(marks.summarizeDay(TODAY, sources(extra)));
+  assert.equal(status({ records: [record('a', TODAY, 'present'), record('b', TODAY, 'present')] }), 'present');
+  assert.equal(status({ records: [record('a', TODAY, 'present'), record('b', TODAY, 'absent')] }), undefined);
+  assert.equal(status({ records: [record('a', TODAY, 'present')] }), undefined, 'the other class is not marked');
+  assert.equal(status({ events: { [TODAY]: 'holiday' } }), 'holiday');
+  assert.equal(status({ records: [record('a', TODAY, 'cancelled'), record('b', TODAY, 'cancelled')] }), 'cancelled');
+  assert.equal(status({}), undefined);
+});
+
+test('a day says what is saved', () => {
   const summary = marks.summarizeDay(TODAY, sources({ records: [record('a', TODAY, 'present')] }));
   assert.equal(marks.describeDay(summary, false), '1 attended, 1 not marked.');
-  assert.match(marks.describeLoss(summary, 'missed'), /replaces the mark/);
-  assert.match(marks.describeLoss(summary, 'clear'), /removes the mark\./);
-  const holiday = marks.summarizeDay(TODAY, sources({ events: { [TODAY]: 'holiday' }, records: [record('a', TODAY, 'holiday'), record('b', TODAY, 'holiday')] }));
-  assert.equal(marks.describeLoss(holiday, 'attended'), null);
-  assert.match(marks.describeLoss(holiday, 'clear'), /removes the 2 marks and the holiday/);
   assert.equal(marks.describeDay(marks.summarizeDay('2026-12-23', sources()), false), 'No classes on this day.');
 });

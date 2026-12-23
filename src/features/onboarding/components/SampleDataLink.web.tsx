@@ -10,5 +10,5 @@ export function SampleDataLink() {
     loadDemoData();
     router.replace('/(tabs)');
   };
-  return <Button label="Try sample data" variant="quiet" size="sm" onPress={open} />;
+  return <Button label="Try sample data" variant="secondary" size="sm" onPress={open} />;
 }

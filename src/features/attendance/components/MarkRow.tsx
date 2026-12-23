@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, Text } from '@/components/ui';
+import { Text } from '@/components/ui';
 import { StatusChoices, type StatusChoice } from '@/components/ui/StatusChoices';
 import { formatShortTime, formatTime } from '@/lib/dateUtils';
 import { spacing } from '@/theme';
@@ -26,14 +26,11 @@ export function MarkRow({ entry, hasStarted, status, onChange }: MarkRowProps) {
   const details = (time: string) => [time, entry.type === 'lab' ? 'lab' : null, entry.room].filter(Boolean).join(', ');
   return (
     <View style={styles.row}>
-      <View style={styles.header}>
-        <View accessible accessibilityLabel={`${entry.subjectName}, ${details(formatTime(entry.startTime))}`} style={styles.text}>
-          <Text variant="bodySemiBold">{entry.subjectName}</Text>
-          <Text variant="small" tone="secondary">
-            {details(formatShortTime(entry.startTime))}
-          </Text>
-        </View>
-        {status ? <Button label="Remove mark" variant="quiet" size="sm" accessibilityHint={`Removes the mark of ${entry.subjectName}`} onPress={() => onChange(undefined)} style={styles.clear} /> : null}
+      <View accessible accessibilityLabel={`${entry.subjectName}, ${details(formatTime(entry.startTime))}`}>
+        <Text variant="bodySemiBold">{entry.subjectName}</Text>
+        <Text variant="small" tone="secondary">
+          {details(formatShortTime(entry.startTime))}
+        </Text>
       </View>
       <StatusChoices choices={hasStarted ? HAPPENED : PLANNED} current={status} onSelect={onChange} />
     </View>
@@ -42,8 +39,4 @@ export function MarkRow({ entry, hasStarted, status, onChange }: MarkRowProps) {
 
 const styles = StyleSheet.create({
   row: { gap: spacing.sm, paddingBottom: spacing.xs },
-  header: { flexDirection: 'row', alignItems: 'center', minHeight: 41 },
-  text: { flex: 1, minWidth: 0 },
-  /** The label ends where the buttons below it do. */
-  clear: { marginRight: -spacing.lg },
 });

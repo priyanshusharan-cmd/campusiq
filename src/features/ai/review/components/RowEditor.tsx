@@ -74,7 +74,7 @@ export function RowEditor({ review, row, title, problem, onDone, onCancel }: Row
           <Button label="Done" block onPress={finish} />
           <Button
             label="Don't include this"
-            variant="quiet"
+            variant="danger"
             block
             onPress={() => {
               review.removeRow(section, index);

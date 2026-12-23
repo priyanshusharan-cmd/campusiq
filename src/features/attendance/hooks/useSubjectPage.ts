@@ -19,7 +19,7 @@ export function useSubjectPage(subject: Subject) {
     return {
       attendance,
       pastClasses,
-      dayMarks: getDayMarks(pastClasses, sources.events),
+      dayMarks: getDayMarks(pastClasses),
       recovery: forecastRecovery(attendance, sources),
       byType: splitTheoryAndLab(subject, defaultTarget, sources),
     };

@@ -18,7 +18,5 @@ export const askTab: Destination = { label: 'Ask', href: '/campus-ai', icon: 'ch
 export const secondaryDestinations: readonly Destination[] = [
   { label: 'Subjects', href: '/academics/subjects', icon: 'book-outline', activeIcon: 'book' },
   { label: 'Classes', href: '/academics/classes', icon: 'albums-outline', activeIcon: 'albums' },
-  { label: 'Assignments', href: '/assignments', icon: 'document-text-outline', activeIcon: 'document-text' },
-  { label: 'Exams', href: '/exams', icon: 'ribbon-outline', activeIcon: 'ribbon' },
   { label: 'Analytics', href: '/analytics', icon: 'trending-up-outline', activeIcon: 'trending-up' },
 ];

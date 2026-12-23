@@ -1,16 +1,14 @@
-import { useLayoutEffect, useRef } from 'react';
-import type { NativeSyntheticEvent, TextInput, TextInputKeyPressEventData } from 'react-native';
+import { useLayoutEffect, type RefObject } from 'react';
+import type { NativeSyntheticEvent, TextInput, TextInputKeyPressEventData, TextInputProps } from 'react-native';
 
 /** In the browser Enter sends, Shift and Enter starts a new line, and the field has to be told to grow. */
-export function useComposerInput(text: string, onSend: () => void) {
-  const ref = useRef<TextInput>(null);
-
+export function useComposerInput(field: RefObject<TextInput | null>, text: string, onSend: () => void): Pick<TextInputProps, 'onKeyPress'> {
   useLayoutEffect(() => {
-    const field: unknown = ref.current;
-    if (!(field instanceof HTMLTextAreaElement)) return;
-    field.style.height = 'auto';
-    field.style.height = `${field.scrollHeight}px`;
-  }, [text]);
+    const area: unknown = field.current;
+    if (!(area instanceof HTMLTextAreaElement)) return;
+    area.style.setProperty('height', 'auto');
+    area.style.setProperty('height', `${area.scrollHeight}px`);
+  }, [field, text]);
 
   const onKeyPress = (event: NativeSyntheticEvent<TextInputKeyPressEventData>) => {
     const { nativeEvent } = event;
@@ -21,5 +19,5 @@ export function useComposerInput(text: string, onSend: () => void) {
     onSend();
   };
 
-  return { ref, onKeyPress };
+  return { onKeyPress };
 }

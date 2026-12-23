@@ -53,7 +53,7 @@ export function DayTimeline({ day, collegeHours, now, onPressClass, onPressFree 
         <DaylightRail window={span.window} height={height} />
       </View>
       <View style={styles.blocks}>
-        <FreeSlots taken={placed} window={span.window} scale={scale} onPress={onPressFree} labels={{ now: span.now }} />
+        <FreeSlots taken={placed} window={span.window} scale={scale} onPress={onPressFree} />
         {placed.map(({ item, start, end, lane, lanes }) => (
           <View key={item.entry.id} style={[styles.place, { top: place(start) + BLOCK_INSET, left: `${(lane / lanes) * 100}%`, width: `${100 / lanes}%`, paddingRight: lane < lanes - 1 ? LANE_GAP : 0 }]}>
             <ClassBlock item={item} isToday={day.isToday} height={(end - start) * scale - BLOCK_INSET * 2} isNarrow={lanes > 1} onPress={() => onPressClass(item)} />
