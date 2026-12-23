@@ -1,4 +1,4 @@
-import { isRealDate } from '@/features/create/routeParams';
+import { isRealDate } from '@/lib/routeParams';
 import type { Assignment, ID, Priority } from '@/types';
 
 export interface AssignmentDraft {

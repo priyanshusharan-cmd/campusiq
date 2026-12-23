@@ -2,8 +2,8 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Button, Sheet, showToast, Text } from '@/components/ui';
 import { toDateString } from '@/lib/schedule';
-import { useAcademicStore, useSubjectsForSemester } from '@/stores';
-import { suggestSemesterDates, validateSemesterDates, type ProfileErrors, type SemesterDates } from '../profileForm';
+import { useAcademicStore, useProfileStore, useSubjectsForSemester } from '@/stores';
+import { suggestNextDates, validateSemesterDates, type ProfileErrors, type SemesterDates } from '../profileForm';
 import { describeMissingResults, findSemesterDates, startSemester } from '../semesters';
 import { SemesterDateFields } from './SemesterDateFields';
 
@@ -18,6 +18,7 @@ interface FinishSemesterSheetProps {
 export function FinishSemesterSheet({ visible, onClose, semester }: FinishSemesterSheetProps) {
   const router = useRouter();
   const next = semester + 1;
+  const semesterEnd = useProfileStore((s) => s.profile?.semesterEndDate);
   const semesters = useAcademicStore((s) => s.semesters);
   const subjects = useSubjectsForSemester(semester);
   const [edited, setEdited] = useState<Partial<SemesterDates>>({});
@@ -26,7 +27,7 @@ export function FinishSemesterSheet({ visible, onClose, semester }: FinishSemest
 
   const results = semesters.find(({ number }) => number === semester);
   const missing = describeMissingResults(results, subjects);
-  const dates = { ...(findSemesterDates(semesters, next) ?? suggestSemesterDates(toDateString(new Date()), next)), ...edited };
+  const dates = { ...(findSemesterDates(semesters, next) ?? suggestNextDates(toDateString(new Date()), next, semesterEnd)), ...edited };
 
   if (missing && !resultsLater) {
     return (
@@ -58,9 +59,9 @@ export function FinishSemesterSheet({ visible, onClose, semester }: FinishSemest
     const found = validateSemesterDates(dates);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    startSemester(next, dates);
+    const undo = startSemester(next, dates);
     onClose();
-    showToast(`Semester ${next} started`, { label: 'Add subjects', onPress: () => router.push('/academics/subjects') });
+    showToast(`Semester ${next} started`, { label: 'Undo', onPress: undo });
   };
 
   return (

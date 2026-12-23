@@ -1,6 +1,6 @@
 import { useAcademicStore, useAssignmentStore, useAttendanceStore, useExamStore, useTimetableStore } from '@/stores';
 import type { Subject } from '@/types';
-import { describeSubjectData } from './subjectData';
+import { describeSubjectData } from '@/lib/subjectData';
 
 /** What deleting these subjects would also delete right now, as a list in words. */
 export function describeSavedData(subjects: readonly Subject[]): string {

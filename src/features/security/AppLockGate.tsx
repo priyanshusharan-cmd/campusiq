@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Image, StyleSheet, View } from 'react-native';
 import { Button, Text } from '@/components/ui';
 import * as LocalAuthentication from '@/platform/localAuthentication';
+import { AppLockedContext } from '@/hooks/useAppLocked';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { spacing, useTheme } from '@/theme';
 import logo from '@/assets/images/logo-transparent.png';
@@ -24,13 +25,20 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
   const { colors } = useTheme();
   const enabled = useSettingsStore((s) => s.appLockEnabled);
   const [unlocked, setUnlocked] = useState(!enabled);
+  // Not shown before the first unlock. Afterwards it stays mounted, so unsaved work survives the lock.
+  const [wasUnlocked, setWasUnlocked] = useState(!enabled);
   const prompting = useRef(false);
 
   const prompt = useCallback(async () => {
     if (prompting.current) return;
     prompting.current = true;
-    if (await unlock()) setUnlocked(true);
-    prompting.current = false;
+    try {
+      if (!(await unlock())) return;
+      setUnlocked(true);
+      setWasUnlocked(true);
+    } finally {
+      prompting.current = false;
+    }
   }, []);
 
   useEffect(() => {
@@ -44,8 +52,8 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
     return () => subscription.remove();
   }, [enabled, prompt, unlocked]);
 
-  if (!enabled || unlocked) return <>{children}</>;
-  return (
+  const locked = enabled && !unlocked;
+  const lockScreen = (
     <View style={[styles.lock, { backgroundColor: colors.bg }]}>
       <Image source={logo} style={styles.logo} accessibilityIgnoresInvertColors />
       <Text variant="h2" heading align="center">
@@ -57,10 +65,22 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
       <Button label="Unlock" icon="lock-open-outline" onPress={() => void prompt()} style={styles.button} />
     </View>
   );
+
+  return (
+    <AppLockedContext value={locked}>
+      {wasUnlocked || !enabled ? (
+        <View style={styles.app} aria-hidden={locked} importantForAccessibility={locked ? 'no-hide-descendants' : 'auto'} pointerEvents={locked ? 'none' : 'auto'}>
+          {children}
+        </View>
+      ) : null}
+      {locked ? lockScreen : null}
+    </AppLockedContext>
+  );
 }
 
 const styles = StyleSheet.create({
-  lock: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing['3xl'], gap: spacing.sm },
+  app: { flex: 1 },
+  lock: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: spacing['3xl'], gap: spacing.sm },
   logo: { width: 104, height: 104, marginBottom: spacing.md },
   button: { alignSelf: 'center', marginTop: spacing.lg },
 });

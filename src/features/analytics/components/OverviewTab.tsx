@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { Section, StatRow } from '@/components/ui';
 import { SgpaTrend } from '@/features/academics/components/SgpaTrend';
-import { TwoColumns } from '@/features/academics/components/TwoColumns';
+import { TwoColumns } from '@/components/ui/TwoColumns';
 import { formatPercent } from '@/lib/percent';
 import { useLayout } from '@/hooks/useLayout';
 import { formatProjectedSgpa } from '@/lib/sgpaProjection';

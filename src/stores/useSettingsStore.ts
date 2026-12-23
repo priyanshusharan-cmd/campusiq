@@ -7,6 +7,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import type { ThemeMode } from '@/theme';
 import type { WebLayoutMode } from '@/platform/webLayout';
 import { DEFAULTS } from '@/constants';
+import { DEFAULT_AI_PROVIDERS, restoreProviders, type AiProviderChoice } from '@/lib/aiProviders';
 import { zustandStorage } from './storage';
 
 // ─── Grading Config Types ──────────────────────────────────────────────────────
@@ -94,9 +95,10 @@ interface SettingsState {
   maxLabMarks: number;
 
   appLockEnabled: boolean;
-  cloudAiEnabled: boolean;
-  useOfflineAIFallback: boolean;
-  aiOfflineMode: boolean;
+  /** Who answers for the assistant, in the order they are asked. */
+  aiProviders: AiProviderChoice[];
+  /** The model picked for a provider that offers several. */
+  aiModels: Partial<Record<'claude' | 'openai', string>>;
   macOllamaUrl: string;
   basicOfflineHelp: boolean;
 
@@ -112,8 +114,6 @@ interface SettingsState {
   toggleClassReminders: () => void;
   toggleWeeklyDigest: () => void;
   toggleAppLock: () => void;
-  toggleCloudAiEnabled: () => void;
-  toggleOfflineAIFallback: () => void;
   updateStreak: (todayStr: string) => void;
   setReminderMinutes: (minutes: number) => void;
   setTargetCGPA: (target: number) => void;
@@ -123,9 +123,9 @@ interface SettingsState {
   setTheoryConfig: (config: TheoryGradingConfig) => void;
   setPracticalConfig: (config: PracticalGradingConfig) => void;
   setMacOllamaUrl: (url: string) => void;
-  setAiMode: (mode: 'automatic' | 'google' | 'mac' | 'offline') => void;
+  setAiProviders: (providers: AiProviderChoice[]) => void;
+  setAiModel: (provider: 'claude' | 'openai', model: string) => void;
   toggleBasicOfflineHelp: () => void;
-  setAiOfflineMode: (offline: boolean) => void;
   resetSettings: () => void;
 }
 
@@ -150,7 +150,7 @@ const initialState = {
   targetCGPA: 0,
   targetSemester: 8,
   goalMotivation: '',
-  passingMarks: 40,
+  passingMarks: DEFAULTS.passingMarks,
 
   // Theory defaults (your college: 3 CIEs for 20, best 2, AAT 10, internal 50, external 50)
   cieCount: 3,
@@ -175,9 +175,8 @@ const initialState = {
   maxLabMarks: 0,
   
   appLockEnabled: false,
-  cloudAiEnabled: true,
-  useOfflineAIFallback: true,
-  aiOfflineMode: false,
+  aiProviders: [...DEFAULT_AI_PROVIDERS],
+  aiModels: {},
   basicOfflineHelp: true,
 
   ...aiDefaults,
@@ -211,10 +210,6 @@ export const useSettingsStore = create<SettingsState>()(
       toggleWeeklyDigest: () => set((s) => ({ weeklyDigest: !s.weeklyDigest })),
       
       toggleAppLock: () => set((s) => ({ appLockEnabled: !s.appLockEnabled })),
-
-      toggleCloudAiEnabled: () => set((s) => ({ cloudAiEnabled: !s.cloudAiEnabled })),
-
-      toggleOfflineAIFallback: () => set((s) => ({ useOfflineAIFallback: !s.useOfflineAIFallback })),
 
 
       setReminderMinutes: (minutes) => set({ reminderMinutesBefore: minutes }),
@@ -265,23 +260,19 @@ export const useSettingsStore = create<SettingsState>()(
         labMaxExternalMarks: Math.max(1, config.labMaxExternalMarks),
       }),
 
-      setMacOllamaUrl: (url) => set({ macOllamaUrl: url.trim().replace(/\/+$/, ''), aiOfflineMode: false }),
-      setAiMode: (mode) => set(s => ({
-        cloudAiEnabled: mode === 'google' || mode === 'automatic',
-        useOfflineAIFallback: mode === 'mac' || mode === 'automatic',
-        basicOfflineHelp: mode === 'offline' ? true : s.basicOfflineHelp,
-        aiOfflineMode: mode === 'offline',
-      })),
+      setMacOllamaUrl: (url) => set({ macOllamaUrl: url.trim().replace(/\/+$/, '') }),
+      setAiProviders: (aiProviders) => set({ aiProviders }),
+      setAiModel: (provider, model) => set((s) => ({ aiModels: { ...s.aiModels, [provider]: model } })),
       toggleBasicOfflineHelp: () => set(s => ({ basicOfflineHelp: !s.basicOfflineHelp })),
-      setAiOfflineMode: (offline) => set({ aiOfflineMode: offline }),
     }),
     {
       name: 'settings-storage',
-      version: 3,
+      version: 4,
       migrate: (persisted) => {
         const saved = (persisted ?? {}) as Record<string, unknown>;
         return { ...initialState, ...Object.fromEntries(Object.keys(initialState)
           .filter(key => key in saved).map(key => [key, saved[key]])),
+          aiProviders: restoreProviders(saved),
           basicOfflineHelp: saved.basicOfflineHelp ?? saved.useOfflineAIFallback ?? true } as SettingsState;
       },
       // Keep recognized preferences only; old client-side provider keys are discarded.
@@ -289,7 +280,7 @@ export const useSettingsStore = create<SettingsState>()(
         const saved = (persisted ?? {}) as Record<string, unknown>;
         const preferences = Object.fromEntries(Object.keys(initialState)
           .filter(key => key in saved).map(key => [key, saved[key]]));
-        return { ...current, ...preferences };
+        return { ...current, ...preferences, aiProviders: restoreProviders(saved) };
       },
       storage: createJSONStorage(() => zustandStorage),
     }

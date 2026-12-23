@@ -1,4 +1,4 @@
-import { countOf } from '@/features/subjects/subjectData';
+import { countOf } from '@/lib/subjectData';
 import { summarizeScorecard } from '@/lib/scorecardRows';
 import type { GradeScheme } from '@/types';
 import type { GradeText } from './gradeWords';

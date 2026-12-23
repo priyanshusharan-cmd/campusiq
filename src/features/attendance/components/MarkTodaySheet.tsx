@@ -4,7 +4,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, EmptyState, Sheet, Text } from '@/components/ui';
 import { describeDay } from '@/features/today/dayHeadline';
-import { useUpcomingDay } from '@/features/today/hooks/useUpcomingDay';
+import { useUpcomingDay } from '@/hooks/useUpcomingDay';
 import { formatShortTime } from '@/lib/dateUtils';
 import { timeToMinutes, toDateString } from '@/lib/schedule';
 import { useCurrentMinute, useTimetableStore, useTodayClasses } from '@/stores';

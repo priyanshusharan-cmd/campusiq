@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type Styl
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLayout } from '@/hooks/useLayout';
 import { useTopInset } from '@/hooks/useTopInset';
-import { layout, spacing, useTheme } from '@/theme';
+import { layout, MIN_TOUCH, spacing, useTheme } from '@/theme';
 import { IconButton } from './IconButton';
 import { Text } from './Text';
 
@@ -24,11 +24,13 @@ interface ScreenProps {
   /** Turn off when the screen brings its own list or scroll view. */
   scroll?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
+  /** The bottom bar is below this screen and already keeps clear of the edge of the phone. */
+  isTab?: boolean;
   children: React.ReactNode;
 }
 
 /** The frame of every screen: safe areas, title, scrolling, keyboard and desktop width. */
-export function Screen({ title, subtitle, back = true, onBack, actions, footer, width = 'reading', scroll = true, contentStyle, children }: ScreenProps) {
+export function Screen({ title, subtitle, back = true, onBack, actions, footer, width = 'reading', scroll = true, isTab = false, contentStyle, children }: ScreenProps) {
   const { colors } = useTheme();
   const { isWide } = useLayout();
   const insets = useSafeAreaInsets();
@@ -73,7 +75,7 @@ export function Screen({ title, subtitle, back = true, onBack, actions, footer, 
         </>
       )}
       {footer ? (
-        <View style={[styles.footer, { backgroundColor: colors.surface, borderTopColor: colors.divider, paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
+        <View style={[styles.footer, { backgroundColor: colors.surface, borderTopColor: colors.divider, paddingBottom: isTab ? spacing.md : Math.max(insets.bottom, spacing.md) }]}>
           <View style={[column, styles.footerContent, { paddingHorizontal: isWide ? spacing['2xl'] : layout.gutter }]}>{footer}</View>
         </View>
       ) : null}
@@ -84,11 +86,12 @@ export function Screen({ title, subtitle, back = true, onBack, actions, footer, 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   column: { width: '100%', alignSelf: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.md, paddingBottom: spacing.lg },
+  header: { flexDirection: 'row', alignItems: 'flex-start', flexWrap: 'wrap', columnGap: spacing.sm, rowGap: spacing.md, paddingBottom: spacing.lg },
   back: { marginLeft: -4 },
   // Wide enough for the longest one-word title, so actions wrap below it instead of breaking the word.
-  titles: { flex: 1, minWidth: 164, gap: 2 },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  // The first line is centred on the back button and the actions, however many lines follow.
+  titles: { flex: 1, minWidth: 160, gap: 2, paddingTop: (MIN_TOUCH - 38) / 2 },
+  actions: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH, gap: spacing.sm },
   content: { gap: spacing['2xl'] },
   footer: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.md },
   footerContent: { gap: spacing.sm },

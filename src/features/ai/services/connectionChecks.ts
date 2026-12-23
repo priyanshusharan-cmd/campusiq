@@ -1,43 +1,60 @@
-import { CLOUD_MODEL, LOCAL_MODEL } from './aiService';
+import type { KeyProvider } from '@/platform/aiKeys';
+import { MODELS, PROVIDERS } from '../providers/catalog';
+import { CLAUDE_MESSAGES_URL, getClaudeHeaders, getClaudeModelUrl } from '../providers/claude';
+import { LOCAL_MODEL, normalizeAddress } from '../providers/computer';
+import { GEMMA_MODELS, getGoogleHeaders, getGoogleModelUrl } from '../providers/google';
+import { getOpenAiHeaders, getOpenAiModelUrl, OPENAI_RESPONSES_URL } from '../providers/openai';
+import { explainProblem, ProviderError } from '../providers/problems';
 
-export function normalizeMacAddress(value: string): string {
-  const input = value.trim();
-  if (!input) throw new Error('Enter your Mac’s Wi-Fi address first.');
-  const url = new URL(input.includes('://') ? input : `http://${input}`);
-  const local = /^(localhost|127\.0\.0\.1|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[a-z0-9-]+\.local)$/i.test(url.hostname);
-  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && local)) throw new Error('Use a private Wi-Fi address or a trusted HTTPS address.');
-  if (url.username || url.password || url.search || url.hash || url.pathname !== '/') throw new Error('Enter the address only, without a path, password, or query.');
-  if (!url.port && url.protocol === 'http:') url.port = '11434';
-  return url.origin;
-}
+const TIMEOUT = 20_000;
 
-async function readResponse(url: string, options: RequestInit) {
+async function requestJson(url: string, headers?: Record<string, string>, body?: unknown): Promise<unknown> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20000);
+  const timer = setTimeout(() => controller.abort(), TIMEOUT);
   try {
-    const response = await fetch(url, { ...options, signal: controller.signal });
-    if (!response.ok) {
-      if (response.status === 429) throw new Error('Free quota reached. Try later or switch to your Mac.');
-      if ([400, 401, 403].includes(response.status)) throw new Error('Access was refused. Check your API key and project access.');
-      throw new Error(`Connection returned HTTP ${response.status}. Try again shortly.`);
-    }
-    return response.json();
-  } finally { clearTimeout(timer); }
+    const response = await fetch(url, { method: body ? 'POST' : 'GET', headers: body ? { ...headers, 'Content-Type': 'application/json' } : headers, body: body ? JSON.stringify(body) : undefined, signal: controller.signal });
+    if (!response.ok) throw new ProviderError(response.status, await response.text().catch(() => ''));
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
-export async function checkGoogleConnection(apiKey: string): Promise<string> {
-  if (!apiKey) throw new Error('Add your Google AI Studio API key first.');
-  const data = await readResponse(`https://generativelanguage.googleapis.com/v1beta/models/${CLOUD_MODEL}:generateContent`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-    body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply with OK.' }] }], generationConfig: { maxOutputTokens: 32, thinkingConfig: { thinkingLevel: 'minimal' } } }),
+const LOOKUPS: Record<KeyProvider, (key: string, model?: string) => [url: string, headers: Record<string, string>]> = {
+  google: (key) => [getGoogleModelUrl(GEMMA_MODELS[0]), getGoogleHeaders(key)],
+  claude: (key, model = '') => [getClaudeModelUrl(model), getClaudeHeaders(key)],
+  openai: (key, model = '') => [getOpenAiModelUrl(model), getOpenAiHeaders(key)],
+};
+
+/** One word to the cheapest model. Only an answer shows that an account has credit, and this one costs next to nothing. */
+const GREETINGS: Partial<Record<KeyProvider, { url: string; body: unknown }>> = {
+  claude: { url: CLAUDE_MESSAGES_URL, body: { model: MODELS.claude[2].value, max_tokens: 1, messages: [{ role: 'user', content: 'Hi' }] } },
+  openai: { url: OPENAI_RESPONSES_URL, body: { model: MODELS.openai[2].value, max_output_tokens: 16, store: false, input: 'Hi' } },
+};
+
+/** Looks up the model with the key, which costs nothing. Providers that charge are also asked for one word. */
+export async function checkKey(provider: KeyProvider, key: string, model?: string): Promise<string> {
+  const { name } = PROVIDERS[provider];
+  try {
+    const [url, headers] = LOOKUPS[provider](key, model);
+    await requestJson(url, headers);
+    const greeting = GREETINGS[provider];
+    if (greeting) await requestJson(greeting.url, headers, greeting.body);
+  } catch (error) {
+    throw new Error(explainProblem(provider, error));
+  }
+  return `Connected. ${name} is ready to answer.`;
+}
+
+const hasModels = (data: unknown): data is { models: { name?: string; model?: string }[] } => typeof data === 'object' && data !== null && 'models' in data && Array.isArray(data.models);
+
+/** Reads the list of installed models, without generating anything. */
+export async function checkComputer(address: string): Promise<string> {
+  const url = `${normalizeAddress(address)}/api/tags`;
+  const data = await requestJson(url).catch(() => {
+    throw new Error("This address doesn't answer. Check that Ollama is running and that both devices use the same Wi-Fi.");
   });
-  if (!data.candidates?.[0]?.content?.parts?.some((part: { text?: string; thought?: boolean }) => !part.thought && part.text?.trim())) throw new Error('Google responded without an answer. Try again shortly.');
-  return 'Google returned a real Gemma response to a short text test. This does not verify image requests or app changes; Google can still fail on a later request.';
-}
-
-export async function checkMacConnection(address: string): Promise<string> {
-  const data = await readResponse(`${normalizeMacAddress(address)}/api/tags`, { method: 'GET' });
-  if (!Array.isArray(data.models)) throw new Error('This address did not return an Ollama model list.');
-  if (!data.models.some((model: { name?: string; model?: string }) => model.name === LOCAL_MODEL || model.model === LOCAL_MODEL)) throw new Error(`Ollama is reachable, but ${LOCAL_MODEL} is not installed.`);
-  return 'Ollama is reachable and Gemma is installed. No answer was generated.';
+  if (!hasModels(data)) throw new Error('Something answers at this address, but it is not Ollama.');
+  if (!data.models.some(({ name, model }) => name === LOCAL_MODEL || model === LOCAL_MODEL)) throw new Error(`Ollama is running, but ${LOCAL_MODEL} is not installed.`);
+  return 'Connected. Gemma is installed on your computer.';
 }

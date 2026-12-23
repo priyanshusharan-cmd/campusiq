@@ -31,7 +31,7 @@ export function GradeSheet({ row, onChange, onRemove, onClose }: GradeSheetProps
     >
       {row ? (
         <View style={styles.fields}>
-          <TextInput label="Grade" placeholder="A+" value={row.letter} onChangeText={(letter) => onChange({ ...row, letter })} maxLength={LONGEST_GRADE} autoCapitalize="characters" autoCorrect={false} />
+          <TextInput label="Grade" placeholder="Enter grade" value={row.letter} onChangeText={(letter) => onChange({ ...row, letter })} maxLength={LONGEST_GRADE} autoCapitalize="characters" autoCorrect={false} />
           <NumberField label="Grade points" value={row.points} onChange={(points) => onChange({ ...row, points })} max={MAX_POINTS} decimals={1} />
           <NumberField label="Starts at" suffix="marks" hint="Out of 100." value={row.minMarks} onChange={(minMarks) => onChange({ ...row, minMarks })} max={100} decimals={2} />
         </View>

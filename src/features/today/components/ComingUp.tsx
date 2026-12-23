@@ -1,8 +1,11 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { ListRow, RowGroup, Section } from '@/components/ui';
-import { formatDate, formatTime, getDueUrgency } from '@/lib/dateUtils';
-import { getExamTypeLabel, type Assignment, type Exam, type Subject } from '@/types';
+import { describeAssignment } from '@/features/assignments/assignmentList';
+import { describeExam } from '@/features/exams/examList';
+import { useCurrentMinute } from '@/stores';
+import type { Assignment, Exam, Subject } from '@/types';
+import { pickNearest } from '../comingUp';
 
 interface ComingUpProps {
   assignments: readonly Assignment[];
@@ -10,42 +13,24 @@ interface ComingUpProps {
   subjects: readonly Subject[];
 }
 
-const MAX_ITEMS = 3;
-
 /** The nearest deadlines and exams together, soonest first. */
 export function ComingUp({ assignments, exams, subjects }: ComingUpProps) {
   const router = useRouter();
-  const subjectName = (id: string) => subjects.find((subject) => subject.id === id)?.name ?? '';
-  const items = [
-    ...assignments.map((item) => ({
-      key: item.id,
-      date: item.dueDate,
-      icon: 'document-text-outline' as const,
-      title: item.title,
-      subtitle: subjectName(item.subjectId),
-      value: formatDate(item.dueDate),
-      urgent: getDueUrgency(item.dueDate) === 'danger',
-      onPress: () => router.push('/assignments'),
-    })),
-    ...exams.map((item) => ({
-      key: item.id,
-      date: item.date,
-      icon: 'ribbon-outline' as const,
-      title: `${subjectName(item.subjectId)} ${getExamTypeLabel(item.type).toLowerCase()}`.trim(),
-      subtitle: [item.startTime ? formatTime(item.startTime) : null, item.room].filter(Boolean).join(', '),
-      value: formatDate(item.date),
-      urgent: false,
-      onPress: () => router.push('/exams'),
-    })),
-  ].sort((a, b) => a.date.localeCompare(b.date));
+  const now = useCurrentMinute();
+  const { items, hiddenIn } = pickNearest(assignments, exams);
+  const findSubject = (id: string) => subjects.find((subject) => subject.id === id);
   if (items.length === 0) return null;
 
   return (
-    <Section title="Coming up">
+    <Section title="Coming up" action={hiddenIn ? { label: 'See all', onPress: () => router.push(`/${hiddenIn}`) } : undefined}>
       <RowGroup>
-        {items.slice(0, MAX_ITEMS).map(({ key, date: _date, urgent, ...row }) => (
-          <ListRow key={key} {...row} subtitleTone={urgent ? 'danger' : 'secondary'} />
-        ))}
+        {items.map((item) => {
+          const subject = findSubject(item.value.subjectId);
+          if (!subject) return null;
+          if (item.kind === 'exams') return <ListRow key={item.value.id} icon="ribbon-outline" title={subject.name} subtitle={describeExam(item.value)} onPress={() => router.push('/exams')} />;
+          const { text, isUrgent } = describeAssignment({ assignment: item.value, subject }, now);
+          return <ListRow key={item.value.id} icon="document-text-outline" title={item.value.title} subtitle={text} subtitleTone={isUrgent ? 'danger' : 'secondary'} onPress={() => router.push('/assignments')} />;
+        })}
       </RowGroup>
     </Section>
   );

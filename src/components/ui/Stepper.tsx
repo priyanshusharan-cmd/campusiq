@@ -29,11 +29,11 @@ export function Stepper({ label, value, onChange, min = 0, max = Number.MAX_SAFE
 
   return (
     <View style={[styles.stepper, { backgroundColor: colors.surfaceMuted }]} accessibilityLabel={`${label}: ${format(value)}`}>
-      <IconButton icon="remove" label={`Fewer ${label}`} onPress={() => change(-1)} disabled={value <= min} style={{ backgroundColor: colors.surface }} />
+      <IconButton icon="remove" label={`Lower ${label}`} onPress={() => change(-1)} disabled={value <= min} style={{ backgroundColor: colors.raised }} />
       <Text variant="stat" tabular align="center" style={styles.value} accessibilityLiveRegion="polite">
         {format(value)}
       </Text>
-      <IconButton icon="add" label={`More ${label}`} onPress={() => change(1)} disabled={value >= max} style={{ backgroundColor: colors.surface }} />
+      <IconButton icon="add" label={`Raise ${label}`} onPress={() => change(1)} disabled={value >= max} style={{ backgroundColor: colors.raised }} />
     </View>
   );
 }

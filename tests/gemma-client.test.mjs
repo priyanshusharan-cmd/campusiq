@@ -3,40 +3,60 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
+import { streamed } from './support/aiStreams.mjs';
 import { createLoader } from './support/loadTs.mjs';
 
-const colors = createLoader()('src/theme/colors.ts');
+const real = createLoader();
+/** Rules without a store or a device behind them, so there is no reason to replace them. */
+const isPure = name => /^@\/(lib|constants|theme\/colors|features\/classes\/classChange)(\/|$)/.test(name);
+
 function load(path, dependencies, globals = {}) {
   const source = ts.transpileModule(readFileSync(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   const exports = {};
-  vm.runInNewContext(source, { exports, require: name => { if (!(name in dependencies)) throw new Error(`Unexpected import: ${name}`); return dependencies[name]; }, Error, URL, AbortController, setTimeout, clearTimeout, ...globals });
+  vm.runInNewContext(source, { exports, require: name => { if (name in dependencies) return dependencies[name]; if (name === './photoPrompts') return real('src/features/ai/services/photoPrompts.ts'); if (isPure(name)) return real(`src/${name.slice(2)}`); throw new Error(`Unexpected import: ${name}`); }, Error, URL, AbortController, setTimeout, clearTimeout, ...globals });
   return exports;
 }
 const settings = { macOllamaUrl: 'http://192.168.1.52:11434', cloudAiEnabled: true, useOfflineAIFallback: true, basicOfflineHelp: true };
 const success = data => ({ ok: true, json: async () => data, ...(data.message?.content ? streamed(JSON.stringify({ ...data, done: true }) + '\n') : {}) });
+/** Old-style answers in one piece become the stream the app reads. */
+const asStream = (url, response) => {
+  if (!response?.ok || response.body || !response.json) return response;
+  return { ok: true, status: 200, body: { getReader: () => {
+    let sent = false;
+    return { read: async () => {
+      if (sent) return { done: true };
+      sent = true;
+      const data = await response.json();
+      const [candidate] = data.candidates ?? [{}];
+      return { done: false, value: new TextEncoder().encode(`data: ${JSON.stringify({ candidates: [{ ...candidate, finishReason: 'STOP' }] })}\n\n`) };
+    }, cancel: async () => {}, releaseLock() {} };
+  } } };
+};
 function client(preferences, fetchImpl, key = 'test-google-key') {
-  return load('src/features/ai/services/aiService.ts', {
-    './conversation': load('src/features/ai/services/conversation.ts', {}),
-    './requestControl': load('src/features/ai/services/requestControl.ts', {}),
-    './streamAnswer': { streamAnswer: load('src/features/ai/services/streamAnswer.ts', { 'expo/fetch': { fetch: fetchImpl }, './conversation': load('src/features/ai/services/conversation.ts', {}), './requestControl': load('src/features/ai/services/requestControl.ts', {}) }, { TextDecoder }).streamAnswer },
+  const { cloudAiEnabled, useOfflineAIFallback, ...rest } = preferences;
+  const state = { ...rest, aiModels: {}, aiProviders: [{ id: 'google', enabled: cloudAiEnabled }, { id: 'computer', enabled: useOfflineAIFallback }] };
+  const { askCampusIQAI } = createLoader({
+    'expo/fetch': { fetch: async (url, options) => asStream(url, await fetchImpl(url, options)) },
     './contextBuilder': { buildAcademicContext: () => ({ subjects: [] }) },
-    './localAssistant': { askLocalAssistant: async () => ({ reply: 'Offline calculations', isFallback: true }) },
-    '@/stores/useSettingsStore': { useSettingsStore: { getState: () => preferences } },
-    '@/platform/googleApiKey': { getGoogleApiKey: async () => key },
-  }, { fetch: fetchImpl }).askCampusIQAI;
+    './localAssistant': { askLocalAssistant: async () => ({ reply: 'Offline calculations' }) },
+    '@/stores/useSettingsStore': { useSettingsStore: { getState: () => state } },
+    '@/platform/aiKeys': { getApiKey: async () => key },
+    './retryPauses': { RETRY_PAUSES: [0, 0, 0, 0, 0, 0], TRIES_BEFORE_NEXT: 3 },
+  })('src/features/ai/services/aiService.ts');
+  return (query, _unused, image, onProgress, options) => askCampusIQAI(query, image, onProgress, options);
 }
 
 test('phone calls Google directly with no Mac configured or contacted', async () => {
   let count = 0;
   const reply = await client({ ...settings, macOllamaUrl: '' }, async (url, options) => {
     count++;
-    assert.equal(url, 'https://generativelanguage.googleapis.com/v1beta/models/gemma-4-26b-a4b-it:generateContent');
+    assert.equal(url, 'https://generativelanguage.googleapis.com/v1beta/models/gemma-4-26b-a4b-it:streamGenerateContent?alt=sse');
     assert.equal(options.headers['x-goog-api-key'], 'test-google-key');
     assert.ok(!options.body.includes('test-google-key'));
     return success({ candidates: [{ content: { parts: [{ thought: true, text: 'hidden' }, { text: 'Hello' }] } }] });
   })('Hello', true);
   assert.equal(count, 1);
-  assert.equal(reply.provider, 'gemma-api');
+  assert.equal(reply.provider, 'google');
   assert.equal(reply.isFallback, false);
   assert.ok(!reply.reply.includes('Gemma API ·'));
   assert.ok(!reply.reply.includes('hidden'));
@@ -45,7 +65,8 @@ for (const failure of ['quota', 'network', 'empty']) {
   test(`${failure} on Google falls back directly to Mac without sending Google key`, async () => {
     let count = 0;
     const reply = await client(settings, async (url, options) => {
-      if (++count === 1) {
+      if (url.includes('googleapis.com')) {
+        count++;
         if (failure === 'network') throw new Error('No internet');
         return failure === 'empty' ? success({}) : { ok: false, status: 429 };
       }
@@ -55,8 +76,8 @@ for (const failure of ['quota', 'network', 'empty']) {
       assert.equal(JSON.parse(options.body).model, 'gemma4:e4b-it-qat');
       return success({ message: { content: 'Local plan' } });
     })('Plan my study week');
-    assert.equal(count, 2);
-    assert.equal(reply.provider, 'gemma-local');
+    assert.equal(count, { quota: 2, network: 1, empty: 3 }[failure], 'only what can help is tried again');
+    assert.equal(reply.provider, 'computer');
     assert.ok(!reply.reply.includes('gemma4:'));
     assert.ok(!reply.reply.includes('Google AI is switched off'));
   });
@@ -66,38 +87,37 @@ test('manual local mode never calls Google', async () => {
     assert.ok(url.startsWith(settings.macOllamaUrl));
     return success({ message: { content: 'Local only' } });
   })('Hello');
-  assert.equal(reply.provider, 'gemma-local');
+  assert.equal(reply.provider, 'computer');
 });
 test('disabling fallback prevents any Mac calls', async () => {
   let count = 0;
   await assert.rejects(client({ ...settings, useOfflineAIFallback: false, basicOfflineHelp: false }, async url => {
     count++; assert.ok(url.startsWith('https://generativelanguage.googleapis.com/'));
     return { ok: false, status: 429 };
-  })('Hello'), /HTTP 429/);
-  assert.equal(count, 1);
+  })('Hello'), /You reached your Gemma limit/);
+  assert.equal(count, 2);
 });
 test('no credentials or Mac gives labeled calculations without network requests', async () => {
   const reply = await client({ ...settings, macOllamaUrl: '' }, () => { throw new Error('must not call'); }, '')('Attendance');
   assert.equal(reply.provider, 'calculations');
-  assert.match(reply.notice, /Add your Google AI Studio key/);
+  assert.match(reply.notice, /Open questions need AI/);
 });
 test('images reach Google and Mac in their respective formats', async () => {
   const image = { mimeType: 'image/png', data: 'iVBORw0KGgo=' };
-  let count = 0;
-  const reply = await client(settings, async (_url, options) => {
+  const reply = await client(settings, async (url, options) => {
     const body = JSON.parse(options.body);
-    if (++count === 1) {
+    if (url.includes('googleapis.com')) {
       assert.deepEqual(body.contents[0].parts[1].inline_data, { mime_type: image.mimeType, data: image.data });
       return { ok: false, status: 429 };
     }
     assert.deepEqual(body.messages[0].images, [image.data]);
     return success({ message: { content: 'A notice' } });
   })('Read image', false, image);
-  assert.equal(reply.provider, 'gemma-local');
+  assert.equal(reply.provider, 'computer');
 });
 test('failed images are never answered using deterministic calculations', async () => {
   await assert.rejects(client({ ...settings, macOllamaUrl: '' }, () => {}, '')('Read image', false,
-    { mimeType: 'image/png', data: 'iVBORw0KGgo=' }), /image was not analyzed/);
+    { mimeType: 'image/png', data: 'iVBORw0KGgo=' }), /photo wasn't read/);
 });
 test('invalid image types are rejected before contacting any provider', async () => {
   await assert.rejects(client(settings, () => { throw new Error('must not call'); })('Read image', false,
@@ -122,25 +142,6 @@ test('settings migration preserves preferences and removes old backend configura
   assert.equal(migrated.macOllamaUrl, '');
   for (const key of ['geminiKey', 'aiServerUrl', 'aiServerToken']) assert.ok(!(key in migrated));
 });
-test('native Google key is stored in SecureStore and can be removed', async () => {
-  const values = new Map();
-  const keys = load('src/platform/googleApiKey.ts', { 'expo-secure-store': {
-    WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'device-only', getItemAsync: async key => values.get(key),
-    setItemAsync: async (key, value, options) => { assert.equal(options.keychainAccessible, 'device-only'); values.set(key, value); },
-    deleteItemAsync: async key => values.delete(key),
-  } });
-  await keys.setGoogleApiKey(' my-key ');
-  assert.equal(await keys.getGoogleApiKey(), 'my-key');
-  await keys.setGoogleApiKey('');
-  assert.equal(await keys.getGoogleApiKey(), '');
-});
-test('browser Google key stays in memory and is cleared by reload', async () => {
-  const first = load('src/platform/googleApiKey.web.ts', {});
-  await first.setGoogleApiKey('test-key');
-  assert.equal(await first.getGoogleApiKey(), 'test-key');
-  assert.equal(await load('src/platform/googleApiKey.web.ts', {}).getGoogleApiKey(), '');
-});
-
 test('basic offline help works independently of Mac fallback', async () => {
   const reply = await client({ ...settings, useOfflineAIFallback: false, basicOfflineHelp: true }, async url => {
     assert.ok(url.startsWith('https://generativelanguage.googleapis.com/'));
@@ -150,68 +151,61 @@ test('basic offline help works independently of Mac fallback', async () => {
 });
 
 test('Mac-only mode does not return calculations when basic offline help is disabled', async () => {
-  await assert.rejects(client({ ...settings, cloudAiEnabled: false, basicOfflineHelp: false }, async () => { throw new Error('Mac off'); })('Attendance'), /Cannot reach Ollama/);
+  await assert.rejects(client({ ...settings, cloudAiEnabled: false, basicOfflineHelp: false }, async () => { throw new Error('Mac off'); })('Attendance'), /computer can't be reached/);
 });
 
-test('mode selection atomically sets the routing switches while preserving offline help', () => {
-  let initializer;
-  load('src/stores/useSettingsStore.ts', {
-    '@/platform/aiDefaults': { aiDefaults: { macOllamaUrl: '' } },
-    'zustand': { create: () => fn => { initializer = fn; } },
-    'zustand/middleware': { persist: fn => fn, createJSONStorage: fn => fn() },
-    '@/constants': { DEFAULTS: { attendanceTarget: 75, reminderMinutesBefore: 10 } },
-    './storage': { zustandStorage: {} },
-  });
-  let state;
-  const set = update => { Object.assign(state, typeof update === 'function' ? update(state) : update); };
-  state = initializer(set, () => state);
-  for (const [mode, cloud, local] of [['google', true, false], ['mac', false, true], ['automatic', true, true]]) {
-    state.setAiMode(mode);
-    assert.equal(state.cloudAiEnabled, cloud);
-    assert.equal(state.useOfflineAIFallback, local);
-    assert.equal(state.basicOfflineHelp, true);
-  }
+test('keys stay on the phone, each under its own name, and can all be removed', async () => {
+  const values = new Map();
+  const keys = createLoader({ 'expo-secure-store': {
+    WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'device-only', getItemAsync: async key => values.get(key) ?? null,
+    setItemAsync: async (key, value, options) => { assert.equal(options.keychainAccessible, 'device-only'); values.set(key, value); },
+    deleteItemAsync: async key => { values.delete(key); },
+  } })('src/platform/aiKeys.ts');
+  await keys.setApiKey('google', ' my-key ');
+  await keys.setApiKey('claude', 'other-key');
+  assert.deepEqual([...values.keys()], ['campusiq.google-api-key', 'campusiq.claude-api-key'], 'a key saved by an older version is found under the first name');
+  assert.deepEqual([await keys.getApiKey('google'), await keys.getApiKey('openai')], ['my-key', '']);
+  await keys.setApiKey('google', '');
+  assert.equal(await keys.getApiKey('google'), '');
+  await keys.removeAllApiKeys();
+  assert.equal(values.size, 0);
+});
+test('keys in a browser are gone after a reload', async () => {
+  const first = createLoader()('src/platform/aiKeys.web.ts');
+  await first.setApiKey('claude', 'test-key');
+  assert.equal(await first.getApiKey('claude'), 'test-key');
+  assert.equal(await createLoader()('src/platform/aiKeys.web.ts').getApiKey('claude'), '');
 });
 
-test('Mac setup accepts a Wi-Fi address and fills the port, but rejects unsafe addresses', () => {
-  const checks = load('src/features/ai/services/connectionChecks.ts', { './aiService': { CLOUD_MODEL: 'gemma-cloud', LOCAL_MODEL: 'gemma-local' } });
-  assert.equal(checks.normalizeMacAddress('192.168.1.52'), 'http://192.168.1.52:11434');
-  assert.equal(checks.normalizeMacAddress('http://192.168.1.52:11434/'), 'http://192.168.1.52:11434');
-  assert.throws(() => checks.normalizeMacAddress('http://example.com'), /private Wi-Fi/);
-  assert.throws(() => checks.normalizeMacAddress('http://192.168.1.52/api/chat'), /without a path/);
+const checksWith = async (t, reply, run) => {
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => { requests.push({ url, ...options }); return reply(url, options); });
+  return { result: await run(createLoader({ 'expo/fetch': {} })('src/features/ai/services/connectionChecks.ts')), requests };
+};
+test("the computer's address is completed, and unsafe ones are rejected", () => {
+  const { normalizeAddress } = createLoader({ 'expo/fetch': {} })('src/features/ai/providers/computer.ts');
+  assert.equal(normalizeAddress('192.168.1.52'), 'http://192.168.1.52:11434');
+  assert.equal(normalizeAddress('http://192.168.1.52:11434/'), 'http://192.168.1.52:11434');
+  assert.throws(() => normalizeAddress('http://example.com'), /private Wi-Fi/);
+  assert.throws(() => normalizeAddress('http://192.168.1.52/api/chat'), /without a path/);
+});
+test('checking the computer only reads its list of models', async t => {
+  const list = names => () => success({ models: names.map(name => ({ name })) });
+  const { result, requests } = await checksWith(t, list(['gemma4:e4b-it-qat']), checks => checks.checkComputer('192.168.1.52'));
+  assert.match(result, /Gemma is installed/);
+  assert.deepEqual(requests.map(({ url, method }) => [url, method]), [['http://192.168.1.52:11434/api/tags', 'GET']]);
+  await assert.rejects(checksWith(t, list([]), checks => checks.checkComputer('192.168.1.52')), /not installed/);
+});
+test('checking a key says whether it can really answer, for next to nothing', async t => {
+  const gemma = await checksWith(t, () => success({}), checks => checks.checkKey('google', 'key'));
+  assert.deepEqual(gemma.requests.map(({ method }) => method), ['GET'], 'a busy Gemma does not make a good key look broken');
+  const claude = await checksWith(t, () => success({}), checks => checks.checkKey('claude', 'key', 'claude-opus-5-6'));
+  assert.equal(JSON.parse(claude.requests[1].body).max_tokens, 1);
+  const noCredit = (_url, { method }) => (method === 'GET' ? success({}) : { ok: false, status: 400, text: async () => 'Your credit balance is too low' });
+  await assert.rejects(checksWith(t, noCredit, checks => checks.checkKey('claude', 'key', 'claude-opus-5-6')), /no credit left/);
+  await assert.rejects(checksWith(t, () => ({ ok: false, status: 401, text: async () => '' }), checks => checks.checkKey('openai', 'key', 'gpt-6-luna')), /didn't accept your key/);
 });
 
-test('Mac check verifies installed Gemma without generating an answer', async () => {
-  const checks = load('src/features/ai/services/connectionChecks.ts', { './aiService': { CLOUD_MODEL: 'gemma-cloud', LOCAL_MODEL: 'gemma-local' } }, { fetch: async (url, options) => {
-    assert.equal(url, 'http://192.168.1.52:11434/api/tags');
-    assert.equal(options.method, 'GET');
-    return success({ models: [{ name: 'gemma-local' }] });
-  } });
-  assert.match(await checks.checkMacConnection('192.168.1.52'), /No answer was generated/);
-});
-
-test('Mac reachable but missing model is not incorrectly marked ready', async () => {
-  const checks = load('src/features/ai/services/connectionChecks.ts', { './aiService': { CLOUD_MODEL: 'gemma-cloud', LOCAL_MODEL: 'gemma-local' } }, { fetch: async () => success({ models: [] }) });
-  await assert.rejects(checks.checkMacConnection('192.168.1.52'), /not installed/);
-});
-
-test('Google connection check uses a generic test without academic records', async () => {
-  const checks = load('src/features/ai/services/connectionChecks.ts', { './aiService': { CLOUD_MODEL: 'gemma-cloud', LOCAL_MODEL: 'gemma-local' } }, { fetch: async (_url, options) => {
-    assert.equal(options.headers['x-goog-api-key'], 'key');
-    assert.equal(JSON.parse(options.body).contents[0].parts[0].text, 'Reply with OK.');
-    return success({ candidates: [{ content: { parts: [{ text: 'OK' }] } }] });
-  } });
-  assert.match(await checks.checkGoogleConnection('key'), /real Gemma response/);
-});
-
-function streamed(text, chunkSize = 7) {
-  const bytes = new TextEncoder().encode(text);
-  let offset = 0;
-  return { ok: true, body: { getReader: () => ({
-    read: async () => offset >= bytes.length ? { done: true } : { done: false, value: bytes.slice(offset, offset += chunkSize) },
-    releaseLock() {},
-  }) } };
-}
 test('Google SSE streams visible text across chunk and UTF-8 boundaries without thoughts', async () => {
   const events = [];
   const reply = await client(settings, async (url, options) => {
@@ -239,12 +233,12 @@ test('interrupted cloud stream is replaced by local answer, never combined with 
     ? streamed('data: {"candidates":[{"content":{"parts":[{"text":"Partial cloud"}]}}]}\n\n')
     : streamed('{"message":{"content":"Complete local"},"done":true}\n'))('Plan', false, undefined, value => updates.push(value));
   assert.equal(reply.reply, 'Complete local');
-  assert.ok(updates.some(e => e.provider === 'gemma-local' && e.content === ''));
+  assert.ok(updates.some(e => e.provider === 'computer' && e.content === ''));
   assert.ok(!updates.at(-1).content.includes('Partial'));
 });
 test('stream errors and incomplete local answers do not falsely report success', async () => {
   for (const response of ['{"error":"failed"}\n', '{"message":{"content":"Truncated"},"done":false}\n']) {
-    await assert.rejects(client({ ...settings, cloudAiEnabled: false, basicOfflineHelp: false }, async () => streamed(response))('Hello', false, undefined, () => {}), /Cannot reach Ollama/);
+    await assert.rejects(client({ ...settings, cloudAiEnabled: false, basicOfflineHelp: false }, async () => streamed(response))('Hello', false, undefined, () => {}), /computer can't be reached/);
   }
 });
 
@@ -255,7 +249,7 @@ test('greetings and general questions use the real model with optional personali
       prompt = JSON.parse(options.body).contents[0].parts[0].text;
       return success({ candidates: [{ content: { parts: [{ text: 'Model answer' }] } }] });
     })(question);
-    assert.equal(result.provider, 'gemma-api');
+    assert.equal(result.provider, 'google');
     assert.equal(result.reply, 'Model answer');
     assert.ok(prompt.includes('"subjects":'));
     assert.ok(prompt.includes('If none are relevant, answer normally without mentioning the saved data.'));
@@ -290,9 +284,9 @@ test('structured app actions request JSON from Google and never use calculation 
     assert.equal(body.generationConfig.responseMimeType, 'application/json');
     assert.ok(body.contents[0].parts[0].text.includes('APP ACTION REQUEST'));
     return success({ candidates: [{ content: { parts: [{ text: '{"subjects":[]}' }] } }] });
-  })('Add math', false, undefined, undefined, { structuredInstruction: 'Return JSON only' });
+  })('Add math', false, undefined, undefined, { structuredInstruction: 'Return JSON only', structuredSchema: { type: 'object' } });
   assert.equal(response.reply, '{"subjects":[]}');
-  await assert.rejects(client({ ...settings, cloudAiEnabled: false, useOfflineAIFallback: false }, async () => {})('Add math', false, undefined, undefined, { structuredInstruction: 'Return JSON only' }), /Nothing was saved/);
+  await assert.rejects(client({ ...settings, cloudAiEnabled: false, useOfflineAIFallback: false }, async () => {})('Add math', false, undefined, undefined, { structuredInstruction: 'Return JSON only', structuredSchema: { type: 'object' } }), /Nothing was changed/);
 });
 test('structured local actions use JSON format and larger extraction budget', async () => {
   await client({ ...settings, cloudAiEnabled: false }, async (_url, options) => {
@@ -305,7 +299,7 @@ test('structured local actions use JSON format and larger extraction budget', as
 
 for (const mode of ['cloud', 'local', 'fallback']) {
   test(`${mode} timetable image reaches extraction and produces a valid duplicate-safe subject/class plan`, async () => {
-    const actions = load('src/features/ai/services/actionDraft.ts', { '@/theme/colors': colors });
+    const actions = load('src/features/ai/services/actionDraft.ts', {});
     const extracted = JSON.stringify({ subjects: [{ name: 'Mathematics', code: 'MA101', credits: null }], classes: [{ subject: 'MA101', day: 0, start: '09:00', end: '10:00', room: '201', type: 'lecture' }] });
     const image = { mimeType: 'image/png', data: 'iVBORw0KGgo=' };
     let calls = 0;
@@ -324,13 +318,12 @@ for (const mode of ['cloud', 'local', 'fallback']) {
     });
     const reply = await ask('Add the subjects and update my timetable from this image', false, image, undefined,
       { structuredInstruction: 'Extract subjects and weekly classes for review.', structuredSchema: actions.academicActionSchema });
-    assert.equal(reply.provider, mode === 'cloud' ? 'gemma-api' : 'gemma-local');
-    assert.equal(calls, mode === 'fallback' ? 2 : 1);
+    assert.equal(reply.provider, mode === 'cloud' ? 'google' : 'computer');
+    assert.equal(calls, mode === 'fallback' ? 3 : 1);
     const before = { subjects: [], semesters: [], entries: [], gradeEntries: [], assignments: [], exams: [], records: [], gradeScheme: { boundaries: [] } };
     const draft = actions.parseActionDraft(reply.reply);
-    assert.throws(() => actions.planAcademicActions(draft, before, 2, () => 'unused'), /Choose Theory/);
-    // The reviewer explicitly chooses the type when extraction has no evidence.
-    draft.subjects[0].type = 'theory';
+    draft.subjects[0].type = actions.subjectActionsForReview(draft, before, 2).subjects[0].type;
+    assert.equal(draft.subjects[0].type, 'theory', 'no lab is printed for it');
     let next = 0;
     const plan = actions.planAcademicActions(draft, before, 2, () => `import-${++next}`);
     assert.equal(before.subjects.length, 0);
@@ -345,7 +338,7 @@ for (const mode of ['cloud', 'local', 'fallback']) {
 
 for (const mode of ['cloud', 'local', 'fallback']) {
   test(`${mode} prepares month attendance through the same action service with real saved class references`, async () => {
-    const actions = load('src/features/ai/services/actionDraft.ts', { '@/theme/colors': colors });
+    const actions = load('src/features/ai/services/actionDraft.ts', {});
     const before = { currentSemester: 2, subjects: [{ id: 'math', name: 'Math', code: 'MA101', semesterId: '2', credits: 3 }], entries: [{ id: 'monday', subjectId: 'math', dayOfWeek: 0, startTime: '09:00', endTime: '10:00' }], assignments: [], exams: [], records: [], events: {}, semesters: [], gradeEntries: [], gradeScheme: { boundaries: [] } };
     const extracted = JSON.stringify({ attendanceRanges: [{ subject: 'MA101', from: '2026-10-01', to: '2026-10-31', status: 'absent' }] });
     const ask = client({ ...settings, cloudAiEnabled: mode !== 'local' }, async (url, options) => {
@@ -361,13 +354,13 @@ for (const mode of ['cloud', 'local', 'fallback']) {
       return success({ message: { content: extracted } });
     });
     const service = load('src/features/ai/services/academicActions.ts', {
-      './aiService': { askCampusIQAI: ask }, './actionDraft': actions,
+      './aiService': { askCampusIQAI: (query, image, onProgress, options) => ask(query, false, image, onProgress, options) }, './actionDraft': actions,
       './applyAcademicActions': { actionSnapshot: () => before },
       '@/stores/useProfileStore': { useProfileStore: { getState: () => ({ profile: { currentSemester: 2 } }) } },
       '@/stores/useSubjectStore': { useSubjectStore: { getState: () => before } },
     });
     const prepared = await service.prepareAcademicActions('Mark all my Math classes absent for October 2026');
-    assert.equal(prepared.provider, mode === 'cloud' ? 'gemma-api' : 'gemma-local');
+    assert.equal(prepared.provider, mode === 'cloud' ? 'google' : 'computer');
     let ids = 0;
     const plan = actions.planAcademicActions(prepared.draft, before, 2, () => `record-${++ids}`);
     assert.equal(plan.records.length, 4);
@@ -414,7 +407,7 @@ for (const mode of ['cloud', 'local', 'fallback']) {
       return success({ message: { content: 'Faculty from the original timetable.' } });
     })('Check from that timetable', false, undefined, undefined, { history });
     assert.equal(reply.reply, 'Faculty from the original timetable.');
-    assert.equal(calls, mode === 'fallback' ? 2 : 1);
+    assert.equal(calls, mode === 'fallback' ? 3 : 1);
     assert.equal(JSON.stringify(history), original);
   });
 }
@@ -466,16 +459,16 @@ test('Google server error retries an import once without JSON MIME mode, preserv
     }
     assert.equal(body.generationConfig.responseMimeType, undefined);
     return success({ candidates: [{ content: { parts: [{ text: '{"subjects":[]}' }] } }] });
-  })('Add the subjects from this timetable', false, image, undefined, { structuredInstruction: 'Return a JSON draft only.' });
-  assert.equal(calls, 2); assert.equal(reply.provider, 'gemma-api');
+  })('Add the subjects from this timetable', false, image, undefined, { structuredInstruction: 'Return a JSON draft only.', structuredSchema: { type: 'object' } });
+  assert.equal(calls, 2); assert.equal(reply.provider, 'google');
 });
 
-test('persistent server failures stop after one retry and explain that Google-only mode cannot use the Mac', async () => {
+test('persistent server failures stop after a few tries and say that nothing was changed', async () => {
   let calls = 0;
   await assert.rejects(client({ ...settings, useOfflineAIFallback: false }, async url => {
     calls++; assert.ok(url.includes('googleapis.com')); return { ok: false, status: 500 };
-  })('Add Math', false, undefined, undefined, { structuredInstruction: 'Return JSON only.' }), /Google-only mode.*Mac was not contacted/);
-  assert.equal(calls, 2);
+  })('Add Math', false, undefined, undefined, { structuredInstruction: 'Return JSON only.' }), /Gemma is very busy right now. Nothing was changed/);
+  assert.equal(calls, 6);
 });
 
 test('an already cancelled request never contacts a provider', async () => {
@@ -540,7 +533,7 @@ test('cloud action requests stream readable message text while keeping change JS
     assert.equal(JSON.parse(options.body).generationConfig.responseMimeType, 'application/json');
     return streamed('data: ' + JSON.stringify({ candidates: [{ content: { parts: [{ text: source.slice(0, 24) }] } }] }) + '\n\ndata: ' + JSON.stringify({ candidates: [{ content: { parts: [{ text: source.slice(24) }] }, finishReason: 'STOP' }] }) + '\n\n', 1);
   });
-  const reply = await ask('Import timetable', false, undefined, update => updates.push(update), { structuredInstruction: 'Prepare app changes.' });
+  const reply = await ask('Import timetable', false, undefined, update => updates.push(update), { structuredInstruction: 'Prepare app changes.', structuredSchema: { type: 'object' } });
   assert.equal(reply.reply, source);
   assert.ok(updates.some(update => update.content === 'Preparing your timetable → review'));
   assert.ok(updates.every(update => !update.content.includes('"classes"') && !update.content.startsWith('{')));

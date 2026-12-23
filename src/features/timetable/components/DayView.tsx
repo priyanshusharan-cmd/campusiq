@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Card, Section } from '@/components/ui';
-import { OutlookRow } from '@/features/attendance/components/OutlookRow';
+import { OutlookRow } from '@/components/subject/OutlookRow';
 import { useLayout } from '@/hooks/useLayout';
 import { layout, spacing, useTheme } from '@/theme';
 import type { SubjectAttendance, TimeSlot } from '@/types';

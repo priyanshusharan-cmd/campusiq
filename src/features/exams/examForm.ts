@@ -1,4 +1,4 @@
-import { isRealDate } from '@/features/create/routeParams';
+import { isRealDate } from '@/lib/routeParams';
 import type { Exam, ExamType, ID } from '@/types';
 
 export interface ExamDraft {

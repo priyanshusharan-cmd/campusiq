@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import { StyleSheet } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { skyPalettes, type SkyMode, type SkyPalette } from './skyPalette';
+import { dim, dimPalette, skyPalettes, type SkyMode, type SkyPalette } from './skyPalette';
 
 interface SkySceneProps {
   mode: SkyMode;
@@ -17,6 +17,9 @@ interface SkySceneProps {
 
 /** On wide displays the scene moves right, leaving the left half for the headline. */
 const WIDE = 700;
+
+/** Heavy clouds behind the name of a subject below its target, soft enough to read over. */
+const RAIN_CLOUDS: readonly string[] = ['#566C86', '#5F7690'];
 
 interface Arc {
   left: number;
@@ -108,7 +111,7 @@ const Stars = ({ width, height }: { width: number; height: number }) => (
 const Rainfall = ({ width, height }: { width: number; height: number }) => (
   <>
     {Array.from({ length: Math.round(width / 11) }, (_, i) => (
-      <Path key={i} d={`M${spread(i + 1, 0.754877666) * width} ${height * (0.42 + spread(i + 1, 0.569840291) * 0.32)}l-5 15`} stroke="#fff" strokeWidth={2} strokeLinecap="round" opacity={0.5} />
+      <Path key={i} d={`M${spread(i + 1, 0.754877666) * width} ${height * (0.52 + spread(i + 1, 0.569840291) * 0.32)}l-5 15`} stroke="#fff" strokeWidth={2} strokeLinecap="round" opacity={0.5} />
     ))}
   </>
 );
@@ -119,7 +122,9 @@ const Rainfall = ({ width, height }: { width: number; height: number }) => (
  */
 export const SkyScene = React.memo(function SkyScene({ mode, width, height, sun, stops = [], dimmed = false }: SkySceneProps) {
   const id = useId();
-  const palette = skyPalettes[mode];
+  const palette = dimmed ? dimPalette(skyPalettes[mode]) : skyPalettes[mode];
+  const white = dimmed ? dim('#FFFFFF') : '#FFFFFF';
+  const [darkCloud, middleCloud] = mode === 'rain' ? (dimmed ? RAIN_CLOUDS.map(dim) : RAIN_CLOUDS) : [palette.sky[0], palette.sky[0]];
   const isWide = width >= WIDE;
   const ground = height - 40;
   const centre = isWide ? width * 0.72 : width / 2;
@@ -142,8 +147,8 @@ export const SkyScene = React.memo(function SkyScene({ mode, width, height, sun,
       {mode === 'night' ? (
         <>
           <Stars width={width} height={height} />
-          <Circle cx={width - 84} cy={ground - 170} r={42} fill="#F4EFD6" opacity={0.12} />
-          <Circle cx={width - 84} cy={ground - 170} r={27} fill="#F7F1D5" />
+          <Circle cx={width - 84} cy={ground - 170} r={46} fill="#F4EFD6" opacity={0.12} />
+          <Circle cx={width - 84} cy={ground - 170} r={30} fill="#F7F1D5" />
           <Circle cx={width - 93} cy={ground - 177} r={5} fill="#E4DCB8" />
           <Circle cx={width - 77} cy={ground - 161} r={6} fill="#E4DCB8" />
         </>
@@ -151,10 +156,10 @@ export const SkyScene = React.memo(function SkyScene({ mode, width, height, sun,
 
       {overcast ? (
         <>
-          <Cloud x={centre - 170} y={height * 0.06} scale={2} fill={palette.sky[0]} opacity={0.45} />
-          <Cloud x={centre + 40} y={height * 0.2} scale={1.7} fill={palette.sky[0]} opacity={0.4} />
-          <Cloud x={centre - 190} y={ground - 116} scale={mode === 'rain' ? 1.5 : 1.3} fill="#fff" opacity={mode === 'rain' ? 0.55 : 0.85} />
-          {mode === 'rain' ? <Rainfall width={width} height={height} /> : <Cloud x={width - 120} y={ground - 112} scale={1.1} fill="#fff" opacity={0.85} />}
+          <Cloud x={centre - 170} y={height * 0.06} scale={2} fill={darkCloud} opacity={mode === 'rain' ? 0.7 : 0.45} />
+          <Cloud x={centre + 40} y={height * 0.2} scale={1.7} fill={middleCloud} opacity={mode === 'rain' ? 0.75 : 0.4} />
+          <Cloud x={centre - 190} y={ground - 116} scale={mode === 'rain' ? 1.5 : 1.3} fill={white} opacity={mode === 'rain' ? 0.55 : 0.85} />
+          {mode === 'rain' ? <Rainfall width={width} height={height} /> : <Cloud x={width - 120} y={ground - 112} scale={1.1} fill={white} opacity={0.85} />}
         </>
       ) : null}
 
@@ -173,8 +178,8 @@ export const SkyScene = React.memo(function SkyScene({ mode, width, height, sun,
       ) : null}
       {mode === 'day' ? (
         <>
-          <Cloud x={width - 128} y={arc.base - 34} scale={1} fill="#fff" opacity={0.95} />
-          <Cloud x={isWide ? width * 0.42 : -18} y={isWide ? 40 : arc.base - 6} scale={0.8} fill="#fff" opacity={0.9} />
+          <Cloud x={width - 128} y={arc.base - 34} scale={1} fill={white} opacity={0.95} />
+          <Cloud x={isWide ? width * 0.42 : -18} y={isWide ? 40 : arc.base - 6} scale={0.8} fill={white} opacity={0.9} />
         </>
       ) : null}
 
@@ -184,7 +189,6 @@ export const SkyScene = React.memo(function SkyScene({ mode, width, height, sun,
       <Tree x={centre + 122} y={ground - 66} scale={1.3} tones={palette.treeRight} trunk={palette.trunk} />
       <Path d={`M0 ${ground - 2}C${width * 0.22} ${ground - 22} ${width * 0.4} ${ground + 2} ${width * 0.58} ${ground - 8}S${width * 0.88} ${ground - 24} ${width} ${ground - 6}V${height}H0z`} fill={palette.hills[1]} />
       <Path d={`M0 ${ground + 20}C${width * 0.3} ${ground + 2} ${width * 0.6} ${ground + 26} ${width} ${ground + 8}V${height}H0z`} fill={palette.hills[2]} />
-      {dimmed ? <Rect width={width} height={height} fill="#0C1124" opacity={0.34} /> : null}
     </Svg>
   );
 });

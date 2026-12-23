@@ -8,11 +8,12 @@ import { ChangeInfoSheet, ChangeRequestSheet } from './components/ChangeSheets';
 import { ChatStart } from './components/ChatStart';
 import { Composer } from './components/Composer';
 import { MessageList } from './components/MessageList';
-import { ModeButton } from './components/ModeButton';
+import { AnswererButton } from './components/AnswererButton';
 import { PhotoTaskIntro } from './components/PhotoTaskIntro';
+import { useAiProviders } from './hooks/useAiProviders';
 import { useAssistantChat } from './hooks/useAssistantChat';
 import { useFollowLatest } from './hooks/useFollowLatest';
-import { useHasModel } from './hooks/useHasModel';
+import { PROVIDERS } from './providers/catalog';
 import type { Question } from './messages';
 import type { ChatPhoto } from './photos/chatPhoto';
 import { pickPhoto } from './photos/pickPhoto';
@@ -34,16 +35,24 @@ async function choosePhoto(): Promise<ChatPhoto | null> {
   }
 }
 
+interface AssistantScreenProps {
+  /** Opens on adding this kind of photo. */
+  start?: PhotoTaskName;
+  onLeaveStart: () => void;
+}
+
 /** Questions about the student's college life, and changes to it that they check before saving. */
-export function AssistantScreen({ start }: { start?: PhotoTaskName }) {
+export function AssistantScreen({ start, onLeaveStart }: AssistantScreenProps) {
   const router = useRouter();
-  const hasModel = useHasModel();
+  const providers = useAiProviders();
+  const reader = providers.ready.at(0);
+  const hasModel = reader !== undefined;
   const [text, setText] = useState('');
   const [photo, setPhoto] = useState<ChatPhoto | null>(null);
   const [canChangeData, setCanChangeData] = useState(false);
   const [sheet, setSheet] = useState<OpenSheet>(null);
   const [reviewId, setReviewId] = useState<string | null>(null);
-  const { scrollProps, followAgain } = useFollowLatest();
+  const { scrollProps, followAgain, setQuestionTop } = useFollowLatest();
   const chat = useAssistantChat((messageId) => {
     Keyboard.dismiss();
     setReviewId(messageId);
@@ -109,7 +118,9 @@ export function AssistantScreen({ start }: { start?: PhotoTaskName }) {
     <ImageDropZone disabled={chat.isAnswering} onImage={setPhoto} onError={showPhotoError}>
       <Screen
         title="Ask"
-        actions={<ModeButton />}
+        back={false}
+        isTab
+        actions={<AnswererButton {...providers} />}
         scroll={false}
         footer={
           <Composer
@@ -128,11 +139,11 @@ export function AssistantScreen({ start }: { start?: PhotoTaskName }) {
         }
       >
         {isEmpty && start ? (
-          <PhotoTaskIntro task={start} hasModel={hasModel} onChoose={() => void startPhotoTask(start)} onSetUp={setUp} onImport={() => router.push('/import-subjects')} />
+          <PhotoTaskIntro task={start} reader={reader && PROVIDERS[reader].company} onChoose={() => void startPhotoTask(start)} onSetUp={setUp} onImport={() => router.push('/import-subjects')} onLeave={onLeaveStart} />
         ) : isEmpty ? (
           <ChatStart hasModel={hasModel} onAsk={(question) => ask({ text: question, changes: false })} onPhotoTask={(task) => void startPhotoTask(task)} onSetUp={setUp} />
         ) : (
-          <MessageList messages={chat.messages} scrollProps={scrollProps} onRetry={chat.retry} onReview={setReviewId} />
+          <MessageList messages={chat.messages} scrollProps={scrollProps} onQuestionTop={setQuestionTop} onRetry={chat.retry} onReview={setReviewId} />
         )}
       </Screen>
       <ChangeInfoSheet

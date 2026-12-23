@@ -10,7 +10,7 @@ const load = createLoader({
   '@/platform/sharing': { isAvailableAsync: async () => canShare, shareAsync: async (uri, options) => { shared.push({ uri, ...options }); } },
 });
 const { renderReport, shareReport } = load('src/lib/pdfGenerator.ts');
-const { buildPerformanceReport } = load('src/features/analytics/performanceReport.ts');
+const { buildPerformanceReport } = load('src/features/academics/performanceReport.ts');
 const { buildAnalyticsReport } = load('src/features/analytics/analyticsReport.ts');
 const { getSubjectNeeds } = load('src/features/academics/subjectNeeds.ts');
 const { projectSgpa } = load('src/lib/sgpaProjection.ts');

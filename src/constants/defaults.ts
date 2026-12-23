@@ -1,5 +1,6 @@
 export const DEFAULTS = {
   attendanceTarget: 85,       // 85% minimum attendance
+  passingMarks: 40,           // Out of 100
   creditsPerSubject: 3,
   totalSemesters: 8,
   maxCredits: 160,            // Typical B.Tech total credits

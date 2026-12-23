@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Card, Text } from '@/components/ui';
 import { spacing } from '@/theme';
 import type { GradeBoundary } from '@/types';
-import { formatMarks } from '../assessments';
+import { formatMarks } from '@/lib/assessments';
 import type { SubjectNeeds } from '../subjectNeeds';
 import { RangeBar } from './RangeBar';
 

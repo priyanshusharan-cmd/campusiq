@@ -59,9 +59,18 @@ function isWithinSemester(date: string, { semesterStartDate, semesterEndDate }: 
   return !semesterEndDate || date <= semesterEndDate;
 }
 
+/** Weekly classes that moved to another day are kept only for the weeks before. */
+export const isOngoing = (entry: TimetableEntry): boolean => !entry.endsOn;
+
+function takesPlaceOn(entry: TimetableEntry, date: string, day: DayOfWeek): boolean {
+  if (entry.date) return entry.date === date;
+  if (entry.dayOfWeek !== day || (entry.startsOn && date < entry.startsOn)) return false;
+  return !entry.endsOn || date <= entry.endsOn;
+}
+
 /** The recurring classes of a weekday, without one-off extra classes. */
 export function getWeeklyClasses<T extends TimetableEntry>(entries: readonly T[], day: DayOfWeek): T[] {
-  return entries.filter((entry) => !entry.date && entry.dayOfWeek === day).sort(compareByStartTime);
+  return entries.filter((entry) => !entry.date && isOngoing(entry) && entry.dayOfWeek === day).sort(compareByStartTime);
 }
 
 export interface ScheduleRules {
@@ -79,7 +88,7 @@ export function getClassesOnDate<T extends TimetableEntry>(
   if (events?.[date] || !isWithinSemester(date, semester ?? {})) return [];
   const day = getDayOfWeek(date);
   return entries
-    .filter((entry) => (entry.date ? entry.date === date : entry.dayOfWeek === day))
+    .filter((entry) => takesPlaceOn(entry, date, day))
     .sort(compareByStartTime);
 }
 

@@ -3,6 +3,9 @@ import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import type { Weather } from '@/lib/forecast';
 import { useTheme } from '@/theme';
 
+/** Darker than the disc, so the sun holds up on white and pale blue. */
+const SUN_RAYS = '#F2A900';
+
 const RAYS = Array.from({ length: 8 }, (_, i) => {
   const angle = (i * Math.PI) / 4;
   const point = (r: number) => `${(24 + r * Math.cos(angle)).toFixed(1)} ${(24 + r * Math.sin(angle)).toFixed(1)}`;
@@ -41,7 +44,7 @@ export const WeatherIcon = React.memo(function WeatherIcon({ weather, size = 36,
     <Svg width={size} height={size} viewBox="0 0 48 48" {...a11y}>
       {weather === 'clear' ? (
         <>
-          <Path d={RAYS} stroke={colors.sun} strokeWidth={3.6} strokeLinecap="round" />
+          <Path d={RAYS} stroke={SUN_RAYS} strokeWidth={3.6} strokeLinecap="round" />
           <Circle cx={24} cy={24} r={11} fill={colors.sun} />
         </>
       ) : null}

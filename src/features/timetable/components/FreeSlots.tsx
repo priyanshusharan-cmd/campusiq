@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { Text } from '@/components/ui';
-import { toTimeText, type MinuteRange } from '@/features/classes/classTime';
+import { toTimeText, type MinuteRange } from '@/lib/classTime';
 import { formatTime } from '@/lib/dateUtils';
 import { radius, spacing, useTheme } from '@/theme';
 import { getGaps, nameGap, splitIntoSlots, type DayWindow } from '../timelineLayout';
@@ -39,7 +39,7 @@ export function FreeSlots({ taken, window, scale, onPress, labels, pointerOnly =
         ]}
       >
         {label && index === 0 ? (
-          <Text variant="small" tone="secondary" numberOfLines={1}>
+          <Text variant="detail" tone="secondary" numberOfLines={1}>
             {label}
           </Text>
         ) : null}

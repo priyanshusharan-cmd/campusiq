@@ -20,13 +20,18 @@ export function DataCard() {
     }
   };
 
+  const openWelcome = () => {
+    if (router.canDismiss()) router.dismissAll();
+    router.replace('/(onboarding)/welcome');
+  };
+
   return (
     <Section footnote={`Everything is saved ${STORAGE_PLACE} only. An export is a copy to keep; CampusIQ can't load it back in yet.`}>
       <RowGroup>
         <ListRow icon="download-outline" title="Export all data" onPress={() => void exportAll()} />
         <ListRow icon="trash-outline" title="Delete all data" destructive onPress={() => setDeleting(true)} />
       </RowGroup>
-      <DeleteDataSheet visible={deleting} onClose={() => setDeleting(false)} onExport={() => void exportAll()} onDeleted={() => router.replace('/(onboarding)/welcome')} />
+      <DeleteDataSheet visible={deleting} onClose={() => setDeleting(false)} onExport={() => void exportAll()} onDeleted={openWelcome} />
     </Section>
   );
 }

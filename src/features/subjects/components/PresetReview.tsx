@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon, RowGroup, Section, Text } from '@/components/ui';
 import { spacing, useTheme } from '@/theme';
 import type { PresetCourse } from '../presets';
-import { countOf } from '../subjectData';
+import { countOf } from '@/lib/subjectData';
 
 interface PresetReviewProps {
   courses: readonly PresetCourse[];

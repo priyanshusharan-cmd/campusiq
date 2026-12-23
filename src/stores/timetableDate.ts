@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { getDayOfWeek, toDateString } from '@/lib/schedule';
 import { useSettingsStore } from '@/stores';
-import { getWeekDates } from './weekDates';
+import { getWeekDates } from '@/features/timetable/weekDates';
 
 interface TimetableDateState {
   date: string;

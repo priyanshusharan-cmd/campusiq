@@ -1,6 +1,7 @@
 import { cacheDirectory, EncodingType, writeAsStringAsync } from '@/platform/fileSystem';
 import { isAvailableAsync, shareAsync } from '@/platform/sharing';
 import { getActiveSubjects, useProfileStore, useTimetableStore } from '@/stores';
+import { isOngoing } from '@/lib/schedule';
 import { buildSubjectsFile, buildTimetableFile, getFileName } from './buildFile';
 import type { TransferKind, TransferResult } from './index';
 
@@ -31,6 +32,6 @@ export async function exportTimetable(): Promise<TransferResult> {
   const subjects = getActiveSubjects();
   if (subjects.length === 0) return NOTHING_TO_EXPORT;
   const ids = new Set(subjects.map((subject) => subject.id));
-  const entries = useTimetableStore.getState().entries.filter((entry) => ids.has(entry.subjectId));
+  const entries = useTimetableStore.getState().entries.filter((entry) => ids.has(entry.subjectId) && isOngoing(entry));
   return shareFile('timetable', buildTimetableFile(useProfileStore.getState().profile, subjects, entries));
 }

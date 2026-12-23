@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { WeatherIcon } from '@/components/sky';
 import { Icon, statusLooks, Text } from '@/components/ui';
-import { formatTimeRange } from '@/features/classes/classTime';
+import { formatTimeRange } from '@/lib/classTime';
 import { useLayout } from '@/hooks/useLayout';
 import { getWeather, type Weather } from '@/lib/forecast';
 import { maxFontScale, mix, radius, spacing, useTheme, type ThemeColors } from '@/theme';

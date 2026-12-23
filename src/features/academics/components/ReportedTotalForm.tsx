@@ -17,8 +17,8 @@ export function ReportedTotalForm({ title, reported, onChange, problems }: Repor
   return (
     <Section title={title} footnote="Enough for your CGPA. Results by subject replace it once you add them.">
       <Card style={styles.fields}>
-        <NumberField label="SGPA" value={reported.sgpa} onChange={(sgpa) => onChange({ ...reported, sgpa })} max={10} decimals={2} error={problems.sgpa} containerStyle={styles.field} />
-        <NumberField label="Credits" value={reported.credits} onChange={(credits) => onChange({ ...reported, credits })} max={60} decimals={1} error={problems.credits} containerStyle={styles.field} />
+        <NumberField label="SGPA" placeholder="Enter SGPA" value={reported.sgpa} onChange={(sgpa) => onChange({ ...reported, sgpa })} max={10} decimals={2} error={problems.sgpa} containerStyle={styles.field} />
+        <NumberField label="Credits" placeholder="Enter credits" value={reported.credits} onChange={(credits) => onChange({ ...reported, credits })} max={60} decimals={1} error={problems.credits} containerStyle={styles.field} />
       </Card>
     </Section>
   );

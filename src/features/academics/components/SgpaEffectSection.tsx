@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { Section, StatRow, Text } from '@/components/ui';
 import { layout } from '@/theme';
 import type { SgpaEffect } from '../sgpaEffect';
-import { formatMarks } from '../assessments';
+import { formatMarks } from '@/lib/assessments';
 
 interface SgpaEffectSectionProps {
   effect: SgpaEffect | null;

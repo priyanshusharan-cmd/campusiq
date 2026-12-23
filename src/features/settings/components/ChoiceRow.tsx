@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ListRow, Sheet } from '@/components/ui';
 import type { IconName } from '@/components/ui';
-import { RadioRows, type RadioOption } from './RadioRows';
+import { RadioRows, type RadioOption } from '@/components/form/RadioRows';
 
 interface ChoiceRowProps<Value extends string> {
   title: string;

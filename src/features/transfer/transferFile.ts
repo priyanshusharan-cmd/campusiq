@@ -153,7 +153,7 @@ const parseJson = (text: string): unknown => {
 
 function readFile(content: unknown): TransferFile {
   const kind = isRow(content) ? (['subjects', 'timetable'] as const).find((option) => FILE_TYPES[option] === content.type) : undefined;
-  if (!isRow(content) || !kind) throw new FileProblem('It was not exported from CampusIQ. Choose a .json file made with Export.');
+  if (!isRow(content) || !kind) throw new FileProblem('It was not exported from CampusIQ. Choose the .json file you got from Share my timetable or Export subjects.');
 
   const subjectRows = readList(content, 'subjects', 'Subject');
   if (subjectRows.length === 0) throw new FileProblem('It has no subjects in it.');

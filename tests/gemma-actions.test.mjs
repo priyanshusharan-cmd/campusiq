@@ -4,13 +4,17 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { createLoader } from './support/loadTs.mjs';
+
+const real = createLoader();
+/** Rules without a store or a device behind them, so there is no reason to replace them. */
+const isPure = name => /^@\/(lib|constants|theme\/colors|features\/classes\/classChange)(\/|$)/.test(name);
 function load(file, deps = {}) {
   const exports = {};
   vm.runInNewContext(ts.transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText,
-    { exports, require: name => { if (!(name in deps)) throw new Error(name); return deps[name]; }, Date, Error, Set });
+    { exports, require: name => { if (name in deps) return deps[name]; if (name === './photoPrompts') return real('src/features/ai/services/photoPrompts.ts'); if (name === '@/features/profile/semesters') return {}; if (isPure(name)) return real(`src/${name.slice(2)}`); throw new Error(name); }, Date, Error, Set });
   return exports;
 }
-const actions = load('src/features/ai/services/actionDraft.ts', { '@/theme/colors': createLoader()('src/theme/colors.ts') });
+const actions = load('src/features/ai/services/actionDraft.ts');
 const draft = values => actions.parseActionDraft(JSON.stringify(values));
 let ids = 0;
 const id = () => `new-${++ids}`;
@@ -67,7 +71,8 @@ test('assignments, exams and attendance may be proposed together and are idempot
 });
 test('missing and ambiguous subjects, invalid dates, and unsupported values never pass validation', () => {
   assert.throws(() => actions.parseActionDraft('{"attendance":[{"status":"whatever"}]}'), /Unsupported/);
-  assert.throws(() => actions.parseActionDraft('{"classes":[{"day":9}]}'), /Invalid number/);
+  assert.equal(actions.parseActionDraft('{"classes":[{"day":9}]}').classes[0].day, null, 'the review asks for the day');
+  assert.throws(() => actions.parseActionDraft('{"attendanceRanges":[{"day":9,"status":"absent"}]}'), /weekday was unreadable/);
   assert.throws(() => actions.planAcademicActions(draft({ subjects: [subject()], assignments: [{ subject: 'Math', title: 'Test', date: '2026-02-30' }] }), snapshot(), 1, id), /valid.*date/);
   assert.throws(() => actions.planAcademicActions(draft({ subjects: [subject()], exams: [{ subject: 'Math', date: '2026-99-99' }] }), snapshot(), 1, id), /valid date/);
   assert.throws(() => actions.planAcademicActions(draft({ classes: [lesson()] }), snapshot(), 1, id), /Add or select/);
@@ -107,6 +112,7 @@ test('review does not write stores; confirmed plans write app stores and roll ba
   const store = (prop, method) => ({ getState: () => ({ [prop]: data[prop], [method]: value => { if (failOnce) { failOnce = false; throw new Error('disk'); } writes++; data = { ...data, [prop]: value }; } }) });
   const deps = {
     './actionDraft': actions, '@/types': { generateId: id },
+    '@/features/profile/semesters': { findSemesterDates: () => null, startSemester: (number, dates) => { data = { ...data, profile: { ...data.profile, currentSemester: number, ...dates } }; } },
     '@/stores/useProfileStore': { useProfileStore: { getState: () => ({ profile: data.profile ?? { currentSemester: 1 } }), setState: value => { data = { ...data, ...value }; } } },
     '@/stores/useSettingsStore': { useSettingsStore: { getState: () => data.preferences ?? {}, setState: preferences => { data = { ...data, preferences }; } } },
     '@/stores/useSubjectStore': { useSubjectStore: store('subjects', 'loadSubjects') },
@@ -425,7 +431,7 @@ test('subject-only image proposals use lab labels even when model incorrectly sa
   const review = actions.subjectActionsForReview(request, snapshot(), 1);
   assert.equal(review.subjects[0].type, 'lab');
   assert.equal(review.subjects[1].type, 'lab');
-  assert.equal(review.subjects[2].type, '');
+  assert.equal(review.subjects[2].type, 'theory', 'no lab is printed for it');
   review.subjects[0].type = 'theory';
   assert.equal(actions.normalizeSubjectActions(review, snapshot(), 1).subjects[0].type, 'theory');
 });
@@ -478,10 +484,13 @@ test('ambiguous lab abbreviations remain unresolved for manual review', () => {
   assert.ok(actions.classReviewIssues(reviewed, snapshot(), 1)[0].some(issue => issue.includes('Choose an existing subject')));
 });
 
-test('canonical model lab rows still ask for source-label mapping approval', () => {
-  const request = draft({ subjects: [{ ...subject('Artificial Intelligence'), type: 'lab' }], classes: [{ ...lesson('Artificial Intelligence'), type: 'lab', sourceLabel: 'AI LAB' }] });
-  const review = actions.normalizeSubjectActions(request, snapshot(), 1);
-  assert.equal(review.classes[0].mappedFrom, 'AI LAB');
+test('a lab is only asked about when its label and the model disagree', () => {
+  const lab = (sourceLabel, name = 'Artificial Intelligence') => draft({ subjects: [subject('Artificial Intelligence'), subject('Computer Networks')].map(row => ({ ...row, type: 'lab' })), classes: [{ ...lesson(name), type: 'lab', sourceLabel }] });
+  const agreed = actions.normalizeSubjectActions(lab('AI LAB (B1)'), snapshot(), 1);
+  assert.equal(agreed.classes[0].mappedFrom, 'AI LAB (B1)');
+  assert.equal(actions.planAcademicActions(agreed, snapshot(), 1, id).entries[0].type, 'lab');
+
+  const review = actions.normalizeSubjectActions(lab('AI LAB', 'Computer Networks'), snapshot(), 1);
   assert.throws(() => actions.planAcademicActions(review, snapshot(), 1, id), /Confirm mapping/);
   review.classes[0].mappingConfirmed = true;
   assert.equal(actions.planAcademicActions(review, snapshot(), 1, id).entries[0].type, 'lab');
@@ -533,7 +542,7 @@ function preparationClient(base, replies) {
   let calls = 0;
   const instructions = [];
   const service = load('src/features/ai/services/academicActions.ts', {
-    './aiService': { askCampusIQAI: async (_query, _fallback, _image, _progress, options) => { instructions.push(options.structuredInstruction); const reply = replies[calls++]; if (reply instanceof Error) throw reply; return { reply: JSON.stringify(reply), provider: 'gemma-local' }; } },
+    './aiService': { askCampusIQAI: async (_query, _image, _progress, options) => { instructions.push(options.structuredInstruction); const reply = replies[calls++]; if (reply instanceof Error) throw reply; return { reply: JSON.stringify(reply), provider: 'gemma-local' }; } },
     './applyAcademicActions': { actionSnapshot: () => base },
     './actionDraft': actions,
     '@/stores/useProfileStore': { useProfileStore: { getState: () => ({ profile: { currentSemester: 1 } }) } },
@@ -541,17 +550,7 @@ function preparationClient(base, replies) {
   });
   return { prepare: service.prepareAcademicActions, calls: () => calls, instructions };
 }
-test('one corrective pass repairs imported clashes without changing unrelated actions', async () => {
-  const base = actions.planAcademicActions(draft({ subjects: [subject(), subject('Physics')] }), snapshot(), 1, id);
-  const original = { classes: [lesson(), lesson('Physics', '09:30', '10:30')] };
-  const fixed = { classes: [lesson(), lesson('Physics', '10:00', '11:00')], changes: [{ target: 'subject', id: base.subjects[0].id, operation: 'delete', field: '', value: '' }] };
-  const client = preparationClient(base, [original, fixed]);
-  const prepared = await client.prepare('Import the timetable');
-  assert.equal(client.calls(), 2);
-  assert.equal(prepared.draft.classes[1].start, '10:00');
-  assert.equal(prepared.draft.changes.length, 0);
-});
-test('valid imports use one request and genuine clashes stay reviewable after one failed repair', async () => {
+test('imports use one request, and clashes stay in the review for the student', async () => {
   const base = actions.planAcademicActions(draft({ subjects: [subject(), subject('Physics')] }), snapshot(), 1, id);
   const valid = preparationClient(base, [{ classes: [lesson()] }]);
   await valid.prepare('Import timetable');
@@ -559,7 +558,7 @@ test('valid imports use one request and genuine clashes stay reviewable after on
   const conflict = { classes: [lesson(), lesson('Physics', '09:30', '10:30')] };
   const client = preparationClient(base, [conflict, conflict]);
   const prepared = await client.prepare('Import timetable');
-  assert.equal(client.calls(), 2);
+  assert.equal(client.calls(), 1);
   assert.equal(prepared.draft.classes.length, 2);
   assert.throws(() => actions.planAcademicActions(prepared.draft, base, 1, id, true), /overlaps/);
 });
@@ -685,7 +684,7 @@ test('marksheet follow-ups use the compact results path and update course codes 
   ] }]);
   const result = await client.prepare('Hey add it to that sem', undefined, history);
   assert.equal(client.calls(), 1);
-  assert.ok(client.instructions[0].startsWith('Extract the uploaded marksheet'));
+  assert.ok(client.instructions[0].startsWith('Read the attached marksheet'));
   assert.ok(!client.instructions[0].includes('Attendance ranges'));
   const plan = actions.planAcademicActions(result.draft, snapshot(), 3, id);
   assert.equal(plan.semesters[0].number, 3);

@@ -1,6 +1,6 @@
 /** Moves a subject's marks from one set of grading rules to another without losing any silently. */
 
-import { isMarked, listTests } from '@/features/academics/assessments';
+import { isMarked, listTests } from '@/lib/assessments';
 import type { GradingSettings } from '@/lib/gradeUtils';
 import { convertLegacyToComponents, getSubjectComponents } from '@/lib/gradingEngine';
 import type { AssessmentComponent, Subject } from '@/types';

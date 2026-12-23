@@ -33,7 +33,7 @@ export function ChatStart({ hasModel, onAsk, onPhotoTask, onSetUp }: ChatStartPr
       </RowGroup>
       {hasModel ? null : (
         <RowGroup>
-          <ListRow icon="key-outline" title="Set up Gemma" subtitle="Needed for photos and open questions" onPress={onSetUp} />
+          <ListRow icon="key-outline" title="Set up AI" subtitle="Needed for photos and open questions" onPress={onSetUp} />
         </RowGroup>
       )}
     </ScrollView>

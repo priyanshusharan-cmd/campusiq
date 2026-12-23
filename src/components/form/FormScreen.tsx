@@ -9,6 +9,8 @@ interface FormScreenProps {
   subtitle?: string;
   submitLabel: string;
   onSubmit: () => void;
+  /** A second way to save, such as staying to add the next one. */
+  another?: { label: string; onPress: () => void };
   /** The first thing to fix, repeated next to the button because its field may be out of view. */
   problem?: string;
   /** Shown at the end of the form when editing. */
@@ -16,8 +18,8 @@ interface FormScreenProps {
   children: React.ReactNode;
 }
 
-/** The frame shared by the class, assignment and exam forms. */
-export function FormScreen({ title, subtitle, submitLabel, onSubmit, problem, remove, children }: FormScreenProps) {
+/** The frame shared by the forms that add or edit one thing. */
+export function FormScreen({ title, subtitle, submitLabel, onSubmit, another, problem, remove, children }: FormScreenProps) {
   const { isWide } = useLayout();
   return (
     <Screen
@@ -31,6 +33,7 @@ export function FormScreen({ title, subtitle, submitLabel, onSubmit, problem, re
             </Text>
           ) : null}
           <Button label={submitLabel} size="lg" block onPress={onSubmit} />
+          {another ? <Button label={another.label} variant="quiet" block onPress={another.onPress} /> : null}
         </>
       }
     >

@@ -63,7 +63,7 @@ export function loadDemoData() {
     semesterEndDate: dateIn(75),
     totalSemesters: 8,
   });
-  useSettingsStore.setState({ onboardingCompleted: true, cloudAiEnabled: false, attendanceTarget: 75, collegeStartTime: '09:00', collegeEndTime: '17:00' });
+  useSettingsStore.setState({ onboardingCompleted: true, attendanceTarget: 75, collegeStartTime: '09:00', collegeEndTime: '17:00' });
 
   const academic = useAcademicStore.getState();
   PAST_SEMESTERS.forEach((sgpa, index) => academic.addSemester({ name: `Semester ${index + 1}`, number: index + 1, sgpa, totalCredits: 20 }));

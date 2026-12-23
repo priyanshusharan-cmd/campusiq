@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import type { NativeScrollEvent, NativeSyntheticEvent, ScrollView } from 'react-native';
+import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollView } from 'react-native';
 
 type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>;
 
@@ -7,12 +7,15 @@ const NEAR_END = 64;
 
 const isNearEnd = ({ contentSize, layoutMeasurement, contentOffset }: NativeScrollEvent) => contentSize.height - layoutMeasurement.height - contentOffset.y <= NEAR_END;
 
-/** Keeps the newest text in view while an answer grows, until the student scrolls up to read. */
+/** Keeps the newest text in view while an answer grows, but never pushes the question it answers out of view. */
 export function useFollowLatest() {
   const scrollRef = useRef<ScrollView>(null);
   const follows = useRef(true);
   const isDragging = useRef(false);
   const lastOffset = useRef(0);
+  const contentHeight = useRef(0);
+  const viewHeight = useRef(0);
+  const questionTop = useRef(0);
 
   const startDragging = () => {
     isDragging.current = true;
@@ -22,7 +25,9 @@ export function useFollowLatest() {
     follows.current = isNearEnd(nativeEvent);
   };
   const showLatest = () => {
-    if (follows.current && !isDragging.current) scrollRef.current?.scrollToEnd({ animated: false });
+    if (!follows.current || isDragging.current) return;
+    const end = Math.max(0, contentHeight.current - viewHeight.current);
+    scrollRef.current?.scrollTo({ y: Math.min(end, questionTop.current), animated: false });
   };
 
   return {
@@ -30,6 +35,11 @@ export function useFollowLatest() {
     followAgain: () => {
       follows.current = true;
       isDragging.current = false;
+    },
+    /** Call with where the latest question starts. */
+    setQuestionTop: (top: number) => {
+      questionTop.current = top;
+      showLatest();
     },
     scrollProps: {
       ref: scrollRef,
@@ -45,8 +55,14 @@ export function useFollowLatest() {
       onScrollEndDrag: stopDragging,
       onMomentumScrollBegin: startDragging,
       onMomentumScrollEnd: stopDragging,
-      onContentSizeChange: showLatest,
-      onLayout: showLatest,
+      onContentSizeChange: (_width: number, height: number) => {
+        contentHeight.current = height;
+        showLatest();
+      },
+      onLayout: ({ nativeEvent }: LayoutChangeEvent) => {
+        viewHeight.current = nativeEvent.layout.height;
+        showLatest();
+      },
     },
   };
 }

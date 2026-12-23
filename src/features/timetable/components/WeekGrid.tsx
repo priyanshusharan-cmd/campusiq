@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui';
-import { toTimeText, type MinuteRange } from '@/features/classes/classTime';
+import { toTimeText, type MinuteRange } from '@/lib/classTime';
 import { useLayout } from '@/hooks/useLayout';
 import { formatShortTime } from '@/lib/dateUtils';
 import { useActiveSubjects } from '@/stores';

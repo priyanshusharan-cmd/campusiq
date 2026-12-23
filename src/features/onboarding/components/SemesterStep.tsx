@@ -7,8 +7,12 @@ import { SemesterPicker } from '@/features/profile/components/SemesterPicker';
 import type { ProfileFieldProps } from '@/features/profile/profileForm';
 import { STORAGE_PLACE } from '@/features/settings/storagePlace';
 import { spacing } from '@/theme';
+import { SegmentedControl } from '@/components/form';
+import { useSettingsStore } from '@/stores';
 import { OnboardingFrame } from './OnboardingFrame';
 import { SampleDataLink } from './SampleDataLink';
+
+const TARGETS = ['75', '80', '85', '90'].map((value) => ({ value, label: `${value}%` }));
 
 interface SemesterStepProps extends ProfileFieldProps {
   onContinue: () => void;
@@ -17,6 +21,8 @@ interface SemesterStepProps extends ProfileFieldProps {
 /** Asks only for what attendance needs. The dates are filled in with the usual ones. */
 export function SemesterStep({ onContinue, ...fields }: SemesterStepProps) {
   const { values, errors, onChange } = fields;
+  const attendanceTarget = useSettingsStore((s) => s.attendanceTarget);
+  const setAttendanceTarget = useSettingsStore((s) => s.setAttendanceTarget);
   return (
     <OnboardingFrame
       progress="Step 1 of 2"
@@ -42,6 +48,7 @@ export function SemesterStep({ onContinue, ...fields }: SemesterStepProps) {
             These are the usual dates. Change them if your college's are different.
           </Text>
         </View>
+        <SegmentedControl label="Attendance your college needs" options={TARGETS} value={String(attendanceTarget)} onChange={(target) => setAttendanceTarget(Number(target))} hint="You can set any number later, also for one subject." />
         <NameField {...fields} />
       </View>
       <View style={styles.more}>

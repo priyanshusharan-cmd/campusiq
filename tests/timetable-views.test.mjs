@@ -84,11 +84,11 @@ test('week labels stay short but never stand for two subjects', () => {
   const { getShortLabels } = load('src/features/timetable/subjectLabels.ts');
   const subject = (id, name, shortName, code = '') => ({ id, name, shortName, code });
   const labels = getShortLabels([subject('a', 'Data Structures', 'DS'), subject('b', 'Database Systems', 'DS', 'CS302'), subject('c', 'Computer Networks', 'CN')]);
-  assert.deepEqual([...labels.values()], ['Data', 'CS302', 'CN']);
+  assert.deepEqual([...labels.values()], ['DSt', 'DSy', 'CN']);
   const twins = getShortLabels([subject('a', 'Engineering Physics', 'EP', 'PH101'), subject('b', 'Engineering Practice', 'EP')]);
-  assert.deepEqual([...twins.values()], ['PH101', 'EP']);
+  assert.deepEqual([...twins.values()], ['EPh', 'EPr']);
   const longNames = getShortLabels([subject('a', 'Electromagnetism Laboratory', 'EL', 'PH102'), subject('b', 'Electronics Laboratory', 'EL')]);
-  assert.deepEqual([...longNames.values()], ['PH102', 'EL']);
+  assert.deepEqual([...longNames.values()], ['PH102', 'EL'], 'the code tells apart what the names cannot');
 });
 
 const entry = (id, startTime, endTime, extra = {}) => ({ id, subjectId: 'maths', dayOfWeek: 1, startTime, endTime, room: '', type: 'lecture', ...extra });
@@ -106,7 +106,7 @@ test('each class says where it is in the day, or what was marked', () => {
 });
 
 test('an overnight college stays on the same day until it closes', () => {
-  const { getCollegeDate } = load('src/features/classes/classTime.ts');
+  const { getCollegeDate } = load('src/lib/classTime.ts');
   const lateClass = { entries: [entry('late', '23:00', '00:30'), entry('later', '00:30', '01:30')], collegeHours: night };
   const moments = (now) => getDay(TODAY, { ...lateClass, now: new Date(now) }).classes.map(({ entry: { id }, moment }) => `${id} ${moment}`).sort();
   assert.deepEqual(moments('2026-12-22T23:40:00'), ['late now', 'later later']);

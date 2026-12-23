@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Card } from '@/components/ui';
 import { spacing, useTheme } from '@/theme';
-import { formatMarks } from '../assessments';
+import { formatMarks } from '@/lib/assessments';
 import { describeExpected } from '../gradeWords';
 import type { SubjectNeeds } from '../subjectNeeds';
 import { GradeLine } from './GradeLine';

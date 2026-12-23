@@ -2,7 +2,7 @@ import { format, parseISO } from 'date-fns';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { ActionMenu } from '@/components/ui';
-import { formatTimeRange, toTimeText, type MinuteRange } from '@/features/classes/classTime';
+import { formatTimeRange, toTimeText, type MinuteRange } from '@/lib/classTime';
 import { formatTime } from '@/lib/dateUtils';
 
 export interface FreeTime extends MinuteRange {

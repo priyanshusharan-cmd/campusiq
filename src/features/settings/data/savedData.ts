@@ -1,6 +1,6 @@
 import { useAcademicStore, useAssignmentStore, useAttendanceStore, useExamStore, useProfileStore, useSettingsStore, useSubjectStore, useTimetableStore } from '@/stores';
 
-/** Everything CampusIQ has saved, except the Google key, which never leaves its own storage. */
+/** Everything CampusIQ has saved, except the AI keys, which never leave their own storage. */
 export function getSavedData() {
   const { semesters, gradeEntries, gradeScheme } = useAcademicStore.getState();
   const { entries: timetable, events } = useTimetableStore.getState();
@@ -33,7 +33,7 @@ export function describeSavedData({ profile, subjects, timetable, events, attend
     count(assignments, 'assignment'),
     count(exams, 'exam'),
     'Your settings, goals and grading setup',
-    'Your Google AI key and AI connection',
+    'Your AI keys and AI connection',
     'All scheduled reminders',
   ].filter((line) => line !== null);
 }

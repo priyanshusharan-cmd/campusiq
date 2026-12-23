@@ -1,17 +1,13 @@
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
 import type { SkyMode } from '@/components/sky';
-import { formatTime } from '@/lib/dateUtils';
+import { formatShortTime, formatTime } from '@/lib/dateUtils';
 import { timeToMinutes, type DayStatus } from '@/lib/schedule';
 import type { DayEvent, TimetableEntryWithSubject } from '@/types';
+import type { UpcomingDay } from '@/hooks/useUpcomingDay';
 
 export interface Headline {
   title: string;
   detail: string;
-}
-
-export interface UpcomingDay {
-  date: string;
-  classes: TimetableEntryWithSubject[];
 }
 
 interface DayContext {
@@ -32,7 +28,7 @@ export function formatMinutes(minutes: number): string {
   if (minutes < 60) return minutes === 1 ? '1\u00a0minute' : `${minutes}\u00a0minutes`;
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+  return rest === 0 ? `${hours}\u00a0h` : `${hours}\u00a0h\u00a0${rest}\u00a0min`;
 }
 
 export function describeDay(date: string, now: Date): string {
@@ -61,7 +57,7 @@ export function getHeadline(context: DayContext): Headline {
   if (next && minutesToNext !== null) {
     const startsAt = formatTime(next.startTime);
     return minutesToNext <= COUNTDOWN_LIMIT
-      ? { title: `${next.subjectName} in\u00a0${formatMinutes(minutesToNext)}`, detail: `${startsAt}${inRoom(next.room)}` }
+      ? { title: `${next.subjectName} in\u00a0${formatMinutes(minutesToNext)}`, detail: `${formatShortTime(next.startTime)}${inRoom(next.room)}` }
       : { title: `${next.subjectName} at ${startsAt}`, detail: `In ${formatMinutes(minutesToNext)}${inRoom(next.room)}` };
   }
   return { title: totalToday > 0 ? 'Done for today' : 'No classes today', detail: describeUpcoming(context) };

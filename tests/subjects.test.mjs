@@ -5,7 +5,7 @@ import { createLoader } from './support/loadTs.mjs';
 const load = createLoader();
 const { findOwnBranch, isUsuallyTaken, toImportedSubjects } = load('src/features/subjects/presetImport.ts');
 const { presetColleges } = load('src/features/subjects/presets/index.ts');
-const { describeSubject, describeSubjectData, joinWithAnd } = load('src/features/subjects/subjectData.ts');
+const { describeSubject, describeSubjectData, joinWithAnd } = load('src/lib/subjectData.ts');
 const { newDraft, pickColor, readSemester, toDraft, toSubjectData, validateSubject } = load('src/features/subjects/subjectForm.ts');
 const { subjectColors } = load('src/theme/colors.ts');
 

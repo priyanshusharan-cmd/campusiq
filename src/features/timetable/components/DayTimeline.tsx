@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from '@/components/ui';
-import { toTimeText, type MinuteRange } from '@/features/classes/classTime';
+import { toTimeText, type MinuteRange } from '@/lib/classTime';
 import { formatShortTime } from '@/lib/dateUtils';
 import { layout, maxFontScale } from '@/theme';
 import type { TimeSlot } from '@/types';

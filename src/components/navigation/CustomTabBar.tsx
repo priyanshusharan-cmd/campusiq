@@ -1,31 +1,31 @@
-import { useRouter, type Tabs } from 'expo-router';
+import type { Tabs } from 'expo-router';
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
+import { useKeyboardOpen } from '@/hooks/useKeyboardOpen';
 import { useLayout } from '@/hooks/useLayout';
 import { layout, useTheme } from '@/theme';
 import { triggerHaptic } from '@/utils/haptics';
-import { askAction, attendanceTab, gradesTab, homeTab, timetableTab, type Destination } from './destinations';
+import { askTab, attendanceTab, gradesTab, homeTab, timetableTab, type Destination } from './destinations';
 
 type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 interface TabItemProps {
   destination: Destination;
   active: boolean;
-  role: 'tab' | 'button';
   onPress: () => void;
 }
 
-function TabItem({ destination, active, role, onPress }: TabItemProps) {
+function TabItem({ destination, active, onPress }: TabItemProps) {
   const { colors } = useTheme();
   const color = active ? colors.primary : colors.textSecondary;
   return (
     <Pressable
-      accessibilityRole={role}
+      accessibilityRole="tab"
       accessibilityLabel={destination.label}
-      aria-selected={role === 'tab' ? active : undefined}
+      aria-selected={active}
       onPress={onPress}
       style={({ pressed }) => [styles.item, pressed ? styles.pressed : null]}
     >
@@ -37,10 +37,11 @@ function TabItem({ destination, active, role, onPress }: TabItemProps) {
   );
 }
 
-/** Tab routes by name, in display order. "Ask" sits in the middle and opens over the current tab. */
+/** Tab routes by name, in display order. */
 const TABS: readonly (readonly [routeName: string, destination: Destination])[] = [
   ['index', homeTab],
   ['schedule', timetableTab],
+  ['campus-ai', askTab],
   ['attendance', attendanceTab],
   ['gpa', gradesTab],
 ];
@@ -49,8 +50,9 @@ export function CustomTabBar({ state, navigation }: TabBarProps) {
   const { colors } = useTheme();
   const { isWide } = useLayout();
   const insets = useSafeAreaInsets();
-  const router = useRouter();
-  if (isWide) return null;
+  const isKeyboardOpen = useKeyboardOpen();
+  // Android lifts the whole window above the keyboard, where the bar would take the room a chat needs.
+  if (isWide || (isKeyboardOpen && Platform.OS === 'android')) return null;
 
   const activeName = state.routes[state.index]?.name;
   const openTab = (routeName: string) => {
@@ -62,9 +64,8 @@ export function CustomTabBar({ state, navigation }: TabBarProps) {
     navigation.navigate(routeName);
   };
   const items = TABS.map(([routeName, destination]) => (
-    <TabItem key={routeName} destination={destination} active={routeName === activeName} role="tab" onPress={() => openTab(routeName)} />
+    <TabItem key={routeName} destination={destination} active={routeName === activeName} onPress={() => openTab(routeName)} />
   ));
-  items.splice(2, 0, <TabItem key="ask" destination={askAction} active={false} role="button" onPress={() => router.push('/campus-ai')} />);
 
   return (
     <View role="tablist" style={[styles.bar, { backgroundColor: colors.surface, borderTopColor: colors.divider, paddingBottom: Math.max(insets.bottom - 8, 14) }]}>

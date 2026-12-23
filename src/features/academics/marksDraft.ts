@@ -2,7 +2,7 @@
 
 import { projectSubjectScore } from '@/lib/gradingEngine';
 import type { AssessmentComponent } from '@/types';
-import { isMarked, listTests } from './assessments';
+import { isMarked, listTests } from '@/lib/assessments';
 
 export interface TestDraft {
   /** The student has this mark. Otherwise it is one to aim for. */

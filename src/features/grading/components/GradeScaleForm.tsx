@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button, ListRow, RowGroup, Section, showToast } from '@/components/ui';
-import { countOf } from '@/features/subjects/subjectData';
+import { countOf } from '@/lib/subjectData';
 import { DEFAULT_GRADE_SCHEME } from '@/types';
 import { createScaleRow, FEWEST_GRADES, findScaleProblems, toScaleRows, type ScaleRow } from '../gradeScale';
 import { GradeSheet } from './GradeSheet';

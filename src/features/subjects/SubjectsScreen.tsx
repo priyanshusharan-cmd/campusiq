@@ -2,12 +2,12 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ActionMenu, Button, EmptyState, IconButton, RowGroup, Screen, showToast, type MenuAction } from '@/components/ui';
-import { useSheetItem } from '@/features/attendance/hooks/useSheetItem';
+import { useSheetItem } from '@/hooks/useSheetItem';
 import { exportSubjects } from '@/features/transfer';
 import { useActiveSubjects, useProfileStore } from '@/stores';
 import { SubjectMenu } from './components/SubjectMenu';
 import { SubjectRow } from './components/SubjectRow';
-import { countOf } from './subjectData';
+import { countOf } from '@/lib/subjectData';
 
 async function shareSubjects() {
   const result = await exportSubjects();

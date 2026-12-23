@@ -1,7 +1,7 @@
 import { format, parseISO } from 'date-fns';
-import { compareByStartTime } from '@/lib/schedule';
+import { compareByStartTime, isOngoing } from '@/lib/schedule';
 import { DAY_NAMES, type Subject, type TimetableEntry } from '@/types';
-import { formatShortTimeRange } from './classTime';
+import { formatShortTimeRange } from '@/lib/classTime';
 
 export interface SubjectClasses {
   subject: Subject;
@@ -19,7 +19,7 @@ function compareClasses(a: TimetableEntry, b: TimetableEntry): number {
 export function groupClassesBySubject(subjects: readonly Subject[], entries: readonly TimetableEntry[]): SubjectClasses[] {
   return [...subjects]
     .sort((a, b) => a.name.localeCompare(b.name))
-    .map((subject) => ({ subject, classes: entries.filter((entry) => entry.subjectId === subject.id).sort(compareClasses) }));
+    .map((subject) => ({ subject, classes: entries.filter((entry) => entry.subjectId === subject.id && isOngoing(entry)).sort(compareClasses) }));
 }
 
 const count = (amount: number, one: string, many: string) => `${amount} ${amount === 1 ? one : many}`;

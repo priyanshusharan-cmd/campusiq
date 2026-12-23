@@ -6,7 +6,7 @@ import { useLayout } from '@/hooks/useLayout';
 import { useOverallAttendance, useSubjectAttendance, useTimetableStore } from '@/stores';
 import { spacing } from '@/theme';
 import { MarkTodaySheet } from './components/MarkTodaySheet';
-import { OutlookRow } from './components/OutlookRow';
+import { OutlookRow } from '@/components/subject/OutlookRow';
 import { OverallAnswer } from './components/OverallAnswer';
 import { TargetLegend } from './components/TargetLegend';
 import { TrendSection } from './components/TrendSection';
@@ -70,7 +70,7 @@ export default function AttendanceScreen() {
           stats={[
             { label: 'Attended', value: String(overall.present) },
             { label: 'Missed', value: String(overall.absent) },
-            { label: 'Can miss', value: Number.isFinite(overall.canMiss) ? String(overall.canMiss) : 'Any' },
+            { label: 'Not marked', value: String(overall.assumed) },
           ]}
         />
       </Section>

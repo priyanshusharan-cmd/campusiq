@@ -10,6 +10,7 @@ import { GradesTab } from './components/GradesTab';
 import { MarksTab } from './components/MarksTab';
 import { OverviewTab } from './components/OverviewTab';
 import { useAnalytics } from './hooks/useAnalytics';
+import { SegmentedControl } from '@/components/form';
 
 const TABS = {
   overview: { label: 'Overview', content: OverviewTab },
@@ -43,11 +44,7 @@ export default function AnalyticsScreen() {
 
   return (
     <Screen title="Analytics" width="page" actions={<Button label="Save as PDF" variant="secondary" size="sm" loading={isSharing} onPress={() => void savePdf()} />}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabs} contentContainerStyle={styles.tabRow}>
-        {TAB_ORDER.map((id) => (
-          <Chip key={id} label={TABS[id].label} selected={id === tab} onPress={() => setTab(id)} />
-        ))}
-      </ScrollView>
+      <SegmentedControl accessibilityLabel="What to compare" options={TAB_ORDER.map((value) => ({ value, label: TABS[value].label }))} value={tab} onChange={setTab} />
       {needsSubjects ? (
         <EmptyState
           icon="trending-up-outline"
@@ -62,7 +59,3 @@ export default function AnalyticsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  tabs: { flexGrow: 0 },
-  tabRow: { gap: spacing.sm },
-});

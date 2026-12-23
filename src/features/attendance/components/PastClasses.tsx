@@ -5,7 +5,7 @@ import { Card, Chip, RowGroup, Section, Text } from '@/components/ui';
 import { layout, spacing } from '@/theme';
 import type { ClassType, Subject } from '@/types';
 import { matchesFilter, type HistoryFilter, type PastClass } from '../classHistory';
-import { useSheetItem } from '../hooks/useSheetItem';
+import { useSheetItem } from '@/hooks/useSheetItem';
 import { ClassMarkSheet, type MarkableClass } from './ClassMarkSheet';
 import { PastClassRow } from './PastClassRow';
 

@@ -5,7 +5,7 @@ import { Icon, Text } from '@/components/ui';
 import { MIN_TOUCH, spacing, useTheme } from '@/theme';
 import type { AssessmentComponent } from '@/types';
 import { triggerHaptic } from '@/utils/haptics';
-import { formatMarks } from '../assessments';
+import { formatMarks } from '@/lib/assessments';
 import { formatWholeMarks } from '../gradeWords';
 import { typeMark, type TestDraft } from '../marksDraft';
 import { MarkInput } from './MarkInput';
@@ -65,7 +65,7 @@ export function MarkRow({ test, draft, pace, problem, onChange }: MarkRowProps) 
         </Pressable>
         <MarkInput
           ref={field}
-          label={`${name} marks, out of ${formatMarks(maxMarks)}`}
+          label={`${name}, out of ${formatMarks(maxMarks)}`}
           value={marks}
           onChange={(value) => onChange(typeMark(draft, value))}
           placeholder={estimate === undefined ? '–' : formatWholeMarks(estimate)}

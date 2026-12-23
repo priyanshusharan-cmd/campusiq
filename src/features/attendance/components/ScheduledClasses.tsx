@@ -7,7 +7,7 @@ import { deleteClass } from '@/features/classes/deleteClass';
 import { useTimetableStore } from '@/stores';
 import { spacing } from '@/theme';
 import type { Subject, TimetableEntry } from '@/types';
-import { useSheetItem } from '../hooks/useSheetItem';
+import { useSheetItem } from '@/hooks/useSheetItem';
 
 /** When this subject takes place, each with a menu to edit or delete it. */
 export function ScheduledClasses({ subject }: { subject: Subject }) {

@@ -31,8 +31,10 @@ export interface ChatMessage extends AIConversationTurn {
 }
 
 export const PROVIDER_LABELS: Record<AIProvider, string> = {
-  'gemma-api': 'Gemma Cloud',
-  'gemma-local': 'Gemma Local',
+  google: 'Gemma',
+  claude: 'Claude',
+  openai: 'ChatGPT',
+  computer: 'Gemma on your computer',
   calculations: 'From your saved data',
 };
 

@@ -1,15 +1,15 @@
 import React, { useMemo } from 'react';
-import { countOf } from '@/features/subjects/subjectData';
+import { countOf } from '@/lib/subjectData';
 import { useLayout } from '@/hooks/useLayout';
 import { cgpaToPercentage } from '@/lib/gradeUtils';
 import { useAcademicStore } from '@/stores';
 import type { SemesterOutlook } from '../hooks/useSemesterOutlook';
 import { listSemesters } from '@/lib/semesterResults';
 import { CgpaPlanner } from './CgpaPlanner';
-import { FigureSummary } from './FigureSummary';
+import { FigureSummary } from '@/components/ui/FigureSummary';
 import { SemesterList } from './SemesterList';
 import { SgpaTrend } from './SgpaTrend';
-import { TwoColumns } from './TwoColumns';
+import { TwoColumns } from '@/components/ui/TwoColumns';
 
 function describeCgpa(cgpa: number, results: number): string {
   return results === 0 ? 'open a semester below to add its result' : `roughly ${cgpaToPercentage(cgpa).toFixed(1)}%, colleges differ`;

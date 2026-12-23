@@ -44,10 +44,19 @@ export function saveProfile(values: ProfileValues) {
   openSemester(updates.currentSemester ?? 1, values);
 }
 
-export function startSemester(number: number, dates: SemesterDates) {
+/** Moves the app to a semester. Returns how to go back to the one before. */
+export function startSemester(number: number, dates: SemesterDates): () => void {
+  const { profile } = useProfileStore.getState();
+  const { semesters } = useAcademicStore.getState();
+  const { subjects } = useSubjectStore.getState();
   keepCurrentDates();
   useProfileStore.getState().updateProfile({ currentSemester: number, ...dates });
   openSemester(number, dates);
+  return () => {
+    useProfileStore.setState({ profile });
+    useAcademicStore.setState({ semesters });
+    useSubjectStore.setState({ subjects });
+  };
 }
 
 /** The dates a semester had when it was last the current one. */

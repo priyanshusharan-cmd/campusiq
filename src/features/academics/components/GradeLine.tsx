@@ -12,7 +12,7 @@ export function GradeLine({ name, grade: { text, letter, isProblem } }: { name: 
         {name}
       </Text>
       <View style={styles.grade}>
-        <Text variant="small" tone={isProblem ? 'danger' : 'secondary'} tabular>
+        <Text variant="detail" tone={isProblem ? 'danger' : 'secondary'} tabular>
           {text}
         </Text>
         <Text variant="stat">{letter}</Text>

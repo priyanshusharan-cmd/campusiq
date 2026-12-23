@@ -39,5 +39,5 @@ export function StatRow({ stats }: { stats: readonly Stat[] }) {
 
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', paddingHorizontal: spacing.xs },
-  stat: { flexGrow: 1, flexShrink: 1, flexBasis: 0, gap: 1, paddingHorizontal: spacing.md, paddingVertical: 14 },
+  stat: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', gap: 1, paddingHorizontal: spacing.md, paddingVertical: 14 },
 });

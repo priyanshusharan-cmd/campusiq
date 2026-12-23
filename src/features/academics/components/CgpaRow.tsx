@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Card, Icon, Text } from '@/components/ui';
-import { countOf } from '@/features/subjects/subjectData';
+import { countOf } from '@/lib/subjectData';
 import { useAcademicStore } from '@/stores';
 import { spacing, useTheme } from '@/theme';
 import { getSemesterResult } from '@/lib/semesterResults';

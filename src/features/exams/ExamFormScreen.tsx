@@ -4,10 +4,10 @@ import { StyleSheet, View } from 'react-native';
 import { DateTimeField, TextInput } from '@/components/form';
 import { Button, EmptyState, Screen, showToast } from '@/components/ui';
 import { ChipField } from '@/features/create/components/ChipField';
-import { FormScreen } from '@/features/create/components/FormScreen';
+import { FormScreen } from '@/components/form/FormScreen';
 import { SubjectField } from '@/features/create/components/SubjectField';
 import { getOnlySubject } from '@/features/create/onlySubject';
-import { useLeaveForm } from '@/features/create/hooks/useLeaveForm';
+import { useLeaveForm } from '@/hooks/useLeaveForm';
 import { getTodayString } from '@/lib/dateUtils';
 import { useActiveSubjects, useExamStore } from '@/stores';
 import { spacing } from '@/theme';
@@ -85,9 +85,9 @@ export function ExamFormScreen({ id }: { id: ID | undefined }) {
         <DateTimeField mode="time" label="Starts" value={draft.startTime} onChange={(startTime) => change({ startTime })} hint={draft.startTime ? undefined : 'Leave it empty until you know the time.'} />
         {draft.startTime ? <Button label="Remove the time" variant="quiet" size="sm" onPress={() => change({ startTime: '' })} style={styles.removeTime} /> : null}
       </View>
-      <TextInput label="Room" placeholder="Hall A" value={draft.room} onChangeText={(room) => change({ room })} autoCapitalize="words" />
-      <TextInput label="Syllabus" multiline placeholder="Units 1 to 3" value={draft.syllabus} onChangeText={(syllabus) => change({ syllabus })} />
-      <TextInput label="Notes" multiline placeholder="Bring a calculator" value={draft.notes} onChangeText={(notes) => change({ notes })} />
+      <TextInput label="Room" placeholder="Enter exam room or hall" value={draft.room} onChangeText={(room) => change({ room })} autoCapitalize="words" />
+      <TextInput label="Syllabus" multiline placeholder="Enter syllabus or units" value={draft.syllabus} onChangeText={(syllabus) => change({ syllabus })} />
+      <TextInput label="Notes" multiline placeholder="Enter notes" value={draft.notes} onChangeText={(notes) => change({ notes })} />
     </FormScreen>
   );
 }

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { Text } from '@/components/ui';
-import { formatShortTimeRange, formatTimeRange } from '@/features/classes/classTime';
+import { formatShortTimeRange, formatTimeRange } from '@/lib/classTime';
 import { useLayout } from '@/hooks/useLayout';
 import { ensureReadable, mix, useTheme } from '@/theme';
 import { describeClassState, type ScheduledClass } from '../daySchedule';

@@ -31,7 +31,7 @@ export function PlanCard({ targetPlan, onOpenSubject }: PlanCardProps) {
         <View key="target" style={styles.target}>
           <View style={styles.sgpa}>
             <Text variant="bodySemiBold" style={styles.label}>
-              SGPA I want
+              Target SGPA
             </Text>
             <Stepper label="target SGPA" value={target} onChange={setTarget} min={Math.min(LOWEST_TARGET, limit)} max={limit} step={TARGET_STEP} format={(value) => value.toFixed(1)} />
           </View>

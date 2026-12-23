@@ -37,9 +37,9 @@ export function ScorecardRowSheet({ row, scheme, onChange, onRemove, onDeleteSub
               ))}
             </View>
           </FieldFrame>
-          <TextInput label="Name" value={row.name} onChangeText={(name) => onChange({ name })} />
+          <TextInput label="Subject name" placeholder="Enter subject name" value={row.name} onChangeText={(name) => onChange({ name })} />
           <View style={styles.pair}>
-            <TextInput label="Code" value={row.code} onChangeText={(code) => onChange({ code })} autoCapitalize="characters" autoCorrect={false} containerStyle={styles.half} />
+            <TextInput label="Subject code" placeholder="Enter subject code" value={row.code} onChangeText={(code) => onChange({ code })} autoCapitalize="characters" autoCorrect={false} containerStyle={styles.half} />
             <NumberField
               label="Credits"
               value={row.credits === '' ? undefined : Number(row.credits)}

@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { RowGroup, Section, Text } from '@/components/ui';
 import { spacing } from '@/theme';
 import type { GradeScheme } from '@/types';
-import { formatMarks } from '../assessments';
+import { formatMarks } from '@/lib/assessments';
 import type { SubjectNeeds } from '../subjectNeeds';
 
 interface GradeNeedsProps {

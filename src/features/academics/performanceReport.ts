@@ -1,5 +1,5 @@
 import { describeProjection } from '@/features/academics/gradeWords';
-import { formatMarks } from '@/features/academics/assessments';
+import { formatMarks } from '@/lib/assessments';
 import { getResultGrade } from '@/features/academics/resultGrade';
 import type { ResultRow } from '@/lib/semesterResults';
 import type { SubjectNeeds } from '@/features/academics/subjectNeeds';

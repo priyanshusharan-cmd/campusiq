@@ -1,6 +1,6 @@
-import { getDayOfWeek } from '@/lib/schedule';
+import { getDayOfWeek, isOngoing } from '@/lib/schedule';
 import type { AttendanceRecord, DayOfWeek, ID, TimeSlot, TimetableEntry } from '@/types';
-import { rangesOverlap, toMinuteRange } from './classTime';
+import { rangesOverlap, toMinuteRange } from '@/lib/classTime';
 
 /** When a class happens: every week on a weekday, or once on a date. */
 export type ClassTiming = TimeSlot & ({ dayOfWeek: DayOfWeek; date?: undefined } | { date: string });
@@ -33,7 +33,7 @@ function getSharedDay(timing: ClassTiming, entry: TimetableEntry, today: string)
 export function findConflict(timing: ClassTiming, { entries, records, collegeHours, today, editingId }: ConflictSources): TimetableEntry | undefined {
   const range = toMinuteRange(timing, collegeHours);
   return entries.find((entry) => {
-    if (entry.id === editingId || !rangesOverlap(range, toMinuteRange(entry, collegeHours))) return false;
+    if (entry.id === editingId || !isOngoing(entry) || !rangesOverlap(range, toMinuteRange(entry, collegeHours))) return false;
     const day = getSharedDay(timing, entry, today);
     if (day === null) return false;
     if (day === 'weekly') return true;

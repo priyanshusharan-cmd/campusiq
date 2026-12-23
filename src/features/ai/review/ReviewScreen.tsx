@@ -2,7 +2,7 @@ import { usePreventRemove } from 'expo-router/react-navigation';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, Disclosure, ListRow, RowGroup, Screen, Section, Text } from '@/components/ui';
-import { FigureSummary } from '@/features/academics/components/FigureSummary';
+import { FigureSummary } from '@/components/ui/FigureSummary';
 import { spacing } from '@/theme';
 import { triggerHaptic } from '@/utils/haptics';
 import { actionCount, type AcademicActionDraft } from '../services/actionDraft';
@@ -15,6 +15,7 @@ import { describeProblem, describeRow } from './reviewRows';
 import { describeContents } from './reviewSections';
 import { groupRows } from './rowGroups';
 import { useReview } from './useReview';
+import { countOf } from '@/lib/subjectData';
 
 interface ReviewScreenProps {
   draft: AcademicActionDraft;
@@ -74,7 +75,11 @@ export function ReviewScreen({ draft: initial, onChangeDraft, onClose, onSaved }
               {saveError}
             </Text>
           ) : null}
-          <Button label={total === 1 ? 'Save this change' : `Save all ${total}`} size="lg" block disabled={total === 0} onPress={save} />
+          {problems.length > 0 ? (
+            <Button label={`Fix ${countOf(problems.length, 'problem')} first`} size="lg" block onPress={() => setOpen({ section: problems[0].section, index: problems[0].index })} />
+          ) : (
+            <Button label={total === 1 ? 'Save this change' : `Save all ${total}`} size="lg" block disabled={total === 0} onPress={save} />
+          )}
         </>
       }
     >

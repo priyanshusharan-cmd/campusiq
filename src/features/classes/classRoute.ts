@@ -1,8 +1,8 @@
-import { isRealDate, readParam, type RouteParams } from '@/features/create/routeParams';
+import { isRealDate, readParam, type RouteParams } from '@/lib/routeParams';
 import { timeToMinutes } from '@/lib/schedule';
 import { DAY_NAMES, type DayOfWeek, type ID, type Subject, type TimetableEntry } from '@/types';
 import { suggestDetails, type ClassDraft } from './classForm';
-import { toTimeText } from './classTime';
+import { toTimeText } from '@/lib/classTime';
 
 /** The three addresses that open the class form. They differ only in what is filled in. */
 export type ClassRoute = 'class' | 'extra-class' | 'lab';
@@ -31,10 +31,12 @@ interface SavedClasses {
   subjects: readonly Subject[];
   entries: readonly TimetableEntry[];
   today: string;
+  /** Whether the student has marked attendance this semester. */
+  hasMarks: boolean;
 }
 
 /** A new class with everything the address and the saved classes already say. An extra class starts on today's date. */
-export function readNewClass(params: RouteParams, route: ClassRoute, { subjects, entries, today }: SavedClasses): ClassDraft {
+export function readNewClass(params: RouteParams, route: ClassRoute, { subjects, entries, today, hasMarks }: SavedClasses): ClassDraft {
   const asked = readParam(params, 'subjectId');
   const subject = subjects.length === 1 ? subjects[0] : subjects.find(({ id }) => id === asked);
   const date = readParam(params, 'date');
@@ -43,6 +45,7 @@ export function readNewClass(params: RouteParams, route: ClassRoute, { subjects,
     subjectId: '',
     day: readDay(readParam(params, 'initialDay')),
     date: isRealDate(date) ? date : today,
+    countsFrom: hasMarks ? 'today' : 'semesterStart',
     startTime: readTime(readParam(params, 'initialStartTime')),
     endTime: readTime(readParam(params, 'initialEndTime')),
     type: route === 'lab' || readParam(params, 'isLab') === 'true' ? 'lab' : 'lecture',
@@ -60,6 +63,7 @@ export function toClassDraft(entry: TimetableEntry, subject: Subject | undefined
     subjectId: entry.subjectId,
     day: entry.dayOfWeek,
     date: entry.date ?? '',
+    countsFrom: 'today',
     startTime: toTimeText(timeToMinutes(entry.startTime)),
     endTime: toTimeText(timeToMinutes(entry.endTime)),
     type: entry.type,

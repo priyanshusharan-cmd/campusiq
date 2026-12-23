@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, Text } from '@/components/ui';
-import { StatusChoices, type StatusChoice } from '@/features/timetable/components/StatusChoices';
+import { StatusChoices, type StatusChoice } from '@/components/ui/StatusChoices';
 import { formatShortTime, formatTime } from '@/lib/dateUtils';
 import { spacing } from '@/theme';
 import type { AttendanceStatus, TimetableEntryWithSubject } from '@/types';
@@ -33,7 +33,7 @@ export function MarkRow({ entry, hasStarted, status, onChange }: MarkRowProps) {
             {details(formatShortTime(entry.startTime))}
           </Text>
         </View>
-        {status ? <Button label="Clear" variant="quiet" size="sm" accessibilityHint={`Removes the mark of ${entry.subjectName}`} onPress={() => onChange(undefined)} style={styles.clear} /> : null}
+        {status ? <Button label="Remove mark" variant="quiet" size="sm" accessibilityHint={`Removes the mark of ${entry.subjectName}`} onPress={() => onChange(undefined)} style={styles.clear} /> : null}
       </View>
       <StatusChoices choices={hasStarted ? HAPPENED : PLANNED} current={status} onSelect={onChange} />
     </View>

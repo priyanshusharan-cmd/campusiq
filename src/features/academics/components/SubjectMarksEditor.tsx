@@ -1,26 +1,26 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, Screen, showToast, Text } from '@/components/ui';
-import { useLeaveGuard } from '@/features/grading/hooks/useLeaveGuard';
+import { useLeaveGuard } from '@/hooks/useLeaveGuard';
 import { useGradingSettings } from '@/features/grading/hooks/useGradingSettings';
 import { useLayout } from '@/hooks/useLayout';
 import { useAcademicStore, useSubjectsForSemester } from '@/stores';
 import { spacing } from '@/theme';
 import type { Subject } from '@/types';
 import { triggerHaptic } from '@/utils/haptics';
-import { formatMarks } from '../assessments';
+import { formatMarks } from '@/lib/assessments';
 import { BASIS_WORDS, withArticle } from '../gradeWords';
 import { useMarksDraft } from '../hooks/useMarksDraft';
 import { describeCourse } from '../resultGrade';
 import { getSgpaEffect } from '../sgpaEffect';
 import { getSubjectNeeds } from '../subjectNeeds';
-import { FigureSummary } from './FigureSummary';
+import { FigureSummary } from '@/components/ui/FigureSummary';
 import { GradeNeeds } from './GradeNeeds';
 import { MarksList } from './MarksList';
 import { RulesNotice } from './RulesNotice';
 import { ScoreRange } from './ScoreRange';
 import { SgpaEffectSection } from './SgpaEffectSection';
-import { TwoColumns } from './TwoColumns';
+import { TwoColumns } from '@/components/ui/TwoColumns';
 
 /** Everything about one subject's marks: enter them, try out targets, and see what they lead to. */
 export function SubjectMarksEditor({ subject }: { subject: Subject }) {

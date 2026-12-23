@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SubjectTile } from '@/components/subject';
 import { Card, Text } from '@/components/ui';
-import { describeSubject } from '../subjectData';
+import { describeSubject } from '@/lib/subjectData';
 import type { SubjectDraft } from '../subjectForm';
 
 /** How the subject will look in the rest of the app. */

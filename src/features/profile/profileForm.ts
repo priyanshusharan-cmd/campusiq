@@ -1,4 +1,4 @@
-import { differenceInCalendarDays, isValid, parseISO } from 'date-fns';
+import { addDays, differenceInCalendarDays, format, isValid, parseISO } from 'date-fns';
 import type { Profile } from '@/stores';
 
 /** What the student can fill in, during setup and later. Dates are "YYYY-MM-DD" or empty. */
@@ -59,6 +59,13 @@ export function suggestSemesterDates(today: string, semester?: number): Semester
   if (!isSpring) return { semesterStartDate: `${year}-08-01`, semesterEndDate: `${year}-12-31` };
   const springYear = month === 12 ? year + 1 : year;
   return { semesterStartDate: `${springYear}-01-15`, semesterEndDate: `${springYear}-05-31` };
+}
+
+/** Dates for the semester after one that ends on `lastEnd`, which never overlap with it. */
+export function suggestNextDates(today: string, semester: number, lastEnd: string | undefined): SemesterDates {
+  const dayAfter = lastEnd && isDate(lastEnd) ? format(addDays(parseISO(lastEnd), 1), 'yyyy-MM-dd') : today;
+  const dates = suggestSemesterDates(dayAfter > today ? dayAfter : today, semester);
+  return dates.semesterStartDate < dayAfter ? { ...dates, semesterStartDate: dayAfter } : dates;
 }
 
 export function validateSemesterDates({ semesterStartDate, semesterEndDate }: SemesterDates): ProfileErrors {

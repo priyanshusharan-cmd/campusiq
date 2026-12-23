@@ -1,4 +1,4 @@
-import { useNavigation } from 'expo-router';
+import { useNavigation, type Href } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
 import { useEffect, useRef, useState } from 'react';
 import { showToast } from '@/components/ui';
@@ -11,7 +11,7 @@ interface LeaveGuardOptions {
   /** Saves without asking anything. Leave out while there is something to fix or to confirm first. */
   save?: () => void;
   /** Where to go when the screen was opened from a link and there is nothing to go back to. */
-  fallback: '/gpa' | '/gpa?tab=tracker';
+  fallback: Href;
 }
 
 /**
@@ -42,7 +42,7 @@ export function useLeaveGuard({ hasChanges, save, fallback }: LeaveGuardOptions)
     if (!isSaved) return;
     if (router.canGoBack()) router.back();
     else router.replace(fallback);
-  }, [isSaved]);
+  }, [fallback, isSaved, router]);
 
   // The browser's own back button cannot be stopped, so offer to save right after it.
   useEffect(

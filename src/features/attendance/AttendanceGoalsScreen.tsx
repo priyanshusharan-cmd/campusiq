@@ -8,7 +8,7 @@ import { getWeather } from '@/lib/forecast';
 import { useActiveSubjects, useSettingsStore, useSubjectAttendance } from '@/stores';
 import { spacing } from '@/theme';
 import { SubjectTargetSheet } from './components/SubjectTargetSheet';
-import { useSheetItem } from './hooks/useSheetItem';
+import { useSheetItem } from '@/hooks/useSheetItem';
 
 /** Colleges rarely ask for less, and the shorter range makes the slider easier to set. */
 const LOWEST_TARGET = 50;

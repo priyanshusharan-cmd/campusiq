@@ -23,6 +23,21 @@ export const statusLooks: Record<DayMark, StatusLook> = {
   mixed: { label: 'Some attended, some missed', icon: 'contrast', background: 'warningSoft', color: 'warning' },
 };
 
+/** The same marks in the two words a calendar legend has room for. */
+export const legendLabels: Record<DayMark, string> = {
+  present: 'Attended',
+  absent: 'Missed',
+  mixed: 'Some missed',
+  assumed: 'Not marked',
+  cancelled: 'Cancelled',
+  holiday: 'Holiday',
+  exam: 'Exam day',
+};
+
+/** What a mark is called: a class still to come is a plan, not a fact. */
+export const getMarkLabel = (status: AttendanceStatus, isPlan: boolean): string =>
+  isPlan && status === 'present' ? 'Going' : isPlan && status === 'absent' ? 'Skipping' : statusLooks[status].label;
+
 /** How a calendar day is drawn: a filled disc, a ring, or both. */
 interface DayDisc {
   fill?: string;

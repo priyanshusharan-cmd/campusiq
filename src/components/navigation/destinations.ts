@@ -12,8 +12,7 @@ export const homeTab: Destination = { label: 'Home', href: '/', icon: 'home-outl
 export const timetableTab: Destination = { label: 'Timetable', href: '/schedule', icon: 'calendar-outline', activeIcon: 'calendar' };
 export const attendanceTab: Destination = { label: 'Attendance', href: '/attendance', icon: 'checkmark-circle-outline', activeIcon: 'checkmark-circle' };
 export const gradesTab: Destination = { label: 'Grades', href: '/gpa', icon: 'bar-chart-outline', activeIcon: 'bar-chart' };
-/** Opens over the current tab, so it is never the active one. */
-export const askAction: Destination = { label: 'Ask', href: '/campus-ai', icon: 'chatbubble-ellipses-outline', activeIcon: 'chatbubble-ellipses' };
+export const askTab: Destination = { label: 'Ask', href: '/campus-ai', icon: 'chatbubble-ellipses-outline', activeIcon: 'chatbubble-ellipses' };
 
 /** Reached from the menu on phones and always visible in the side navigation. */
 export const secondaryDestinations: readonly Destination[] = [

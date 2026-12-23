@@ -1,5 +1,5 @@
-import { describeSavedData } from '@/features/subjects/savedSubjectData';
-import { countOf } from '@/features/subjects/subjectData';
+import { describeSavedData } from '@/stores/savedSubjectData';
+import { countOf } from '@/lib/subjectData';
 import { useSubjectStore, useTimetableStore } from '@/stores';
 import { confirmAction } from '@/utils/confirm';
 import type { ImportedClass, ImportedSubject } from './transferFile';

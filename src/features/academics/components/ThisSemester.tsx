@@ -10,12 +10,12 @@ import type { SemesterOutlook } from '../hooks/useSemesterOutlook';
 import type { TargetPlan } from '../hooks/useTargetPlan';
 import type { SubjectNeeds } from '../subjectNeeds';
 import { CgpaRow } from './CgpaRow';
-import { FigureSummary } from './FigureSummary';
+import { FigureSummary } from '@/components/ui/FigureSummary';
 import { GradeTools } from './GradeTools';
 import { PlanCard } from './PlanCard';
 import { SemesterResults } from './SemesterResults';
 import { SubjectForecasts } from './SubjectForecasts';
-import { TwoColumns } from './TwoColumns';
+import { TwoColumns } from '@/components/ui/TwoColumns';
 
 /** How to read the bars. */
 function describeBars(needs: readonly SubjectNeeds[]): string {

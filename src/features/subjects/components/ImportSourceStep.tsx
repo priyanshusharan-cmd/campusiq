@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { ListRow, RowGroup, Section, Text } from '@/components/ui';
 import { layout } from '@/theme';
 import { presetColleges, type PresetCollege } from '../presets';
-import { countOf } from '../subjectData';
+import { countOf } from '@/lib/subjectData';
 
 interface ImportSourceStepProps {
   onPickCollege: (college: PresetCollege) => void;

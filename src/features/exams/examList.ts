@@ -1,5 +1,5 @@
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
-import { isRealDate } from '@/features/create/routeParams';
+import { isRealDate } from '@/lib/routeParams';
 import { formatShortTime } from '@/lib/dateUtils';
 import { toDateString } from '@/lib/schedule';
 import { getExamTypeLabel, type Exam, type ExamType, type Subject } from '@/types';

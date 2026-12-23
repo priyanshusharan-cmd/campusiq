@@ -1,23 +1,29 @@
+import { useRouter } from 'expo-router';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui';
-import { spacing, useTheme } from '@/theme';
+import { MIN_TOUCH, spacing, useTheme } from '@/theme';
 
-/** What the dark tick on each bar stands for. The number is left out when subjects have different targets. */
+/** Explains the tick on the bars, and leads to the place where the target is set. */
 export function TargetLegend({ target }: { target?: number }) {
   const { colors } = useTheme();
+  const router = useRouter();
+  const label = target === undefined ? "Each subject's target" : `Your target, ${target}%`;
   return (
-    <View style={styles.legend}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${label}. Change`} onPress={() => router.push('/academics/attendance-goals')} style={({ pressed }) => [styles.legend, pressed ? styles.pressed : null]}>
       <View aria-hidden style={[styles.tick, { backgroundColor: colors.textPrimary }]} />
       <Text variant="small" tone="secondary">
-        {target === undefined ? "Each subject's target" : `Your target, ${target}%`}
+        {label}
       </Text>
-    </View>
+      <Text variant="smallSemiBold" tone="accent">
+        Change
+      </Text>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  legend: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: 10 },
+  legend: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.sm, minHeight: MIN_TOUCH, paddingHorizontal: 10 },
   tick: { width: 2.5, height: 14, borderRadius: 2 },
+  pressed: { opacity: 0.6 },
 });
-

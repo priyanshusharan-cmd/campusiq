@@ -1,7 +1,7 @@
 import React from 'react';
 import { RowGroup, Section } from '@/components/ui';
 import type { AssessmentComponent } from '@/types';
-import { formatMarks, getBestOf } from '../assessments';
+import { formatMarks, getBestOf } from '@/lib/assessments';
 import type { MarksEditor } from '../hooks/useMarksDraft';
 import { getPace } from '../marksDraft';
 import { MarkRow } from './MarkRow';

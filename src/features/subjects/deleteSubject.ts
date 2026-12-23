@@ -2,7 +2,7 @@ import { showToast } from '@/components/ui';
 import { useSubjectStore } from '@/stores';
 import type { Subject } from '@/types';
 import { confirmAction } from '@/utils/confirm';
-import { describeSavedData } from './savedSubjectData';
+import { describeSavedData } from '@/stores/savedSubjectData';
 
 /** Asks first, listing everything that goes. `beforeDelete` lets a screen about this subject close in time. */
 export async function deleteSubject(subject: Subject, beforeDelete?: () => void): Promise<void> {

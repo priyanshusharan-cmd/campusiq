@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { MonthCalendar, Text, type DayMark } from '@/components/ui';
 import { useSettingsStore } from '@/stores';
 import type { Subject } from '@/types';
-import { useSheetItem } from '../hooks/useSheetItem';
+import { useSheetItem } from '@/hooks/useSheetItem';
 import { DaySheet } from './DaySheet';
 
 interface SubjectCalendarProps {
@@ -29,7 +29,7 @@ export function SubjectCalendar({ subject, dayMarks }: SubjectCalendarProps) {
         legend={['present', 'absent', ...RARE_MARKS.filter((mark) => used.has(mark))]}
       />
       <Text variant="small" tone="secondary">
-        Press a day to mark it.
+        Tap a day to mark it.
       </Text>
       <DaySheet subject={subject} date={day.item} visible={day.isOpen} onClose={day.close} />
     </View>

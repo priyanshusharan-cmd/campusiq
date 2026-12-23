@@ -5,7 +5,7 @@ import { useRouter } from '@/platform/router';
 import { useProfileStore, useSubjectsForSemester } from '@/stores';
 import { findOwnBranch, isUsuallyTaken, toImportedSubjects } from '../presetImport';
 import type { PresetBranch, PresetCollege, PresetCourse, PresetList } from '../presets';
-import { countOf } from '../subjectData';
+import { countOf } from '@/lib/subjectData';
 
 /** What has been picked so far. Each step needs the ones before it. */
 interface Selection {

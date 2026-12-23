@@ -6,7 +6,7 @@ import { useLayout } from '@/hooks/useLayout';
 import { useRouter } from '@/platform/router';
 import { layout, radius, spacing, useTheme } from '@/theme';
 import type { Subject } from '@/types';
-import { OutlookRow } from './components/OutlookRow';
+import { OutlookRow } from '@/components/subject/OutlookRow';
 import { PastClasses } from './components/PastClasses';
 import { ScheduledClasses } from './components/ScheduledClasses';
 import { SubjectAnswer } from './components/SubjectAnswer';

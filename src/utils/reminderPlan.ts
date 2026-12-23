@@ -1,5 +1,5 @@
 import { subMinutes } from 'date-fns';
-import { getClassesOnDate, timeToMinutes, toDateString } from '@/lib/schedule';
+import { getClassesOnDate, isOngoing, timeToMinutes, toDateString } from '@/lib/schedule';
 import type { ClassType, DayOfWeek, SemesterBounds, Subject, TimetableEntry } from '@/types';
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -43,7 +43,7 @@ export function planClassReminders({ entries, subjects, semester, minutesBefore,
 
   return entries.flatMap((entry): ClassReminder[] => {
     const subjectName = names.get(entry.subjectId);
-    if (!subjectName) return [];
+    if (!subjectName || !isOngoing(entry)) return [];
     const details = { entryId: entry.id, subjectName, type: entry.type, room: entry.room };
     if (!entry.date) return isOver ? [] : [{ ...details, when: getWeeklyTime(entry, minutesBefore) }];
     const happens = getClassesOnDate([entry], entry.date, { semester }).length > 0;

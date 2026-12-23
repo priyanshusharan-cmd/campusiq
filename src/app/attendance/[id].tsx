@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import React from 'react';
 import { SubjectScreen } from '@/features/attendance/SubjectScreen';
-import { readParam } from '@/features/create/routeParams';
+import { readParam } from '@/lib/routeParams';
 
 /** Links may still carry `tab`. Both former tabs are now one page, which opens with what each one led with. */
 export default function SubjectAttendanceRoute() {

@@ -1,10 +1,12 @@
 import { format } from 'date-fns';
 import { useRouter } from 'expo-router';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Card, Chip, EmptyState, Section, StatRow, Text } from '@/components/ui';
-import { OutlookRow } from '@/features/attendance/components/OutlookRow';
+import { OutlookRow } from '@/components/subject/OutlookRow';
 import { useLayout } from '@/hooks/useLayout';
+import { MarkTodaySheet } from '@/features/attendance/components/MarkTodaySheet';
+import { sortByUrgency } from '@/features/attendance/overview';
 import { formatPercent } from '@/lib/percent';
 import { formatProjectedSgpa } from '@/lib/sgpaProjection';
 import { getDayStatus, timeToMinutes, toDateString } from '@/lib/schedule';
@@ -18,12 +20,12 @@ import { NextClassAnswer } from './components/NextClassAnswer';
 import { SkyHeader } from './components/SkyHeader';
 import { describeDay, getHeadline, getSkyMode, getSunPosition, type Headline } from './dayHeadline';
 import { useTodayData } from './hooks/useTodayData';
-import { useUpcomingDay } from './hooks/useUpcomingDay';
+import { useUpcomingDay } from '@/hooks/useUpcomingDay';
 
 const SHORTCUTS = [
   { label: 'Subjects', icon: 'book-outline', href: '/academics/subjects' },
   { label: 'Classes', icon: 'albums-outline', href: '/academics/classes' },
-  { label: 'Results', icon: 'school-outline', href: '/gpa?tab=tracker' },
+  { label: 'All semesters', icon: 'school-outline', href: '/gpa?tab=tracker' },
   { label: 'Assignments', icon: 'document-text-outline', href: '/assignments' },
   { label: 'Exams', icon: 'ribbon-outline', href: '/exams' },
 ] as const;
@@ -34,6 +36,7 @@ const NARROW = 370;
 export default function HomeScreen() {
   const { colors } = useTheme();
   const { isWide, width } = useLayout();
+  const [markingToday, setMarkingToday] = useState(false);
   const router = useRouter();
   const now = useCurrentMinute();
   const today = toDateString(now);
@@ -92,7 +95,7 @@ export default function HomeScreen() {
         />
       ) : null}
       {focus ? <ClassList classes={[...ahead, ...over]} attendance={attendance} today={marking} /> : null}
-      {!focus && over.length > 0 ? <DaySummary statuses={over.map((entry) => getClassAttendanceStatus(entry.id))} overall={overallAttendance} /> : null}
+      {!focus && over.length > 0 ? <DaySummary statuses={over.map((entry) => getClassAttendanceStatus(entry.id))} overall={overallAttendance} onMark={() => setMarkingToday(true)} /> : null}
       {!focus && upcoming ? (
         <DayClasses title={describeDay(upcoming.date, now)}>
           <ClassList classes={upcoming.classes} attendance={attendance} />
@@ -104,7 +107,7 @@ export default function HomeScreen() {
         </DayClasses>
       ) : null}
       {!focus && !upcoming && todayClasses.length === 0 ? (
-        <EmptyState icon="calendar-outline" title="No classes this week" message="Add your weekly classes to see what's next." action={{ label: 'Open timetable', onPress: () => router.push('/schedule') }} />
+        <EmptyState icon="calendar-outline" title="No classes this week" message="Add your weekly classes to see what's next." action={{ label: 'Add a class', onPress: () => router.push('/create-class') }} />
       ) : null}
     </>
   );
@@ -149,11 +152,19 @@ export default function HomeScreen() {
           <View style={styles.wideColumn}>
             {hasSubjects ? (
               <Card padding={0}>
-                <Text variant="h3" heading style={styles.cardTitle}>
-                  Attendance
-                </Text>
-                {attendance.map((item, index) => (
-                  <View key={item.subjectId} style={index > 0 ? [styles.divided, { borderTopColor: colors.divider }] : null}>
+                <View style={styles.cardTitle}>
+                  <Text variant="h3" heading>
+                    Attendance
+                  </Text>
+                  {overallAttendance.total > 0 ? (
+                    <Text variant="detail" tone="secondary">
+                      {`${formatPercent(overallAttendance.percentage, overallAttendance.target)} overall, target ${overallAttendance.target}%`}
+                    </Text>
+                  ) : null}
+                </View>
+                {sortByUrgency(attendance).map((item, index) => (
+                  <View key={item.subjectId}>
+                    {index > 0 ? <View style={[styles.divider, { backgroundColor: colors.divider }]} /> : null}
                     <OutlookRow attendance={item} onPress={() => router.push({ pathname: '/attendance/[id]', params: { id: item.subjectId, tab: 'attendance' } })} />
                   </View>
                 ))}
@@ -163,6 +174,7 @@ export default function HomeScreen() {
           </View>
         ) : null}
       </View>
+      <MarkTodaySheet visible={markingToday} onClose={() => setMarkingToday(false)} />
     </ScrollView>
   );
 }
@@ -174,8 +186,8 @@ function partition<Item>(items: readonly Item[], matches: (item: Item) => boolea
 /** A day's classes under its name, close together because the sheet has no cards. */
 function DayClasses({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <View>
-      <Text variant="bodySemiBold" heading>
+    <View style={styles.dayClasses}>
+      <Text variant="h3" heading>
         {title}
       </Text>
       {children}
@@ -192,9 +204,10 @@ const styles = StyleSheet.create({
   sheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderCurve: 'continuous', paddingHorizontal: layout.gutter, paddingTop: 22, paddingBottom: spacing.sm },
   plan: { gap: spacing.md },
   summary: { gap: spacing['2xl'], paddingHorizontal: layout.cardGutter, paddingTop: spacing.lg },
-  divided: { borderTopWidth: StyleSheet.hairlineWidth },
-  cardTitle: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
+  divider: { height: StyleSheet.hairlineWidth, marginHorizontal: spacing.lg },
+  cardTitle: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
+  dayClasses: { paddingTop: spacing.sm },
   shortcuts: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingHorizontal: layout.gutter - layout.cardGutter },
-  wideBody: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xl, marginTop: -64, paddingHorizontal: spacing['2xl'], width: '100%', maxWidth: layout.pageMaxWidth + spacing['2xl'] * 2, alignSelf: 'center' },
+  wideBody: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xl, marginTop: -34, paddingHorizontal: spacing['2xl'], width: '100%', maxWidth: layout.pageMaxWidth + spacing['2xl'] * 2, alignSelf: 'center' },
   wideColumn: { flex: 1, minWidth: 0, gap: spacing['2xl'] },
 });

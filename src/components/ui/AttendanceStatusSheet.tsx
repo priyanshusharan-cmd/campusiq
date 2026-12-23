@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { radius, spacing, useTheme } from '@/theme';
 import type { AttendanceStatus } from '@/types';
 import { triggerHaptic } from '@/utils/haptics';
-import { statusLooks } from './attendanceStatus';
+import { getMarkLabel, statusLooks } from './attendanceStatus';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
 import { Text } from './Text';
@@ -15,6 +15,8 @@ interface AttendanceStatusSheetProps {
   subjectName: string;
   /** Date and time in words, such as "Tue 22 Dec, 11:00 AM". */
   when: string;
+  /** For a class that has not started yet. */
+  isPlan?: boolean;
   /** Undefined when nothing has been marked yet. */
   current?: AttendanceStatus;
   onSelect: (status: AttendanceStatus) => void;
@@ -23,9 +25,8 @@ interface AttendanceStatusSheetProps {
 }
 
 const CHOICES: readonly AttendanceStatus[] = ['present', 'absent', 'cancelled', 'holiday'];
-const CHOICE_LABELS: Record<AttendanceStatus, string> = { present: 'I attended', absent: 'I missed it', cancelled: 'Class was cancelled', holiday: 'It was a holiday' };
 
-export function AttendanceStatusSheet({ visible, onClose, subjectName, when, current, onSelect, onClear }: AttendanceStatusSheetProps) {
+export function AttendanceStatusSheet({ visible, onClose, subjectName, when, isPlan = false, current, onSelect, onClear }: AttendanceStatusSheetProps) {
   const { colors } = useTheme();
   return (
     <Sheet visible={visible} onClose={onClose} title={subjectName} message={when}>
@@ -49,7 +50,7 @@ export function AttendanceStatusSheet({ visible, onClose, subjectName, when, cur
                 <Icon name={look.icon} size={22} color={colors[look.color]} />
               </View>
               <Text variant="bodySemiBold" style={styles.label}>
-                {CHOICE_LABELS[status]}
+                {getMarkLabel(status, isPlan)}
               </Text>
               {selected ? <Icon name="checkmark-circle" size={24} color={colors.primary} /> : null}
             </Pressable>

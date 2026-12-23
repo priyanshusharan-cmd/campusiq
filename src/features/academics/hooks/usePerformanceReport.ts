@@ -2,7 +2,7 @@ import type { SemesterOutlook } from '@/features/academics/hooks/useSemesterOutl
 import { getScorecardRows } from '@/lib/semesterResults';
 import { shareReport } from '@/lib/pdfGenerator';
 import { useAcademicStore, useSettingsStore } from '@/stores';
-import { buildPerformanceReport } from '../performanceReport';
+import { buildPerformanceReport } from '@/features/academics/performanceReport';
 
 /** Returns a function that shares this semester's marks and grades as a PDF. */
 export function usePerformanceReport({ number, semester, subjects, projection, needs, isFinished }: SemesterOutlook): () => Promise<void> {

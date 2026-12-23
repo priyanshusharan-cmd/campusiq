@@ -28,9 +28,10 @@ function useStorageWarning() {
   useEffect(() => {
     let warned = false;
     setStorageErrorListener((operation) => {
-      if (operation !== 'set' || warned) return;
+      if (operation === 'remove' || warned) return;
       warned = true;
-      Alert.alert("Couldn't save your data", "Your latest changes aren't saved on this device. Free up some storage space, then try again.");
+      if (operation === 'get') Alert.alert("Couldn't open some of your data", 'It is still on this device and has not been changed. Close CampusIQ and open it again before you add anything.');
+      else Alert.alert("Couldn't save your data", "Your latest changes aren't saved on this device. Free up some storage space, then try again.");
     });
   }, []);
 }
@@ -42,9 +43,9 @@ export default function RootLayout() {
   useStorageWarning();
 
   useEffect(() => {
-    if (!ready) return;
-    setupNotificationListeners();
+    if (!ready) return undefined;
     void SplashScreen.hideAsync();
+    return setupNotificationListeners();
   }, [ready]);
 
   if (!ready) return null;

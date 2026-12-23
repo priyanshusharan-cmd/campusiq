@@ -4,6 +4,7 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-g
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAppLocked } from '@/hooks/useAppLocked';
 import { useLayout } from '@/hooks/useLayout';
 import { radius, spacing, useTheme } from '@/theme';
 import { duration, easing } from '@/theme/motion';
@@ -27,6 +28,7 @@ const DISMISS_VELOCITY = 900;
 export function Sheet({ visible, onClose, title, message, children, footer }: SheetProps) {
   const { colors, shadows } = useTheme();
   const { isWide } = useLayout();
+  const isLocked = useAppLocked();
   const insets = useSafeAreaInsets();
   const offset = useSharedValue(0);
 
@@ -48,7 +50,7 @@ export function Sheet({ visible, onClose, title, message, children, footer }: Sh
   const dragStyle = useAnimatedStyle(() => ({ transform: [{ translateY: offset.value }] }));
 
   return (
-    <Modal visible={visible} transparent animationType={isWide ? 'fade' : 'slide'} onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={visible && !isLocked} transparent animationType={isWide ? 'fade' : 'slide'} onRequestClose={onClose} statusBarTranslucent>
       <GestureHandlerRootView style={styles.fill}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.fill, isWide ? styles.centre : styles.bottom]}>
           <Pressable accessibilityLabel="Close" accessibilityRole="button" style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]} onPress={onClose} />

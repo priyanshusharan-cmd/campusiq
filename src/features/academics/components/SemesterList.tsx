@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ActionMenu, RowGroup, Section, showToast } from '@/components/ui';
-import { countOf } from '@/features/subjects/subjectData';
+import { countOf } from '@/lib/subjectData';
 import { useAcademicStore } from '@/stores';
 import type { GradeEntry, Semester } from '@/types';
 import { confirmAction } from '@/utils/confirm';

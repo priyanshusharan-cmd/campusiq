@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button, Icon, Sheet, Text } from '@/components/ui';
 import { spacing, useTheme } from '@/theme';
 import { afterSheetCloses } from '@/utils/afterSheetCloses';
+import { Alert } from '@/platform/alert';
 import { confirmAction } from '@/utils/confirm';
 import { deleteAllData } from '../data/deleteAllData';
 import { describeSavedData, getSavedData } from '../data/savedData';
@@ -24,13 +25,14 @@ export function DeleteDataSheet({ visible, onClose, onExport, onDeleted }: Delet
     await afterSheetCloses();
     const confirmed = await confirmAction({
       title: 'Delete everything?',
-      message: "This can't be undone, and there is no copy anywhere else.",
+      message: "This can't be undone.",
       confirmLabel: 'Delete',
       destructive: true,
     });
     if (!confirmed) return;
-    await deleteAllData();
+    const leftovers = await deleteAllData();
     onDeleted();
+    if (leftovers.length > 0) Alert.alert('Almost everything is deleted', `CampusIQ couldn't remove ${leftovers.join(' and ')}. Uninstall the app to remove the rest.`);
   };
 
   return (
@@ -57,7 +59,7 @@ export function DeleteDataSheet({ visible, onClose, onExport, onDeleted }: Delet
           : null}
       </View>
       <Text variant="small" tone="secondary">
-        Files you exported and anything you sent to an AI provider are not affected.
+        An export is a copy to read. CampusIQ can&apos;t load it back in. Files you exported and anything you sent to an AI provider are not affected.
       </Text>
     </Sheet>
   );

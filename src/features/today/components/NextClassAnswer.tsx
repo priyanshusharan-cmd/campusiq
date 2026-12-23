@@ -8,6 +8,7 @@ import { calcAttendancePercentage } from '@/lib/attendanceUtils';
 import { formatPercent } from '@/lib/percent';
 import { spacing } from '@/theme';
 import type { AttendanceStatus, SubjectAttendance, TimetableEntryWithSubject } from '@/types';
+import { getMarkLabel } from '@/components/ui/attendanceStatus';
 
 interface NextClassAnswerProps {
   entry: TimetableEntryWithSubject;
@@ -34,7 +35,7 @@ export function NextClassAnswer({ entry, attendance, inProgress, status, onMark,
 
   const mark = (next: AttendanceStatus) => {
     onMark(next);
-    showToast(next === 'present' ? 'Marked as attended' : 'Marked as missed', { label: 'Undo', onPress: onClear });
+    showToast(`Marked as ${getMarkLabel(next, !inProgress).toLowerCase()}`, { label: 'Undo', onPress: onClear });
   };
 
   return (
@@ -63,6 +64,7 @@ export function NextClassAnswer({ entry, attendance, inProgress, status, onMark,
         onClose={() => setSheetOpen(false)}
         subjectName={entry.subjectName}
         when={`Today, ${formatTime(entry.startTime)}`}
+        isPlan={!inProgress}
         current={status}
         onSelect={onMark}
         onClear={onClear}

@@ -5,6 +5,8 @@ export interface ThemeColors {
   bg: string;
   /** Cards, sheets, tab bar. */
   surface: string;
+  /** The selected part of a control, lighter than its track in both themes. */
+  raised: string;
   /** Fields, steppers and quiet buttons on a surface. */
   surfaceMuted: string;
   /** Pressed state of a row. */
@@ -47,6 +49,7 @@ export interface ThemeColors {
 export const lightColors: ThemeColors = {
   bg: '#F1F5FA',
   surface: '#FFFFFF',
+  raised: '#FFFFFF',
   surfaceMuted: '#EDF2F8',
   surfacePressed: '#F1F5FA',
 
@@ -83,6 +86,7 @@ export const lightColors: ThemeColors = {
 export const darkColors: ThemeColors = {
   bg: '#0C1124',
   surface: '#161C36',
+  raised: '#414C7E',
   surfaceMuted: '#222A4C',
   surfacePressed: '#1D2443',
 

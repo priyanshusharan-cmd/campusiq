@@ -6,7 +6,7 @@ import { ImportSourceStep } from './components/ImportSourceStep';
 import { PresetReview } from './components/PresetReview';
 import { useSubjectImport } from './hooks/useSubjectImport';
 import type { PresetList } from './presets';
-import { countOf } from './subjectData';
+import { countOf } from '@/lib/subjectData';
 
 const describeList = ({ courses }: PresetList) =>
   `${countOf(courses.length, 'subject')}, ${countOf(courses.reduce((total, course) => total + course.credits, 0), 'credit')}`;

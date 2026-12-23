@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Meter, RowGroup, Section, Text } from '@/components/ui';
-import { formatMarks, isMarked, listTests } from '@/features/academics/assessments';
+import { formatMarks, isMarked, listTests } from '@/lib/assessments';
 import { useGradingSettings } from '@/features/grading/hooks/useGradingSettings';
 import { getSubjectComponents } from '@/lib/gradingEngine';
 import { spacing } from '@/theme';

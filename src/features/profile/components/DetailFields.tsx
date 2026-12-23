@@ -5,7 +5,8 @@ import type { ProfileFieldProps } from '../profileForm';
 export function NameField({ values, onChange }: ProfileFieldProps) {
   return (
     <TextInput
-      label="Your name"
+      label="Full name"
+      placeholder="Enter your full name"
       value={values.name}
       onChangeText={(name) => onChange({ name })}
       textContentType="name"
@@ -19,19 +20,19 @@ export function NameField({ values, onChange }: ProfileFieldProps) {
 export function DetailFields({ values, errors, onChange }: ProfileFieldProps) {
   return (
     <>
-      <TextInput label="College" value={values.college} onChangeText={(college) => onChange({ college })} autoCapitalize="words" />
+      <TextInput label="College" placeholder="Enter your college name" value={values.college} onChangeText={(college) => onChange({ college })} autoCapitalize="words" />
       <TextInput
         label="Branch"
-        placeholder="Computer Science"
+        placeholder="Enter your branch"
         hint="Used to find ready-made subject lists."
         value={values.branch}
         onChangeText={(branch) => onChange({ branch })}
         autoCapitalize="words"
       />
-      <TextInput label="Section" value={values.section} onChangeText={(section) => onChange({ section })} autoCapitalize="characters" autoCorrect={false} />
-      <TextInput label="Roll number" value={values.enrollmentNumber} onChangeText={(enrollmentNumber) => onChange({ enrollmentNumber })} autoCapitalize="characters" autoCorrect={false} />
+      <TextInput label="Section" placeholder="Enter your section" value={values.section} onChangeText={(section) => onChange({ section })} autoCapitalize="characters" autoCorrect={false} />
+      <TextInput label="Roll number" placeholder="Enter your roll number" value={values.enrollmentNumber} onChangeText={(enrollmentNumber) => onChange({ enrollmentNumber })} autoCapitalize="characters" autoCorrect={false} />
       <TextInput
-        label="Email"
+        label="Email" placeholder="Enter your email address"
         value={values.email}
         onChangeText={(email) => onChange({ email })}
         error={errors.email}

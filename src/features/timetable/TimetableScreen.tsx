@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, EmptyState, IconButton } from '@/components/ui';
-import { useCollegeHours } from '@/features/classes/hooks/useCollegeHours';
+import { useCollegeHours } from '@/hooks/useCollegeHours';
 import { useLayout } from '@/hooks/useLayout';
 import { useActiveSubjects, useCurrentMinute, useSettingsStore } from '@/stores';
 import { layout, spacing, useTheme } from '@/theme';
@@ -21,7 +21,7 @@ import type { ScheduledClass } from './daySchedule';
 import { useDaySources } from './hooks/useDaySources';
 import { useSchedule } from './hooks/useSchedule';
 import { useSelectedDate } from './hooks/useSelectedDate';
-import { useSheetTarget } from './hooks/useSheetTarget';
+import { useSheetItem } from '@/hooks/useSheetItem';
 import { useTimetableFile } from './hooks/useTimetableFile';
 import { formatWeek, getWeekDates, hideFreeWeekend, shiftDate } from './weekDates';
 
@@ -42,9 +42,9 @@ export default function TimetableScreen() {
   const { today, date, selectDate } = useSelectedDate(collegeHours);
   const getDay = useSchedule(collegeHours);
   const daySources = useDaySources();
-  const classSheet = useSheetTarget<ScheduledClass>();
-  const freeTimeMenu = useSheetTarget<FreeTime>();
-  const dayMenu = useSheetTarget<string>();
+  const classSheet = useSheetItem<ScheduledClass>();
+  const freeTimeMenu = useSheetItem<FreeTime>();
+  const dayMenu = useSheetItem<string>();
   const { importTimetable } = useTimetableFile();
 
   const weekDates = getWeekDates(date, weekStartsOn);
@@ -76,7 +76,7 @@ export default function TimetableScreen() {
     <TimetableFrame
       actions={
         <>
-          <FileMenu />
+          <FileMenu onMarkDay={view === 'day' ? () => dayMenu.open(date) : undefined} />
           {addButton}
         </>
       }
@@ -101,9 +101,9 @@ export default function TimetableScreen() {
       {view === 'week' ? <WeekGrid days={days} collegeHours={collegeHours} now={now} onOpenDay={openDay} onPressClass={classSheet.open} onPressFree={freeTimeMenu.open} /> : null}
       {view === 'month' ? <MonthView date={date} sources={daySources} onPressDay={dayMenu.open} /> : null}
 
-      <ClassSheet item={classSheet.target} today={today} visible={classSheet.visible} onClose={classSheet.close} />
-      <FreeTimeMenu slot={freeTimeMenu.target} visible={freeTimeMenu.visible} onClose={freeTimeMenu.close} />
-      <DayMenu date={dayMenu.target} sources={daySources} visible={dayMenu.visible} onClose={dayMenu.close} onOpenDay={openDay} />
+      <ClassSheet item={classSheet.item} today={today} visible={classSheet.isOpen} onClose={classSheet.close} />
+      <FreeTimeMenu slot={freeTimeMenu.item} visible={freeTimeMenu.isOpen} onClose={freeTimeMenu.close} />
+      <DayMenu date={dayMenu.item} sources={daySources} visible={dayMenu.isOpen} onClose={dayMenu.close} onOpenDay={openDay} />
     </TimetableFrame>
   );
 }

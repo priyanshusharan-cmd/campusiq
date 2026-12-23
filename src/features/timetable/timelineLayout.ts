@@ -1,4 +1,4 @@
-import { rangesOverlap, toMinuteRange, toTimeText, type MinuteRange } from '@/features/classes/classTime';
+import { rangesOverlap, toMinuteRange, toTimeText, type MinuteRange } from '@/lib/classTime';
 import { formatShortTime } from '@/lib/dateUtils';
 import type { TimeSlot } from '@/types';
 

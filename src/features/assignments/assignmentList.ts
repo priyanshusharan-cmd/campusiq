@@ -1,5 +1,5 @@
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
-import { isRealDate } from '@/features/create/routeParams';
+import { isRealDate } from '@/lib/routeParams';
 import type { Assignment, Priority, Subject } from '@/types';
 
 export type AssignmentFilter = 'pending' | 'completed';

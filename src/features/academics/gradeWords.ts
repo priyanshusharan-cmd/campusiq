@@ -1,7 +1,7 @@
 /** The words around grades and SGPAs. */
 
 import { formatEstimate, type SgpaProjection } from '@/lib/sgpaProjection';
-import { formatMarks } from './assessments';
+import { formatMarks } from '@/lib/assessments';
 import { shareOf, type PlanStyle, type SemesterPlan } from './semesterPlan';
 import type { GradeOption, SubjectNeeds } from './subjectNeeds';
 
@@ -78,5 +78,5 @@ export function describePlan({ plan, style, target, limit, lostTarget }: PlanCon
   if (share === 0) return 'Just enough to pass every subject.';
   const percent = Math.ceil(Math.round(share * 1000) / 10);
   const someNeedMore = plan.goals.some(({ needs, goal }) => shareOf(goal, needs) > share);
-  return `About ${percent}% of the marks left in every subject${someNeedMore ? ', more where a pass needs it' : ''}.${most}`;
+  return `Up to ${percent}% of the marks left in each subject${someNeedMore ? ', more where a pass needs it' : ''}.${most}`;
 }

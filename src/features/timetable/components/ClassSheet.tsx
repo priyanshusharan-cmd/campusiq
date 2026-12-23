@@ -3,14 +3,14 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, ListRow, Sheet, showToast, statusLooks } from '@/components/ui';
-import { formatTimeRange } from '@/features/classes/classTime';
+import { formatTimeRange } from '@/lib/classTime';
 import { deleteClass } from '@/features/classes/deleteClass';
 import { useAttendanceStore } from '@/stores';
 import { spacing } from '@/theme';
 import type { AttendanceStatus } from '@/types';
 import { triggerHaptic } from '@/utils/haptics';
 import { describeClassState, type ScheduledClass } from '../daySchedule';
-import { StatusChoices, type StatusChoice } from './StatusChoices';
+import { StatusChoices, type StatusChoice } from '@/components/ui/StatusChoices';
 
 interface ClassSheetProps {
   item: ScheduledClass | null;
@@ -28,8 +28,8 @@ const HAPPENED: readonly StatusChoice[] = [
 
 /** A class on a later day has not happened, so it can only be planned around. */
 const PLANNED: readonly StatusChoice[] = [
-  { status: 'absent', label: "I'll miss it" },
-  { status: 'cancelled', label: "It's cancelled" },
+  { status: 'absent', label: 'Skipping' },
+  { status: 'cancelled', label: 'Cancelled' },
 ];
 
 /** Everything a student can do with one class. Marking it is the first thing in reach. */
@@ -60,7 +60,7 @@ export function ClassSheet({ item, today, visible, onClose }: ClassSheetProps) {
   return (
     <Sheet visible={visible} onClose={onClose} title={subjectName} message={state ? `${details}. ${state}.` : details}>
       <StatusChoices choices={date > today ? PLANNED : HAPPENED} current={status} onSelect={change} />
-      {status ? <Button label="Remove the mark" variant="quiet" size="sm" onPress={() => change(undefined)} style={styles.remove} /> : null}
+      {status ? <Button label="Remove mark" variant="quiet" size="sm" onPress={() => change(undefined)} style={styles.remove} /> : null}
       <View style={styles.actions}>
         <ListRow title="Open subject" icon="book-outline" onPress={closeAnd(() => router.push({ pathname: '/attendance/[id]', params: { id: subjectId, tab: 'overview' } }))} />
         <ListRow title="Edit class" icon="create-outline" onPress={closeAnd(() => router.push({ pathname: '/create-class', params: { editId: id } }))} />

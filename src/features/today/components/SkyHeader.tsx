@@ -19,7 +19,7 @@ interface SkyHeaderProps {
 
 /** Room under the headline for the campus and the sun's path. */
 const SCENE_HEIGHT = 234;
-const WIDE_HEIGHT = 340;
+const WIDE_HEIGHT = 330;
 /** Date bar plus a two-line headline. Shorter headlines keep the same sky, so the page does not jump. */
 const TYPICAL_CONTENT = 206;
 

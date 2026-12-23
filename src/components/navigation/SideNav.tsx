@@ -6,9 +6,9 @@ import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { useProfileStore } from '@/stores/useProfileStore';
 import { layout, radius, spacing, useTheme } from '@/theme';
-import { askAction, attendanceTab, gradesTab, homeTab, secondaryDestinations, timetableTab, type Destination } from './destinations';
+import { askTab, attendanceTab, gradesTab, homeTab, secondaryDestinations, timetableTab, type Destination } from './destinations';
 
-const main: readonly Destination[] = [homeTab, timetableTab, attendanceTab, gradesTab, askAction];
+const main: readonly Destination[] = [homeTab, timetableTab, attendanceTab, gradesTab, askTab];
 const more: Destination = { label: 'More', href: '/more', icon: 'settings-outline', activeIcon: 'settings' };
 
 const isActive = (pathname: string, href: string) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`));

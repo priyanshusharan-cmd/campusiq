@@ -1,4 +1,10 @@
+import { mix } from '@/theme/colorMath';
+
 export type SkyMode = 'day' | 'evening' | 'night' | 'cloudy' | 'rain';
+
+/** What dark mode mixes into every colour of the scene except the sun. */
+const DARK = '#0C1124';
+export const dim = (color: string) => mix(color, DARK, 0.34);
 
 export interface SkyPalette {
   sky: readonly [top: string, middle: string, horizon: string];
@@ -68,3 +74,17 @@ const rain: SkyPalette = {
 const cloudy: SkyPalette = { ...day, sky: ['#33689F', '#7FA5C9', '#DDE9F3'], hills: ['#9CC4A6', '#669F7D', '#477F62'] };
 
 export const skyPalettes: Record<SkyMode, SkyPalette> = { day, evening, night, cloudy, rain };
+
+/** The same scene for dark mode, so it does not glare. */
+export const dimPalette = ({ sky, hills, wall, tower, trim, opening, dome, treeLeft, treeRight, trunk }: SkyPalette): SkyPalette => ({
+  sky: [dim(sky[0]), dim(sky[1]), dim(sky[2])],
+  hills: [dim(hills[0]), dim(hills[1]), dim(hills[2])],
+  wall: dim(wall),
+  tower: dim(tower),
+  trim: dim(trim),
+  opening: dim(opening),
+  dome: dim(dome),
+  treeLeft: [dim(treeLeft[0]), dim(treeLeft[1])],
+  treeRight: [dim(treeRight[0]), dim(treeRight[1])],
+  trunk: dim(trunk),
+});

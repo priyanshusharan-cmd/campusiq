@@ -1,6 +1,6 @@
 import { differenceInMinutes, parseISO } from 'date-fns';
 import { statusLooks } from '@/components/ui/attendanceStatus';
-import { formatShortTimeRange, getCollegeDate, toMinuteRange } from '@/features/classes/classTime';
+import { formatShortTimeRange, getCollegeDate, toMinuteRange } from '@/lib/classTime';
 import { findClassRecord, getClassesOnDate, timeToMinutes } from '@/lib';
 import { describeOutlook, describeOutlookBriefly } from '@/lib/forecast';
 import type { AttendanceRecord, AttendanceStatus, DayEvent, DayEvents, SemesterBounds, SubjectAttendance, TimeSlot, TimetableEntry, TimetableEntryWithSubject } from '@/types';

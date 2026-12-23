@@ -38,6 +38,8 @@ export const textStyles = {
   bodySemiBold: style('semiBold', 17, 22),
   button: style('bold', 17, 22),
   buttonSmall: style('bold', 16, 20),
+  /** The line beside a big figure or a grade. */
+  detail: style('regular', 15, 21),
   small: style('regular', 14, 19),
   smallMedium: style('medium', 14, 19),
   smallSemiBold: style('semiBold', 14, 19),

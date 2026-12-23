@@ -1,13 +1,13 @@
 import { removeAvatar } from '@/features/profile/avatar/avatar';
-import { setGoogleApiKey } from '@/platform/googleApiKey';
+import { removeAllApiKeys } from '@/platform/aiKeys';
 import { useAcademicStore, useAssignmentStore, useAttendanceStore, useExamStore, useProfileStore, useSettingsStore, useSubjectStore, useTimetableStore } from '@/stores';
 import { DEFAULT_GRADE_SCHEME } from '@/types';
 import { cancelAllReminders } from '@/utils/notifications';
 
 const persistedStores = [useAcademicStore, useAttendanceStore, useTimetableStore, useAssignmentStore, useExamStore, useSubjectStore, useProfileStore, useSettingsStore];
 
-/** Returns the app to how it was on first launch. */
-export async function deleteAllData(): Promise<void> {
+/** Returns the app to how it was on first launch. Resolves with what could not be removed. */
+export async function deleteAllData(): Promise<string[]> {
   if (useProfileStore.getState().profile?.avatarUri) removeAvatar();
   useAcademicStore.setState({ semesters: [], gradeEntries: [], gradeScheme: DEFAULT_GRADE_SCHEME });
   useAttendanceStore.setState({ records: [] });
@@ -19,5 +19,6 @@ export async function deleteAllData(): Promise<void> {
   useSettingsStore.getState().resetSettings();
   persistedStores.forEach((store) => store.persist.clearStorage());
 
-  await Promise.all([setGoogleApiKey(''), cancelAllReminders()]);
+  const [key, reminders] = await Promise.allSettled([removeAllApiKeys(), cancelAllReminders()]);
+  return [key.status === 'rejected' ? 'your AI keys' : null, reminders.status === 'rejected' ? 'scheduled reminders' : null].filter((item) => item !== null);
 }

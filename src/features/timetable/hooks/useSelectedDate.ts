@@ -1,8 +1,8 @@
-import { getCollegeDate } from '@/features/classes/classTime';
+import { getCollegeDate } from '@/lib/classTime';
 import { toDateString } from '@/lib/schedule';
 import { useCurrentMinute } from '@/stores';
 import type { TimeSlot } from '@/types';
-import { useTimetableDate } from '../timetableDate';
+import { useTimetableDate } from '@/stores/timetableDate';
 
 /** The day being looked at. It stays put when the student comes back, and returns to today on a new day. */
 export function useSelectedDate(collegeHours: TimeSlot) {

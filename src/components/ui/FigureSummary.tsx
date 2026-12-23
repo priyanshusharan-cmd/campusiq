@@ -24,7 +24,7 @@ export function FigureSummary({ value, title, detail }: FigureSummaryProps) {
       )}
       <View style={styles.text}>
         <Text variant="bodySemiBold">{title}</Text>
-        <Text variant="small" tone="secondary">
+        <Text variant="detail" tone="secondary">
           {detail}
         </Text>
       </View>

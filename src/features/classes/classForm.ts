@@ -1,9 +1,10 @@
 import { format, parseISO } from 'date-fns';
-import { isRealDate } from '@/features/create/routeParams';
+import { isRealDate } from '@/lib/routeParams';
 import { isWithinHours, getDayOfWeek, timeToMinutes } from '@/lib/schedule';
 import { DAY_NAMES, type AttendanceRecord, type ClassType, type DayEvents, type DayOfWeek, type ID, type SemesterBounds, type TimeSlot, type TimetableEntry } from '@/types';
+import type { CountsFrom } from './classChange';
 import { findConflict, type ClassTiming } from './classConflicts';
-import { formatTimeRange } from './classTime';
+import { formatTimeRange } from '@/lib/classTime';
 
 export type Repeat = 'weekly' | 'once';
 
@@ -15,6 +16,8 @@ export interface ClassDraft {
   day: DayOfWeek | undefined;
   /** For extra classes. */
   date: string;
+  /** For weekly classes in a semester that has begun. */
+  countsFrom: CountsFrom;
   startTime: string;
   endTime: string;
   type: ClassType;
@@ -79,7 +82,7 @@ function describeConflict(entry: TimetableEntry, repeat: Repeat, getSubjectName:
   const time = formatTimeRange(entry);
   if (entry.date) return `Overlaps with an extra ${name} class on ${formatDay(entry.date)}, ${time}.`;
   const overlap = `Overlaps with ${name}, ${time}.`;
-  return repeat === 'once' ? `${overlap} If that class is off, mark it as cancelled in the timetable first.` : overlap;
+  return repeat === 'once' ? `${overlap} Pick another time, or cancel that class for the day.` : overlap;
 }
 
 /** An imported timetable may break a rule already. Changing only the room must still be possible. */
@@ -87,6 +90,14 @@ function keepsItsTime(draft: ClassDraft, editing: TimetableEntry | undefined): b
   if (!editing || !draft.startTime || !draft.endTime) return false;
   if (!isSameTime(editing.startTime, draft.startTime) || !isSameTime(editing.endTime, draft.endTime)) return false;
   return draft.repeat === 'once' ? editing.date === draft.date : editing.dayOfWeek === draft.day;
+}
+
+/** The weekly class that stands in the way of an extra class, which can be called off on that day. */
+export function findWeeklyClash(draft: ClassDraft, context: ClassFormContext): TimetableEntry | undefined {
+  const timing = toTiming(draft);
+  if (draft.repeat !== 'once' || !timing || !draft.startTime || !draft.endTime) return undefined;
+  const clash = findConflict(timing, { ...context, editingId: context.editing?.id });
+  return clash?.date ? undefined : clash;
 }
 
 /** What is wrong with the form, by field. Empty when it can be saved. */

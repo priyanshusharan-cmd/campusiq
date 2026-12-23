@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { SegmentedControl, type SegmentOption } from '@/components/form';
 import { Button, Screen, showToast, Text } from '@/components/ui';
-import { joinWithAnd } from '@/features/subjects/subjectData';
+import { joinWithAnd } from '@/lib/subjectData';
 import { layout } from '@/theme';
 import { triggerHaptic } from '@/utils/haptics';
 import { GradeScaleForm } from './components/GradeScaleForm';
@@ -11,7 +11,7 @@ import { LostMarksSheet } from './components/LostMarksSheet';
 import { MarkingRulesForm } from './components/MarkingRulesForm';
 import { PassMarkForm } from './components/PassMarkForm';
 import { useGradingDraft, type GradingSection } from './hooks/useGradingDraft';
-import { useLeaveGuard } from './hooks/useLeaveGuard';
+import { useLeaveGuard } from '@/hooks/useLeaveGuard';
 
 const SECTIONS: readonly SegmentOption<GradingSection>[] = [
   { value: 'theory', label: 'Theory' },

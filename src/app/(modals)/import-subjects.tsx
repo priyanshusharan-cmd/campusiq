@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import React from 'react';
-import { readParam } from '@/features/create/routeParams';
+import { readParam } from '@/lib/routeParams';
 import { ImportSubjectsScreen } from '@/features/subjects/ImportSubjectsScreen';
 import { readSemester } from '@/features/subjects/subjectForm';
 import { useProfileStore } from '@/stores';

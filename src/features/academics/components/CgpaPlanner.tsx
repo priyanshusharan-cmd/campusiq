@@ -37,7 +37,7 @@ export function CgpaPlanner({ semesters, outlook, onPlan }: CgpaPlannerProps) {
   if (isFinished) return null;
   if (results.length === 0 || best === null) {
     return (
-      <Section title="CGPA I want">
+      <Section title="Target CGPA">
         <Text tone="secondary" style={styles.hint}>
           {results.length === 0 ? 'Add the result of an earlier semester to see what this one has to bring.' : 'Add your subjects and their credits for this semester to see what it has to bring.'}
         </Text>
@@ -51,7 +51,7 @@ export function CgpaPlanner({ semesters, outlook, onPlan }: CgpaPlannerProps) {
   const sgpaTarget = Math.min(Math.ceil(plan.requiredSgpa * 10 - 1e-9) / 10, getTargetLimit(best));
 
   return (
-    <Section title="CGPA I want">
+    <Section title="Target CGPA">
       <Card style={styles.card}>
         <View style={styles.target}>
           <Text variant="bodySemiBold" style={styles.label}>

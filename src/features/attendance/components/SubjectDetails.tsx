@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { SubjectTile } from '@/components/subject';
 import { ListRow, RowGroup } from '@/components/ui';
-import { describeSubject } from '@/features/subjects/subjectData';
+import { describeSubject } from '@/lib/subjectData';
 import type { Subject, SubjectAttendance } from '@/types';
 import { SubjectTargetSheet } from './SubjectTargetSheet';
 

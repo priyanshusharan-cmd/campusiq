@@ -37,8 +37,8 @@ export function ClassMarkSheet({ visible, onClose, subjectName, item }: ClassMar
   }
 
   const actions: MenuAction[] = [
-    { label: "I'll miss it", icon: 'close', onPress: () => change('absent') },
-    { label: "It's cancelled", icon: 'remove', onPress: () => change('cancelled') },
+    { label: 'Skipping', icon: 'close', onPress: () => change('absent') },
+    { label: 'Cancelled', icon: 'remove', onPress: () => change('cancelled') },
   ];
   if (status) actions.push({ label: 'Remove mark', icon: 'refresh-outline', onPress: () => change(undefined) });
   return <ActionMenu visible={visible} onClose={onClose} title={subjectName} message={`${when}. This class is still to come.`} actions={actions} />;

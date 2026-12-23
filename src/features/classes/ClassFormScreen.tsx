@@ -3,12 +3,13 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ColorPicker, DateTimeField, SegmentedControl, TextInput } from '@/components/form';
 import { Button, EmptyState, Screen, Text } from '@/components/ui';
-import { FormScreen } from '@/features/create/components/FormScreen';
+import { FormScreen } from '@/components/form/FormScreen';
 import { SubjectField } from '@/features/create/components/SubjectField';
-import type { RouteParams } from '@/features/create/routeParams';
+import type { RouteParams } from '@/lib/routeParams';
 import { useProfileStore } from '@/stores';
 import { spacing } from '@/theme';
 import type { ClassType } from '@/types';
+import type { CountsFrom } from './classChange';
 import type { Repeat } from './classForm';
 import { wantsLabSubjects, type ClassRoute } from './classRoute';
 import { WeekdayField } from './components/WeekdayField';
@@ -17,6 +18,11 @@ import { useClassForm } from './hooks/useClassForm';
 const REPEATS: readonly { value: Repeat; label: string }[] = [
   { value: 'weekly', label: 'Weekly class' },
   { value: 'once', label: 'Extra class' },
+];
+
+const COUNTS_FROM: readonly { value: CountsFrom; label: string; hint: string }[] = [
+  { value: 'today', label: 'Today', hint: 'Your attendance so far stays as it is.' },
+  { value: 'semesterStart', label: 'Semester start', hint: 'Past weeks count as attended until you mark the ones you missed.' },
 ];
 
 const TYPES: readonly { value: ClassType; label: string }[] = [
@@ -34,7 +40,7 @@ export function ClassFormScreen({ route, params }: ClassFormScreenProps) {
   const router = useRouter();
   const semesterStart = useProfileStore((s) => s.profile?.semesterStartDate);
   const semesterEnd = useProfileStore((s) => s.profile?.semesterEndDate);
-  const { mode, draft, errors, outsideCollegeHours, subject, subjects, change, changeSubject, changeStart, save, remove } = useClassForm(params, route);
+  const { mode, draft, errors, asksCountsFrom, outsideCollegeHours, subject, subjects, change, changeSubject, changeStart, save, saveAndAddAnother, cancelClash, remove } = useClassForm(params, route);
   const isEditing = mode === 'edit';
   const isLab = draft.type === 'lab';
   const choices = wantsLabSubjects(params) ? subjects.filter(({ type }) => type === 'lab') : subjects;
@@ -60,6 +66,7 @@ export function ClassFormScreen({ route, params }: ClassFormScreenProps) {
       subtitle={isEditing ? (draft.repeat === 'weekly' ? 'Repeats every week' : 'Extra class, only once') : undefined}
       submitLabel={isEditing ? 'Save class' : 'Add class'}
       onSubmit={save}
+      another={isEditing ? undefined : { label: 'Save and add another', onPress: saveAndAddAnother }}
       problem={Object.values(errors)[0]}
       remove={isEditing ? { label: 'Delete class', onPress: remove } : undefined}
     >
@@ -83,18 +90,22 @@ export function ClassFormScreen({ route, params }: ClassFormScreenProps) {
           {errors.overlap}
         </Text>
       ) : null}
+      {cancelClash ? <Button label={`Cancel ${cancelClash.name} that day`} variant="secondary" size="sm" onPress={cancelClash.onPress} /> : null}
       {outsideCollegeHours ? <Button label="Change college timings" variant="secondary" size="sm" onPress={() => router.push('/college-timings')} /> : null}
+      {asksCountsFrom ? (
+        <SegmentedControl label="Counts from" options={COUNTS_FROM} value={draft.countsFrom} onChange={(countsFrom) => change({ countsFrom })} hint={COUNTS_FROM.find(({ value }) => value === draft.countsFrom)?.hint} />
+      ) : null}
       <SegmentedControl label="Type" options={TYPES} value={draft.type} onChange={(type) => change({ type })} />
       <TextInput
         label={isLab ? 'Lab and batch' : 'Room'}
-        placeholder={isLab ? 'Lab 2, Batch A' : 'Room 201'}
+        placeholder={isLab ? 'Enter lab and batch' : 'Enter room number'}
         value={draft.room}
         onChangeText={(room) => change({ room })}
         autoCapitalize="words"
       />
       {subject ? (
         <>
-          <TextInput label="Teacher" hint={`Saved for all ${subject.name} classes.`} value={draft.faculty} onChangeText={(faculty) => change({ faculty })} autoCapitalize="words" />
+          <TextInput label="Teacher" placeholder="Enter teacher name" hint={`Saved for all ${subject.name} classes.`} value={draft.faculty} onChangeText={(faculty) => change({ faculty })} autoCapitalize="words" />
           <ColorPicker label="Colour in the timetable" value={draft.color || subject.color} onChange={(color) => change({ color })} />
         </>
       ) : null}

@@ -1,5 +1,4 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { generateId } from '@/types';
 import { getOpenDraft, getQuestionText, updateMessage, type ChatMessage, type Proposal, type Question } from '../messages';
 import { prepareAcademicActions } from '../services/academicActions';
@@ -16,7 +15,7 @@ interface AnswerRequest {
 async function answer({ question, history, signal, onProgress }: AnswerRequest): Promise<Partial<ChatMessage>> {
   const text = getQuestionText(question);
   if (!question.changes) {
-    const { reply, provider, notice } = await askCampusIQAI(text, false, question.photo, onProgress, { history: [...history], signal });
+    const { reply, provider, notice } = await askCampusIQAI(text, question.photo, onProgress, { history: [...history], signal });
     return { content: reply, provider, notice };
   }
   const { draft, provider, notice } = await prepareAcademicActions(text, question.photo, [...history], signal, onProgress, getOpenDraft(history, question));
@@ -29,9 +28,9 @@ async function answer({ question, history, signal, onProgress }: AnswerRequest):
   };
 }
 
-const getErrorMessage = (error: unknown) => (error instanceof Error ? error.message : 'Could not reach Gemma. Check your connection in Settings.');
+const getErrorMessage = (error: unknown) => (error instanceof Error ? error.message : 'No answer came back. Check your AI keys in Settings.');
 
-/** The conversation, which lasts as long as the chat is open. Leaving the chat stops a running answer. */
+/** The conversation. An answer keeps coming while the student looks at another tab. */
 export function useAssistantChat(onProposal: (messageId: string) => void) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isAnswering, setIsAnswering] = useState(false);
@@ -44,7 +43,7 @@ export function useAssistantChat(onProposal: (messageId: string) => void) {
     setIsAnswering(false);
     setMessages((current) => current.map((message) => (message.pending ? { ...message, pending: false, failed: true, status: undefined, notice: 'Stopped before the end.' } : message)));
   }, []);
-  useFocusEffect(useCallback(() => stop, [stop]));
+  useEffect(() => stop, [stop]);
 
   const ask = async (question: Question, history: readonly ChatMessage[]) => {
     if (activeRequest.current) return;

@@ -9,7 +9,7 @@ import { useProfileStore, useTimetableStore } from '@/stores';
 import { spacing } from '@/theme';
 import type { Subject, TimetableEntry } from '@/types';
 import { useClassMarks } from '../hooks/useClassMarks';
-import { useSheetItem } from '../hooks/useSheetItem';
+import { useSheetItem } from '@/hooks/useSheetItem';
 import { ClassMarkSheet, type MarkableClass } from './ClassMarkSheet';
 
 interface DaySheetProps {

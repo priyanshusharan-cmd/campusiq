@@ -1,7 +1,7 @@
 import React from 'react';
 import { showToast, Text } from '@/components/ui';
-import { FormScreen } from '@/features/create/components/FormScreen';
-import { useLeaveForm } from '@/features/create/hooks/useLeaveForm';
+import { FormScreen } from '@/components/form/FormScreen';
+import { useLeaveForm } from '@/hooks/useLeaveForm';
 import { useProfileStore } from '@/stores';
 import { confirmAction } from '@/utils/confirm';
 import { DetailFields, NameField } from './components/DetailFields';

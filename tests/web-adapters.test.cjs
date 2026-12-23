@@ -4,10 +4,13 @@ const { readFileSync } = require('node:fs');
 const vm = require('node:vm');
 const ts = require('typescript');
 
+/** Modules that are the same in every environment. */
+const SHARED = { './safeStorage': 'src/stores/safeStorage.ts', '@/lib/forecast': 'src/lib/forecast.ts', '@/lib/percent': 'src/lib/percent.ts', './percent': 'src/lib/percent.ts' };
+
 function load(path, globals = {}, dependencies = {}) {
   const source = ts.transpileModule(readFileSync(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   const exports = {};
-  vm.runInNewContext(source, { exports, require: key => { if (!(key in dependencies)) throw new Error(`Unexpected import: ${key}`); return dependencies[key]; }, ...globals }, { filename: path });
+  vm.runInNewContext(source, { exports, require: key => { if (key in dependencies) return dependencies[key]; if (key in SHARED) return load(SHARED[key]); throw new Error(`Unexpected import: ${key}`); }, ...globals }, { filename: path });
   return exports;
 }
 
@@ -34,8 +37,8 @@ test('blocked browser storage keeps the session usable and reports failed persis
   const adapter = load('src/stores/storage.web.ts', { window });
   const errors = [];
   adapter.setStorageErrorListener((operation, key) => errors.push([operation, key]));
-  await adapter.zustandStorage.setItem('subjects', 'saved');
-  assert.equal(await adapter.zustandStorage.getItem('subjects'), 'saved');
+  await adapter.zustandStorage.setItem('subjects', '"saved"');
+  assert.equal(await adapter.zustandStorage.getItem('subjects'), '"saved"');
   await adapter.zustandStorage.removeItem('subjects');
   assert.equal(await adapter.zustandStorage.getItem('subjects'), null);
   assert.ok(errors.some(([operation]) => operation === 'set'));
@@ -120,9 +123,8 @@ test('demo assistant uses the saved attendance target and never calls a provider
   });
   const answer = await service.askLocalAssistant('How many Mathematics classes can I skip?');
   assert.equal(answer.isFallback, true);
-  assert.match(answer.reply, /target 75%/);
-  assert.match(answer.reply, /miss 4 more classes/);
+  assert.match(answer.reply, /\*\*Mathematics:\*\* 90%, can miss 4 more/);
   assert.ok(!answer.reply.includes('Offline calculations ·'));
   const unknown = await service.askLocalAssistant('Write my essay');
-  assert.match(unknown.reply, /configure Gemma API or your Mac/);
+  assert.match(unknown.reply, /Open questions need AI/);
 });

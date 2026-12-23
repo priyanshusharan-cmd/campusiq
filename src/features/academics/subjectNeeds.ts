@@ -11,7 +11,7 @@ import {
 } from '@/lib/gradingEngine';
 import type { GradingSettings } from '@/lib/gradeUtils';
 import type { AssessmentComponent, GradeBoundary, GradeScheme, Subject } from '@/types';
-import { isMarked, listTests } from './assessments';
+import { isMarked, listTests } from '@/lib/assessments';
 
 export interface GradeOption {
   grade: GradeBoundary;

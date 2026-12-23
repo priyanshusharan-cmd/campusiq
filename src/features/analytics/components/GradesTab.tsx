@@ -3,7 +3,7 @@ import React from 'react';
 import { EmptyState, RowGroup, Section } from '@/components/ui';
 import { ResultRowItem } from '@/features/academics/components/ResultRowItem';
 import { getScorecardRows } from '@/lib/semesterResults';
-import { countOf } from '@/features/subjects/subjectData';
+import { countOf } from '@/lib/subjectData';
 import { useAcademicStore, useSettingsStore, useSubjectStore } from '@/stores';
 import type { Analytics } from '../hooks/useAnalytics';
 import { CardGrid } from './CardGrid';

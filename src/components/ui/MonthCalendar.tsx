@@ -2,7 +2,7 @@ import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameMont
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { spacing, useTheme } from '@/theme';
-import { getDayDisc, statusLooks, type DayMark } from './attendanceStatus';
+import { type DayMark, getDayDisc, legendLabels, statusLooks } from './attendanceStatus';
 import { IconButton } from './IconButton';
 import { Text } from './Text';
 
@@ -97,7 +97,7 @@ function Legend({ statuses }: { statuses: readonly DayMark[] }) {
           <View key={status} style={styles.legendItem}>
             <View style={[styles.dot, { backgroundColor: fill, borderColor: ring ?? 'transparent' }]} />
             <Text variant="small" tone="secondary">
-              {statusLooks[status].label}
+              {legendLabels[status]}
             </Text>
           </View>
         );

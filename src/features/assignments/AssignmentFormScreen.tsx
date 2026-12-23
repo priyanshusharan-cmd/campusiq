@@ -2,10 +2,10 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { DateTimeField, SegmentedControl, TextInput } from '@/components/form';
 import { EmptyState, Screen, showToast } from '@/components/ui';
-import { FormScreen } from '@/features/create/components/FormScreen';
+import { FormScreen } from '@/components/form/FormScreen';
 import { SubjectField } from '@/features/create/components/SubjectField';
 import { getOnlySubject } from '@/features/create/onlySubject';
-import { useLeaveForm } from '@/features/create/hooks/useLeaveForm';
+import { useLeaveForm } from '@/hooks/useLeaveForm';
 import { getTodayString } from '@/lib/dateUtils';
 import { useActiveSubjects, useAssignmentStore } from '@/stores';
 import type { Assignment, ID, Priority } from '@/types';
@@ -78,11 +78,11 @@ export function AssignmentFormScreen({ id }: { id: ID | undefined }) {
         }
       }
     >
-      <TextInput label="Title" required placeholder="Physics lab report" value={draft.title} onChangeText={(title) => change({ title })} error={errors.title} />
+      <TextInput label="Assignment title" required placeholder="Enter assignment title" value={draft.title} onChangeText={(title) => change({ title })} error={errors.title} />
       <SubjectField subjects={subjects} value={draft.subjectId} onChange={(subjectId) => change({ subjectId })} error={errors.subjectId} />
       <DateTimeField mode="date" label="Due date" required value={draft.dueDate} onChange={(dueDate) => change({ dueDate })} error={errors.dueDate} />
       <SegmentedControl label="Priority" options={PRIORITIES} value={draft.priority} onChange={(priority) => change({ priority })} />
-      <TextInput label="Notes" multiline placeholder="What to hand in, and where" value={draft.notes} onChangeText={(notes) => change({ notes })} />
+      <TextInput label="Notes" multiline placeholder="Enter notes" value={draft.notes} onChangeText={(notes) => change({ notes })} />
     </FormScreen>
   );
 }

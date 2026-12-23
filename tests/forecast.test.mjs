@@ -54,10 +54,10 @@ const headline = (time, changes = {}) => {
 };
 
 test('the headline follows the day', () => {
-  assert.deepEqual(headline('08:42'), ['Data Structures in 18 minutes', '9:00 AM, Room 201']);
+  assert.deepEqual(headline('08:42'), ['Data Structures in 18 minutes', '9:00, Room 201']);
   assert.deepEqual(headline('06:30'), ['Data Structures at 9:00 AM', 'In 2 h 30 min, Room 201']);
   assert.deepEqual(headline('09:59'), ['Data Structures now', 'Ends in 1 minute, Room 201']);
-  assert.deepEqual(headline('10:30'), ['Computer Networks in 30 minutes', '11:00 AM']);
+  assert.deepEqual(headline('10:30'), ['Computer Networks in 30 minutes', '11:00']);
   assert.deepEqual(headline('12:00'), ['Done for today', 'Tomorrow starts at 9:00 AM']);
   assert.deepEqual(headline('12:00', { classes: [] }), ['No classes today', 'Tomorrow starts at 9:00 AM']);
   assert.deepEqual(headline('12:00', { classes: [], upcoming: null }), ['No classes today', 'No more classes this week']);

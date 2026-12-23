@@ -4,7 +4,7 @@ import { SubjectTile } from '@/components/subject';
 import { IconButton, ListRow, RowGroup } from '@/components/ui';
 import type { ID } from '@/types';
 import { describeClass, describeClassDay, describeSubject, type SubjectClasses } from '../classList';
-import { formatTimeRange } from '../classTime';
+import { formatTimeRange } from '@/lib/classTime';
 
 interface SubjectClassesCardProps extends SubjectClasses {
   onAdd: (subjectId: ID) => void;
@@ -20,7 +20,7 @@ export function SubjectClassesCard({ subject, classes, onAdd, onEdit }: SubjectC
         title={name}
         subtitle={describeSubject({ subject, classes })}
         leading={<SubjectTile name={name} code={code} color={color} icon={icon} />}
-        trailing={<IconButton icon="add" label={`Add a class for ${name}`} variant="filled" onPress={() => onAdd(id)} />}
+        trailing={<IconButton icon="add" label={`Add a class for ${name}`} variant="plain" onPress={() => onAdd(id)} />}
       />
       {classes.map((entry) => (
         <ListRow key={entry.id} leading={<View style={styles.indent} />} title={describeClassDay(entry)} subtitle={describeClass(entry)} accessibilityHint={`${formatTimeRange(entry)}. Edits this class`} onPress={() => onEdit(entry.id)} />

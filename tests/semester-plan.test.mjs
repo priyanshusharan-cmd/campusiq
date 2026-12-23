@@ -81,7 +81,7 @@ test('equal effort still passes a subject that needs more than its share', () =>
   // 25 of 50 is a B in one subject, but the other needs 35 of 50 to pass.
   assert.equal(lettersOf(plan), 'BE');
   assert.equal(plan.share, 0.5);
-  assert.equal(words.describePlan({ plan, style: 'even', target: 8, limit: 10, lostTarget: null }), 'About 50% of the marks left in every subject, more where a pass needs it.');
+  assert.equal(words.describePlan({ plan, style: 'even', target: 8, limit: 10, lostTarget: null }), 'Up to 50% of the marks left in each subject, more where a pass needs it.');
 });
 
 test('an impossible target falls back to the best grades', () => {
@@ -144,7 +144,7 @@ test('says in one line what an expected SGPA rests on', () => {
 test('explains the plan in one line', () => {
   const needs = [withInternal('a', 45), withInternal('b', 35)].map(needsOf);
   const describe = (target, style, rest = {}) => words.describePlan({ plan: planSemester(needs, target, style), style, target, limit: 9.5, lostTarget: null, ...rest });
-  assert.equal(describe(9, 'even'), 'About 90% of the marks left in every subject.');
+  assert.equal(describe(9, 'even'), 'Up to 90% of the marks left in each subject.');
   assert.equal(describe(9.5, 'fewest'), 'The fewest extra marks that get you there. It is the most you can still get.');
   assert.equal(describe(9.5, 'even', { lostTarget: 9.8 }), '9.8 is out of reach now. 9.5 is the most you can still get.');
   assert.equal(describe(4, 'even'), 'Just enough to pass every subject.');

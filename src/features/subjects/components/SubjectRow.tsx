@@ -4,7 +4,7 @@ import { SubjectTile } from '@/components/subject';
 import { IconButton, Text } from '@/components/ui';
 import { spacing } from '@/theme';
 import type { Subject } from '@/types';
-import { describeSubject } from '../subjectData';
+import { describeSubject } from '@/lib/subjectData';
 
 interface SubjectRowProps {
   subject: Subject;

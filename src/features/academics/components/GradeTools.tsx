@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { ListRow, RowGroup, showToast } from '@/components/ui';
-import { usePerformanceReport } from '@/features/analytics/hooks/usePerformanceReport';
+import { usePerformanceReport } from '@/features/academics/hooks/usePerformanceReport';
 import type { SemesterOutlook } from '../hooks/useSemesterOutlook';
 
 /** Ways on from the plan: the rules behind it, charts, and a copy to keep. */

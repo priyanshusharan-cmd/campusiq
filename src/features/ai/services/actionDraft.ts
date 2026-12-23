@@ -1,3 +1,9 @@
+import { DEFAULTS } from '@/constants/defaults';
+import { planClassChange } from '@/features/classes/classChange';
+import { rangesOverlap, toMinuteRange } from '@/lib/classTime';
+import { getGradeBoundary } from '@/lib/gradingEngine';
+import { isWithinHours, toDateString } from '@/lib/schedule';
+import { summarizeScorecard } from '@/lib/scorecardRows';
 import { subjectColors } from '@/theme/colors';
 import type { Profile } from '@/stores/useProfileStore';
 import type { Subject, Semester, TimetableEntry, GradeEntry, Assignment, Exam, AttendanceRecord, GradeScheme, DayOfWeek, ClassType, ExamType, AttendanceStatus } from '@/types';
@@ -56,11 +62,40 @@ export function isActionRequest(text: string): boolean {
 }
 
 const record = (v: unknown): Record<string, unknown> => { if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('The proposed changes were not valid. Please try again.'); return v as Record<string, unknown>; };
-const text = (v: unknown, max = 160): string => { if (v == null) return ''; if (typeof v !== 'string' || v.length > max) throw new Error('Invalid text in proposed changes.'); return v.trim(); };
-const number = (v: unknown, max: number): number | null => { if (v == null || v === '') return null; if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > max) throw new Error('Invalid number in proposed changes.'); return v; };
+/** Models write numbers as text and text as numbers. Both are read, so one slip does not lose a whole import. */
+const text = (v: unknown, max = 160): string => {
+  if (v == null) return '';
+  const value = typeof v === 'number' ? String(v) : v;
+  if (typeof value !== 'string' || value.length > max) throw new Error('Part of the answer was unreadable. Nothing was changed.');
+  return value.trim();
+};
+const number = (v: unknown, max: number): number | null => {
+  const value = typeof v === 'string' ? Number.parseFloat(v) : v;
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= max ? value : null;
+};
 const choice = <T extends string>(v: unknown, values: readonly T[]): T => { if (!values.includes(v as T)) throw new Error('Unsupported action value.'); return v as T; };
+const LAB = /\b(lab|laboratory|practicals?)\b/i;
+/** "Lab", "Theory + Practical" and "lecture" in the app's own words. Anything else is left for the student to choose. */
+const classType = (v: unknown) => (typeof v !== 'string' || !v.trim() ? '' : LAB.test(v) ? 'lab' : /lecture|theory|class|tutorial/i.test(v) ? 'lecture' : '');
+const subjectType = (v: unknown) => (typeof v !== 'string' || !v.trim() ? '' : LAB.test(v) ? 'lab' : /theory/i.test(v) ? 'theory' : '');
+const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+/** 0 to 6, also from "Monday" or "Mon". */
+const weekday = (v: unknown): number | null => {
+  const named = typeof v === 'string' ? WEEKDAYS.indexOf(v.trim().slice(0, 3).toLowerCase()) : -1;
+  return named >= 0 ? named : number(v, 6);
+};
+/** In a range no day means every day, so a day that can't be read must not become that. */
+const rangeDay = (v: unknown): number | null => {
+  if (v == null || v === '') return null;
+  const day = weekday(v);
+  if (day === null) throw new Error('The weekday was unreadable. Nothing was changed.');
+  return day;
+};
+function parseJson(raw: string): unknown {
+  try { return JSON.parse(raw); } catch { throw new Error('The answer was cut short, so nothing was changed. Try again, or ask for a smaller part.'); }
+}
 export function parseActionDraft(raw: string): AcademicActionDraft {
-  const data = record(JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')));
+  const data = record(parseJson(raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')));
   const rows = <T>(key: string, parse: (row: Record<string, unknown>) => T): T[] => {
     const value = data[key] ?? [];
     if (!Array.isArray(value) || value.length > 100) throw new Error('Too many proposed changes. Import a smaller section.');
@@ -70,9 +105,9 @@ export function parseActionDraft(raw: string): AcademicActionDraft {
     timeColumns: rows('timeColumns', r => ({ start: text(r.start, 20), end: text(r.end, 20) })),
     message: text(data.message, 6000), semester: number(data.semester, 20), reportedSgpa: number(data.reportedSgpa, 10), reportedCredits: number(data.reportedCredits, 100),
     changes: rows('changes', r => ({ target: choice(r.target, ['class', 'subject', 'assignment', 'exam', 'profile', 'settings', 'calendar']), id: text(r.id), operation: choice(r.operation, ['update', 'delete']), field: text(r.field, 40), value: text(r.value, 500) })),
-    attendanceRanges: rows('attendanceRanges', r => ({ subject: text(r.subject, 400), from: text(r.from, 10), to: text(r.to, 10), start: text(r.start, 5), day: number(r.day, 6), status: choice(r.status, ['present', 'absent', 'cancelled', 'holiday', 'unmarked']) })),
-    subjects: rows('subjects', r => ({ typeEvidence: text(r.typeEvidence, 400), id: text(r.id), name: text(r.name, 400), code: text(r.code, 80), faculty: text(r.faculty, 240), description: text(r.description, 1500), room: text(r.room, 120), shortName: text(r.shortName, 40), type: choice(r.type === 'elective' ? '' : r.type ?? '', ['', 'theory', 'lab']), color: text(r.color, 7), icon: text(r.icon, 80), credits: number(r.credits, 30) })),
-    classes: rows('classes', r => ({ sourceLabel: text(r.sourceLabel, 400), mappedFrom: text(r.mappedFrom, 400), mappingConfirmed: r.mappingConfirmed === true, subject: text(r.subject, 400), day: number(r.day, 6), date: text(r.date, 10), start: text(r.start, 20), end: text(r.end, 20), room: text(r.room, 120), color: text(r.color, 7), type: choice(r.type ?? '', ['', 'lecture', 'lab']) })),
+    attendanceRanges: rows('attendanceRanges', r => ({ subject: text(r.subject, 400), from: text(r.from, 10), to: text(r.to, 10), start: text(r.start, 5), day: rangeDay(r.day), status: choice(r.status, ['present', 'absent', 'cancelled', 'holiday', 'unmarked']) })),
+    subjects: rows('subjects', r => ({ typeEvidence: text(r.typeEvidence, 400), id: text(r.id), name: text(r.name, 400), code: text(r.code, 80), faculty: text(r.faculty, 240), description: text(r.description, 1500), room: text(r.room, 120), shortName: text(r.shortName, 40), type: subjectType(r.type), color: text(r.color, 7), icon: text(r.icon, 80), credits: number(r.credits, 30) })),
+    classes: rows('classes', r => ({ sourceLabel: text(r.sourceLabel, 400), mappedFrom: text(r.mappedFrom, 400), mappingConfirmed: r.mappingConfirmed === true, subject: text(r.subject, 400), day: weekday(r.day), date: text(r.date, 10), start: text(r.start, 20), end: text(r.end, 20), room: text(r.room, 120), color: text(r.color, 7), type: classType(r.type) })),
     results: rows('results', r => ({ code: text(r.code, 80), subject: text(r.subject, 400), credits: number(r.credits, 30), marks: number(r.marks, 10000), maxMarks: number(r.maxMarks, 10000), grade: text(r.grade, 12), gradePoint: number(r.gradePoint, 10) })),
     assignments: rows('assignments', r => ({ subject: text(r.subject, 400), title: text(r.title, 400), date: text(r.date, 10), notes: text(r.notes, 1500), priority: choice(r.priority ?? '', ['', 'low', 'medium', 'high']) })),
     exams: rows('exams', r => ({ subject: text(r.subject, 400), date: text(r.date, 10), start: text(r.start, 5), room: text(r.room, 120), notes: text(r.notes, 1500), syllabus: text(r.syllabus, 2000), type: choice(r.type ?? 'endsem', ['midsem', 'endsem', 'quiz', 'viva', 'practical', 'assignment']) })),
@@ -81,10 +116,12 @@ export function parseActionDraft(raw: string): AcademicActionDraft {
   if (actionCount(draft) > 180) throw new Error('Import a smaller section at a time.');
   return draft;
 }
-export interface ActionSnapshot { events?: Record<string, 'holiday' | 'exam'>; profile?: Profile | null; preferences?: Record<string, string | number | boolean>; semesterStartDate?: string; semesterEndDate?: string; currentSemester?: number; subjects: Subject[]; semesters: Semester[]; entries: TimetableEntry[]; gradeEntries: GradeEntry[]; assignments: Assignment[]; exams: Exam[]; records: AttendanceRecord[]; gradeScheme: GradeScheme }
+export interface ActionSnapshot { passingMarks?: number; events?: Record<string, 'holiday' | 'exam'>; profile?: Profile | null; preferences?: Record<string, string | number | boolean>; semesterStartDate?: string; semesterEndDate?: string; currentSemester?: number; subjects: Subject[]; semesters: Semester[]; entries: TimetableEntry[]; gradeEntries: GradeEntry[]; assignments: Assignment[]; exams: Exam[]; records: AttendanceRecord[]; gradeScheme: GradeScheme }
 export interface ActionPlan extends ActionSnapshot { summary: string[]; calculatedSgpa?: number }
 const key = (v: string) => v.trim().toLowerCase().replace(/\s+/g, ' ');
 const courseAlias = (value: string) => key(value).replace(/[^a-z0-9]/g, '');
+/** "CN LAB (B1)" and "CN Practical, Batch 1" are both about "CN". */
+const withoutLab = (label: string) => label.replace(/\([^)]*\)/g, ' ').replace(/\bbatch\s*-?\s*\w+/gi, ' ').replace(/\b(lab|laboratory|practicals?)\b/gi, ' ');
 const nonCourseLabel = (value: string) => /^(mon(day)?|tue(sday)?|wed(nesday)?|thu(rsday)?|fri(day)?|sat(urday)?|sun(day)?|lunch( break)?|break|day|time)$/i.test(value.trim());
 function courseMatches(course: { name: string; code: string; shortName?: string }, reference: string) {
   if (!reference || nonCourseLabel(reference)) return false;
@@ -96,6 +133,11 @@ function courseMatches(course: { name: string; code: string; shortName?: string 
 
 const validTime = (v: string) => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);
 const validDate = (v: string) => { const date = new Date(`${v}T12:00:00Z`); return /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === v; };
+interface ClassSlot { startTime: string; endTime: string }
+/** The college day of this student. It can run past midnight. */
+const collegeHoursOf = ({ preferences }: ActionSnapshot): ClassSlot => ({ startTime: String(preferences?.collegeStartTime ?? '00:00'), endTime: String(preferences?.collegeEndTime ?? '23:59') });
+const validSlot = ({ startTime, endTime }: ClassSlot, hours: ClassSlot) => validTime(startTime) && validTime(endTime) && startTime !== endTime && (endTime > startTime || hours.endTime < hours.startTime);
+const slotsOverlap = (a: ClassSlot, b: ClassSlot, hours: ClassSlot) => rangesOverlap(toMinuteRange(a, hours), toMinuteRange(b, hours));
 function need(test: unknown, message: string): asserts test { if (!test) throw new Error(message); }
 
 /** Pure planning: validate every change before any store is written. */
@@ -110,6 +152,8 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
     need(matches.length <= 1, `More than one subject matches “${name}”. Rename it in Subjects first.`);
     return matches[0];
   };
+  // Adding to a timetable that is already in use must not add attended classes to the past.
+  const startsOn = !replaceWeekly && plan.records.some(({ subjectId }) => plan.subjects.some(s => s.id === subjectId && s.semesterId === semesterId)) ? toDateString(new Date()) : undefined;
   let newSubjects = 0, updatedSubjects = 0, newClasses = 0, tasks = 0, exams = 0, attendance = 0;
   for (const row of draft.subjects) {
     need(row.name && row.name.length <= 400, 'Enter a name for every subject.');
@@ -118,7 +162,6 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
     const existing = row.id ? plan.subjects.find(s => s.id === row.id && s.semesterId === semesterId) : find(row.code || row.name) ?? find(row.name);
     need(!row.id || existing, `No saved subject matches “${row.name || row.id}” in semester ${semester}. Regenerate these changes.`);
     if (existing) {
-      need(row.type || existing.type !== 'elective', `Choose Theory Only or Theory + Practical for “${row.name}” before saving.`);
       const shortenedName = key(existing.name).startsWith(`${key(row.name)} `);
       const shortenedCode = !!row.code && existing.code.startsWith(row.code) && row.code.length < existing.code.length;
       const updates = { name: shortenedName ? existing.name : row.name, code: shortenedCode ? existing.code : row.code || existing.code, faculty: row.faculty || existing.faculty, credits: row.credits ?? existing.credits,
@@ -144,7 +187,7 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
     plan.entries = plan.entries.filter(e => !replacedClassIds.has(e.id));
     plan.summary.push(`Replace ${removed} existing ${replaceDated ? 'weekly and dated' : 'weekly'} classes in semester ${semester}.`);
   }
-  applyRecordChanges(draft.changes.filter(change => change.target !== 'class' || !replacedClassIds.has(change.id)), plan, semester);
+  applyRecordChanges(draft.changes.filter(change => change.target !== 'class' || !replacedClassIds.has(change.id)), plan, semester, id);
   for (let row of draft.classes) {
     need(!row.mappedFrom || row.mappingConfirmed, `Confirm mapping “${row.mappedFrom}” to “${row.subject}” in the class review before saving.`);
     need(!nonCourseLabel(row.subject), `“${row.subject}” is a timetable heading, not a course. Recheck this source cell before saving.`);
@@ -155,17 +198,17 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
       row = { ...row, day: (new Date(`${row.date}T12:00:00Z`).getUTCDay() + 6) % 7 };
     }
     need(row.day != null && Number.isInteger(row.day) && row.day >= 0 && row.day <= 6, 'Choose Monday–Sunday for each class.');
-    need(validTime(row.start) && validTime(row.end) && row.end > row.start, 'Class times must use HH:MM (24-hour), with the end after the start.');
-    const existingClass = plan.entries.find(e => (e.date ?? '') === row.date && e.subjectId === s.id && e.dayOfWeek === row.day && e.startTime === row.start && e.endTime === row.end);
+    need(validSlot({ startTime: row.start, endTime: row.end }, collegeHoursOf(snapshot)), 'Class times must use HH:MM (24-hour), with the end after the start.');
+    const existingClass = plan.entries.find(e => !e.endsOn && (e.date ?? '') === row.date && e.subjectId === s.id && e.dayOfWeek === row.day && e.startTime === row.start && e.endTime === row.end);
     if (existingClass) {
       const updated = { ...existingClass, room: row.room || existingClass.room, color: row.color || existingClass.color, type: row.type || existingClass.type };
       plan.entries = plan.entries.map(e => e.id === existingClass.id ? updated : e);
       if (updated.room !== existingClass.room || updated.color !== existingClass.color || updated.type !== existingClass.type) plan.summary.push(`Update room, type or color for ${s.name} ${row.start}–${row.end}; retain the saved class ID.`);
       continue;
     }
-    const conflict = plan.entries.find(e => activeIds.has(e.subjectId) && classDatesOverlap(e, { dayOfWeek: row.day!, date: row.date || undefined }) && row.start < e.endTime && row.end > e.startTime);
+    const conflict = plan.entries.find(e => !e.endsOn && activeIds.has(e.subjectId) && classDatesOverlap(e, { dayOfWeek: row.day!, date: row.date || undefined }) && slotsOverlap(e, { startTime: row.start, endTime: row.end }, collegeHoursOf(snapshot)));
     need(!conflict, `${s.name} ${row.start}–${row.end} overlaps ${plan.subjects.find(subject => subject.id === conflict?.subjectId)?.name || 'another class'} ${conflict?.startTime}–${conflict?.endTime}${conflict?.date ? ` on ${conflict.date} (saved dated class)` : ''}. ${replaceWeekly ? 'Old weekly classes are already excluded; correct the conflicting new or dated class in review.' : 'Correct the class or enable Replace weekly timetable to remove old weekly slots.'}`);
-    plan.entries.push({ id: id(), subjectId: s.id, dayOfWeek: row.day as DayOfWeek, date: row.date || undefined, startTime: row.start, endTime: row.end, room: row.room, color: row.color || undefined, type: (row.type || 'lecture') as ClassType }); newClasses++;
+    plan.entries.push({ id: id(), subjectId: s.id, dayOfWeek: row.day as DayOfWeek, date: row.date || undefined, startTime: row.start, endTime: row.end, room: row.room, color: row.color || undefined, type: (row.type || 'lecture') as ClassType, startsOn: row.date ? undefined : startsOn }); newClasses++;
   }
   if (draft.reportedSgpa != null && !draft.results.length) {
     const existing = plan.semesters.find(s => s.number === semester);
@@ -201,7 +244,7 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
       if (row.marks != null) {
         need(row.maxMarks != null && row.maxMarks > 0 && row.marks >= 0 && row.marks <= row.maxMarks, `Enter valid marks and maximum marks for ${s.name}.`);
         percent = row.marks / row.maxMarks * 100;
-        if (gp == null) gp = snapshot.gradeScheme.boundaries.find(b => percent! >= b.minMarks && percent! <= b.maxMarks)?.gradePoints ?? null;
+        if (gp == null) gp = getGradeBoundary(snapshot.gradeScheme, percent).gradePoints;
       }
       need((credits === 0 && gp == null) || (gp != null && Number.isFinite(gp) && gp >= 0 && gp <= 10), `Enter a grade point (0–10) for ${s.name}, or marks/grade matching your grading scheme.`);
       const updated = { id: s.id, name: s.name, code: row.code || s.code, gradeLetter: row.grade || undefined, credits: String(credits), totalMarks: percent == null ? '' : String(Math.round(percent * 100) / 100), gradePoint: gp == null ? '' : String(gp) };
@@ -209,12 +252,10 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
       if (index < 0) rows.push(updated); else rows[index] = updated;
       plan.subjects = plan.subjects.map(item => item.id === s.id ? { ...item, credits } : item);
     }
+    const { sgpa = 0, totalCredits, backlogCount, backlogCredits } = summarizeScorecard(rows, plan.passingMarks ?? DEFAULTS.passingMarks);
     const evaluated = rows.filter(r => r.gradePoint !== '' && Number(r.credits) > 0);
-    const credits = evaluated.reduce((sum, r) => sum + Number(r.credits), 0);
-    const sgpa = credits > 0 ? Math.round(evaluated.reduce((sum, r) => sum + Number(r.credits) * Number(r.gradePoint), 0) / credits * 100) / 100 : 0;
-    const failed = evaluated.filter(r => Number(r.gradePoint) === 0);
     plan.calculatedSgpa = sgpa;
-    plan.semesters = plan.semesters.map(s => s.id === sem!.id ? { ...s, sgpaSubjects: rows, hiddenSgpaSubjects: s.hiddenSgpaSubjects?.filter(hidden => !imported.has(hidden)), sgpa, totalCredits: rows.reduce((sum, row) => sum + (Number(row.credits) || 0), 0), backlogCount: failed.length, backlogCredits: failed.reduce((sum, r) => sum + Number(r.credits), 0) } : s);
+    plan.semesters = plan.semesters.map(s => s.id === sem!.id ? { ...s, sgpaSubjects: rows, hiddenSgpaSubjects: s.hiddenSgpaSubjects?.filter(hidden => !imported.has(hidden)), sgpa, totalCredits, backlogCount, backlogCredits } : s);
     plan.gradeEntries = plan.gradeEntries.filter(e => e.semesterId !== sem!.id);
     plan.summary.push(`Update ${draft.results.length} results in semester ${semester}; SGPA ${sgpa.toFixed(2)} calculated from ${evaluated.length} entered subject results.`);
     if (draft.reportedSgpa != null && Math.abs(draft.reportedSgpa - sgpa) > 0.02) plan.summary.push(`Document reports SGPA ${draft.reportedSgpa}; reviewed rows calculate ${sgpa}. Check credits and grade points.`);
@@ -342,7 +383,8 @@ function fieldValue(field: string, value: string): string | number | boolean {
   return value;
 }
 
-function applyRecordChanges(changes: ActionChange[], plan: ActionPlan, semester: number) {
+function applyRecordChanges(changes: ActionChange[], plan: ActionPlan, semester: number, id: () => string) {
+  const savedClasses = new Map(plan.entries.map(entry => [entry.id, entry]));
   const subjectIds = new Set(plan.subjects.filter(s => s.semesterId === String(semester)).map(s => s.id));
   const touchedClasses = new Set<string>();
   const deleted = new Set<string>();
@@ -417,11 +459,18 @@ function applyRecordChanges(changes: ActionChange[], plan: ActionPlan, semester:
       const day = (new Date(`${entry.date}T12:00:00Z`).getUTCDay() + 6) % 7;
       entry.dayOfWeek = day as DayOfWeek;
     }
-    need(validTime(entry.startTime) && validTime(entry.endTime) && entry.endTime > entry.startTime, 'Class end time must be after its start.');
-    need(!plan.entries.some(e => e.id !== entry.id && subjectIds.has(e.subjectId) && classDatesOverlap(e, entry) && e.startTime < entry.endTime && e.endTime > entry.startTime), 'The rescheduled class overlaps another class.');
+    need(validSlot(entry, collegeHoursOf(plan)), 'Class end time must be after its start.');
+    need(!plan.entries.some(e => e.id !== entry.id && subjectIds.has(e.subjectId) && !e.endsOn && classDatesOverlap(e, entry) && slotsOverlap(e, entry, collegeHoursOf(plan))), 'The rescheduled class overlaps another class.');
   }
+  // A weekly class that moves to another day keeps the weeks before, with their marks.
+  plan.entries = plan.entries.flatMap(entry => {
+    const saved = savedClasses.get(entry.id);
+    if (!saved || !touchedClasses.has(entry.id) || saved.date || entry.date || saved.dayOfWeek === entry.dayOfWeek) return [entry];
+    const { id: _id, ...data } = entry;
+    return planClassChange({ data, countsFrom: 'today', editing: saved, now: new Date(), createId: id });
+  });
   if (plan.profile?.semesterStartDate && plan.profile.semesterEndDate) need(plan.profile.semesterStartDate <= plan.profile.semesterEndDate, 'Semester end must be on or after its start.');
-  if (plan.preferences?.collegeStartTime && plan.preferences.collegeEndTime) need(String(plan.preferences.collegeStartTime) < String(plan.preferences.collegeEndTime), 'College end time must be after its start.');
+  if (plan.preferences?.collegeStartTime && plan.preferences.collegeEndTime) need(plan.preferences.collegeStartTime !== plan.preferences.collegeEndTime, 'College must end at a different time than it starts.');
 }
 
 function applyAttendanceRanges(ranges: AttendanceRange[], plan: ActionPlan, semester: number, id: () => string) {
@@ -553,7 +602,7 @@ export function normalizeSubjectActions(draft: AcademicActionDraft, snapshot: Ac
       const distinct = new Set(matches.map(course => courseAlias(course.code || course.name)));
       return distinct.size === 1 ? { ...entry, subject: matches[0].name } : entry;
     }
-    const label = courseKey(source.replace(/\b(lab|laboratory|practical)\b/gi, ''));
+    const label = courseKey(withoutLab(source));
     const matches = courses.filter(course => {
       const names = [course.name, course.code, course.shortName].filter(Boolean);
       return names.some(name => {
@@ -562,7 +611,9 @@ export function normalizeSubjectActions(draft: AcademicActionDraft, snapshot: Ac
       });
     });
     const distinct = [...new Set(matches.map(course => courseKey(course.code || course.name)))];
-    return { ...entry, subject: distinct.length === 1 ? matches[0].name : entry.subject, mappedFrom: distinct.length === 1 && courseKey(source) !== courseKey(matches[0].name) ? source : entry.mappedFrom, mappingConfirmed: false, type: 'lab' as const };
+    // The printed abbreviation and the model name the same course, so there is nothing to ask. Once it was asked, only the student answers.
+    const isAgreed = distinct.length === 1 && !entry.mappedFrom && !!entry.sourceLabel && courseMatches(matches[0], entry.subject);
+    return { ...entry, subject: distinct.length === 1 ? matches[0].name : entry.subject, mappedFrom: distinct.length === 1 && courseKey(source) !== courseKey(matches[0].name) ? source : entry.mappedFrom, mappingConfirmed: isAgreed, type: 'lab' as const };
   });
   return parseActionDraft(JSON.stringify({ ...draft, subjects: hydrated, classes, changes: remaining }));
 }
@@ -582,7 +633,7 @@ export function subjectActionsForReview(draft: AcademicActionDraft, snapshot: Ac
     const labLabels = [evidence, ...draft.classes.filter(entry => entry.type === 'lab' || /\b(lab|laboratory|practical)\b/i.test(entry.subject)).map(entry => entry.subject)];
     const hasLab = labLabels.some(label => {
       if (!/\b(lab|laboratory|practical)\b/i.test(label) && label === evidence) return false;
-      return aliases.has(compact(label.replace(/\b(lab|laboratory|practical)\b/gi, '')));
+      return aliases.has(compact(withoutLab(label)));
     });
     // Apply evidence before review only, so a later manual selection is never overridden.
     return { ...row, type: hasLab ? 'lab' as const : evidence ? row.type : '' as const };
@@ -590,9 +641,8 @@ export function subjectActionsForReview(draft: AcademicActionDraft, snapshot: Ac
   const proposal = { ...draft, subjects };
   try {
     const normalized = normalizeSubjectActions(proposal, snapshot, semester);
-    return { ...normalized, subjects: normalized.subjects.map(row => ({ ...row,
-      type: row.type === 'theory' && !row.typeEvidence ? '' : row.type
-    })) };
+    // A new subject without a printed lab is a theory subject. The review shows it, and it can be changed there.
+    return { ...normalized, subjects: normalized.subjects.map(row => ({ ...row, type: row.type || (row.id ? '' as const : 'theory' as const) })) };
   } catch { return proposal; }
 }
 
@@ -610,14 +660,14 @@ export function classReviewIssues(draft: AcademicActionDraft, snapshot: ActionSn
     if (!validTime(row.start) || !validTime(row.end) || row.end <= row.start) issues.push('Set valid start/end times; end must be after start.');
     const opening = String(snapshot.preferences?.collegeStartTime ?? '');
     const closing = String(snapshot.preferences?.collegeEndTime ?? '');
-    if (validTime(opening) && validTime(closing) && opening < closing && validTime(row.start) && validTime(row.end) && (row.start < opening || row.end > closing)) issues.push(`Time is outside your configured college hours (${opening}–${closing}). Check AM/PM against the source; keep it only if intentional.`);
+    if (validTime(opening) && validTime(closing) && validTime(row.start) && validTime(row.end) && !isWithinHours({ startTime: row.start, endTime: row.end }, { startTime: opening, endTime: closing })) issues.push(`Time is outside your configured college hours (${opening}–${closing}). Check AM/PM against the source; keep it only if intentional.`);
     const entry = { dayOfWeek: row.day ?? -1, date: row.date || undefined };
-    const overlaps = (other: { dayOfWeek: number; date?: string; startTime: string; endTime: string }) => validTime(row.start) && validTime(row.end) && classDatesOverlap(entry, other) && row.start < other.endTime && row.end > other.startTime;
+    const overlaps = (other: { dayOfWeek: number; date?: string; startTime: string; endTime: string }) => validTime(row.start) && validTime(row.end) && classDatesOverlap(entry, other) && slotsOverlap({ startTime: row.start, endTime: row.end }, other, collegeHoursOf(snapshot));
     draft.classes.forEach((other, otherIndex) => {
       if (otherIndex !== index && overlaps({ dayOfWeek: other.day ?? -1, date: other.date || undefined, startTime: other.start, endTime: other.end })) issues.push(`Overlaps proposed class ${otherIndex + 1}: ${other.subject}.`);
     });
     for (const other of snapshot.entries) {
-      if (!savedSubjects.some(subject => subject.id === other.subjectId) || (replaceWeekly && (replaceDated || !other.date))) continue;
+      if (!savedSubjects.some(subject => subject.id === other.subjectId) || other.endsOn || (replaceWeekly && (replaceDated || !other.date))) continue;
       if (savedSubject?.id === other.subjectId && row.start === other.startTime && row.end === other.endTime && (row.date || '') === (other.date || '') && row.day === other.dayOfWeek) continue;
       if (overlaps(other)) issues.push(`Overlaps saved class: ${savedSubjects.find(subject => subject.id === other.subjectId)?.name || 'class'} ${other.startTime}–${other.endTime}.`);
     }
@@ -696,3 +746,10 @@ export function constrainSubjectImport(query: string, draft: AcademicActionDraft
 
 // A much smaller response shape for marksheets avoids irrelevant schedule/action output.
 export const marksheetActionSchema = objectSchema({ message: stringField, semester: nullableNumber, reportedSgpa: nullableNumber, reportedCredits: nullableNumber, results: academicActionSchema.properties.results });
+
+/** Only what a timetable holds, which keeps the answer short enough to arrive in one piece. */
+export const timetableActionSchema = objectSchema({
+  message: stringField, semester: nullableNumber, timeColumns: academicActionSchema.properties.timeColumns,
+  subjects: arraySchema({ name: stringField, shortName: stringField, code: stringField, credits: nullableNumber, faculty: stringField, type: { type: 'string', enum: ['', 'theory', 'lab'] }, typeEvidence: stringField }),
+  classes: arraySchema({ sourceLabel: stringField, subject: stringField, day: nullableNumber, start: stringField, end: stringField, room: stringField, type: { type: 'string', enum: ['lecture', 'lab'] } }),
+});

@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import { createLoader } from './support/loadTs.mjs';
 
 const load = createLoader();
-const time = load('src/features/classes/classTime.ts');
+const time = load('src/lib/classTime.ts');
 const form = load('src/features/classes/classForm.ts');
 const route = load('src/features/classes/classRoute.ts');
 const list = load('src/features/classes/classList.ts');
-const { isRealDate } = load('src/features/create/routeParams.ts');
+const { planClassChange, changesPastWeeks } = load('src/features/classes/classChange.ts');
+const schedule = load('src/lib/schedule.ts');
+const { isRealDate } = load('src/lib/routeParams.ts');
 
 // 21 December 2026 is a Monday.
 const TODAY = '2026-12-21';
@@ -76,7 +78,7 @@ test('weekly classes clash only on the same weekday, and may follow each other',
 test('a one-off class clashes with that date only, unless the other class is off', () => {
   const entries = [weekly('p', 0, '09:00', '10:00')];
   const extra = { repeat: 'once', date: NEXT_MONDAY };
-  assert.match(validate(extra, { entries }).overlap, /mark it as cancelled/);
+  assert.match(validate(extra, { entries }).overlap, /cancel that class for the day/);
   assert.deepEqual(validate({ ...extra, date: '2026-12-29' }, { entries }), {});
   assert.deepEqual(validate(extra, { entries, records: [mark('p', NEXT_MONDAY, 'cancelled')] }), {});
   assert.deepEqual(validate(extra, { entries, records: [mark('p', NEXT_MONDAY, 'holiday')] }), {});
@@ -116,7 +118,7 @@ test('saved data keeps one-off classes dated and drops a colour that is just the
 });
 
 test('addresses fill in the form, and nonsense in them is ignored', () => {
-  const read = (params, name = 'class') => route.readNewClass(params, name, { subjects: [maths, physics], entries: [], today: TODAY });
+  const read = (params, name = 'class') => route.readNewClass(params, name, { subjects: [maths, physics], entries: [], today: TODAY, hasMarks: false });
   const filled = read({ subjectId: 'maths', initialDay: 'friday', initialStartTime: '02:30 PM', initialEndTime: '15:30', isLab: 'true' });
   assert.deepEqual([filled.subjectId, filled.faculty, filled.day, filled.startTime, filled.endTime, filled.type], ['maths', 'Prof. Rao', 4, '14:30', '15:30', 'lab']);
 
@@ -139,7 +141,7 @@ test('a new class starts with what the subject already says', () => {
   const lab = weekly('lab', 2, '14:00', '16:00', { subjectId: 'maths', type: 'lab', room: 'Lab 2' });
   const hall = weekly('hall', 3, '09:00', '10:00', { room: 'Room 5' });
   const entries = [weekly('old', 0, '09:00', '10:00', { subjectId: 'maths', room: 'Room 1' }), lab, hall];
-  const open = (params, subjects = [maths, physics]) => route.readNewClass(params, 'class', { subjects, entries, today: TODAY });
+  const open = (params, subjects = [maths, physics]) => route.readNewClass(params, 'class', { subjects, entries, today: TODAY, hasMarks: false });
   assert.deepEqual([open({ subjectId: 'maths' }).room, open({ subjectId: 'maths' }).type], ['Lab 2', 'lab']);
   assert.equal(open({}, [maths]).subjectId, 'maths');
 
@@ -168,4 +170,35 @@ test('classes are listed by subject, weekly first, then by date', () => {
   assert.equal(list.describeSubject(second), '4 classes');
   assert.equal(list.describeSubject(first), 'MA401, Prof. Rao, no classes yet');
   assert.equal(list.describeSubject({ subject: physics, classes: [] }), 'No classes yet');
+});
+
+test('a class that moves to another day keeps the weeks before as they were', () => {
+  const now = new Date(2026, 11, 22, 10, 42); // Tuesday
+  const semester = { semesterStartDate: '2026-12-01', semesterEndDate: '2026-12-31' };
+  const { id, ...data } = weekly('moved', 3, '09:00', '10:00');
+  const editing = weekly('old', 1, '09:00', '10:00');
+  const next = planClassChange({ data, countsFrom: 'today', editing, now, createId: () => 'new' });
+  assert.deepEqual(next.map((entry) => [entry.id, entry.dayOfWeek, entry.startsOn, entry.endsOn]), [['old', 1, undefined, '2026-12-22'], ['new', 3, '2026-12-22', undefined]]);
+
+  const count = (entries) => schedule.listClassesToDate(entries, now, { semester }).length;
+  assert.equal(count(next), count([editing]), 'moving a class must not add classes to the past');
+  assert.deepEqual(schedule.getClassesOnDate(next, '2026-12-24', { semester }).map((entry) => entry.id), ['new']);
+  assert.deepEqual(schedule.getClassesOnDate(next, '2026-12-29', { semester }), []);
+  assert.deepEqual(list.groupClassesBySubject([physics, maths], next).flatMap(({ classes }) => classes.map((entry) => entry.id)), ['new']);
+
+  // Moved again on the same day: the entry in between never took place.
+  const again = planClassChange({ data: { ...data, dayOfWeek: 4 }, countsFrom: 'today', editing: next[1], now, createId: () => 'x' });
+  assert.deepEqual(again.map((entry) => [entry.id, entry.dayOfWeek, entry.startsOn]), [['new', 4, '2026-12-22']]);
+});
+
+test('a new class counts from the day the student picks', () => {
+  const now = new Date(2026, 11, 22, 10, 42);
+  const { id, ...data } = weekly('x', 0, '09:00', '10:00');
+  const [fromToday] = planClassChange({ data, countsFrom: 'today', now, createId: () => 'n' });
+  const [fromStart] = planClassChange({ data, countsFrom: 'semesterStart', now, createId: () => 'n' });
+  const count = (entry) => schedule.listClassesToDate([entry], now, { semester: { semesterStartDate: '2026-12-01' } }).length;
+  assert.deepEqual([count(fromToday), count(fromStart)], [0, 3]);
+  assert.equal(changesPastWeeks(0, undefined, { semesterStartDate: '2026-12-01' }, '2026-12-22'), true);
+  assert.equal(changesPastWeeks(0, undefined, { semesterStartDate: '2027-01-01' }, '2026-12-22'), false);
+  assert.equal(changesPastWeeks(1, weekly('old', 1, '09:00', '10:00'), { semesterStartDate: '2026-12-01' }, '2026-12-22'), false);
 });

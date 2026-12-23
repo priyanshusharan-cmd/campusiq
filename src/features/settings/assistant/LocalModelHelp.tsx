@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui';
-import { CLOUD_MODEL, LOCAL_MODEL } from '@/features/ai/services/aiService';
+import { LOCAL_MODEL } from '@/features/ai/providers/computer';
 import { spacing } from '@/theme';
 
 const STEPS = [
@@ -23,7 +23,7 @@ export function LocalModelHelp() {
         </View>
       ))}
       <Text variant="small" tone="secondary" selectable>
-        {`Testing only reads the list of installed models. Local model: ${LOCAL_MODEL}. Google model: ${CLOUD_MODEL}.`}
+        Testing only reads the list of installed models.
       </Text>
     </View>
   );
