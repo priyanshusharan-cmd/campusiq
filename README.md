@@ -25,7 +25,7 @@
 
 <br />
 
-[**Download**](#-download) · [**Why**](#-why-campusiq) · [**Screenshots**](#-screenshots) · [**Features**](#-built-around-your-semester) · [**User manual**](docs/USER_MANUAL.md) · [**Privacy**](docs/PRIVACY_POLICY.md)
+[**Download**](#-download) · [**Why**](#-why-campusiq) · [**Screenshots**](#-screenshots) · [**Features**](#-built-around-your-semester) · [**User manual**](docs/USER_MANUAL.md) · [**Privacy**](docs/PRIVACY_POLICY.md) · [**Terms**](docs/TERMS_AND_CONDITIONS.md)
 
 <br />
 
