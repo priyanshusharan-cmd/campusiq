@@ -1,5 +1,6 @@
-import React, { createContext, useCallback, useContext, useMemo } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo } from 'react';
 import { useColorScheme } from 'react-native';
+import { setSystemTheme } from '@/platform/systemTheme';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { ensureReadable, mix, readableOn } from './colorMath';
 import { darkColors, DEFAULT_ACCENT, lightColors, type ThemeColors, type ThemeMode } from './colors';
@@ -48,6 +49,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const accentColor = useSettingsStore((s) => s.accentColor);
   const setMode = useSettingsStore((s) => s.setTheme);
   const isDark = mode === 'system' ? systemScheme === 'dark' : mode === 'dark';
+
+  useEffect(() => setSystemTheme(mode), [mode]);
 
   const toggleTheme = useCallback(() => setMode(isDark ? 'light' : 'dark'), [isDark, setMode]);
 

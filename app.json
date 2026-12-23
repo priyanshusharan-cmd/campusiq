@@ -25,7 +25,10 @@
     "android": {
       "predictiveBackGestureEnabled": false,
       "package": "com.priyanshusharan.campusiq",
-      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW"],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
       "adaptiveIcon": {
         "backgroundImage": "./assets/images/android-background.png",
         "foregroundImage": "./assets/images/android-foreground.png",
@@ -38,6 +41,7 @@
     },
     "plugins": [
       "./strip-push-plugin.js",
+      "./android-accent-plugin.js",
       "expo-router",
       [
         "expo-splash-screen",
@@ -54,6 +58,69 @@
       ],
       "expo-sqlite",
       "expo-sharing",
+      [
+        "@react-native-community/datetimepicker",
+        {
+          "android": {
+            "datePicker": {
+              "colorAccent": {
+                "light": "#1C66CC",
+                "dark": "#8DB8FF"
+              },
+              "windowBackground": {
+                "light": "#FFFFFF",
+                "dark": "#161C36"
+              },
+              "textColor": {
+                "light": "#10192B",
+                "dark": "#F3F6FF"
+              },
+              "textColorPrimary": {
+                "light": "#10192B",
+                "dark": "#F3F6FF"
+              },
+              "textColorSecondary": {
+                "light": "#526075",
+                "dark": "#AAB4D2"
+              },
+              "textColorPrimaryInverse": {
+                "light": "#FFFFFF",
+                "dark": "#0C1124"
+              },
+              "textColorSecondaryInverse": {
+                "light": "#E3EEFC",
+                "dark": "#22305C"
+              }
+            },
+            "timePicker": {
+              "background": {
+                "light": "#FFFFFF",
+                "dark": "#161C36"
+              },
+              "headerBackground": {
+                "light": "#1C66CC",
+                "dark": "#8DB8FF"
+              },
+              "numbersBackgroundColor": {
+                "light": "#EDF2F8",
+                "dark": "#222A4C"
+              },
+              "numbersSelectorColor": {
+                "light": "#1C66CC",
+                "dark": "#8DB8FF"
+              },
+              "numbersTextColor": {
+                "light": "#10192B",
+                "dark": "#F3F6FF"
+              },
+              "numbersInnerTextColor": {
+                "light": "#526075",
+                "dark": "#AAB4D2"
+              }
+            }
+          }
+        }
+      ],
       [
         "expo-local-authentication",
         {
