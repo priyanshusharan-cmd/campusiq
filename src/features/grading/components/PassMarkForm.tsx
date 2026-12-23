@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { NumberField } from '@/components/form';
 import { Card, IconButton, Section } from '@/components/ui';
 import { spacing } from '@/theme';

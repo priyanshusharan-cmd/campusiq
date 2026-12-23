@@ -1,5 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { useLayout } from '@/hooks/useLayout';
 import { MIN_TOUCH, useTheme, type ThemeColors } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { PressableScale } from './PressableScale';
@@ -22,6 +23,9 @@ interface ButtonProps {
   style?: StyleProp<ViewStyle>;
 }
 
+/** On the smallest phones a small button gives up some padding, to stay beside its title. */
+const NARROW = 360;
+
 const heights: Record<ButtonSize, number> = { sm: 40, md: 48, lg: 52 };
 
 const palette: Record<ButtonVariant, { background: keyof ThemeColors | null; text: keyof ThemeColors }> = {
@@ -33,6 +37,7 @@ const palette: Record<ButtonVariant, { background: keyof ThemeColors | null; tex
 
 export function Button({ label, onPress, variant = 'primary', size = 'md', icon, disabled = false, loading = false, block = false, accessibilityHint, style }: ButtonProps) {
   const { colors } = useTheme();
+  const { width } = useLayout();
   const inactive = disabled || loading;
   const { background, text } = palette[variant];
   const textColor = disabled ? colors.textTertiary : colors[text];
@@ -47,7 +52,7 @@ export function Button({ label, onPress, variant = 'primary', size = 'md', icon,
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       aria-disabled={inactive} aria-busy={loading}
-      style={[styles.button, { minHeight: height, paddingHorizontal: size === 'sm' ? 16 : 20, backgroundColor }, block ? styles.block : styles.hug, style]}
+      style={[styles.button, { minHeight: height, paddingHorizontal: size === 'sm' ? (width < NARROW ? 12 : 16) : 20, backgroundColor }, block ? styles.block : styles.hug, style]}
     >
       {loading ? <ActivityIndicator size="small" color={textColor} /> : icon ? <Icon name={icon} size={size === 'sm' ? 17 : 20} color={textColor} /> : null}
       <Text variant={size === 'sm' ? 'buttonSmall' : 'button'} color={textColor} align="center" style={styles.label}>

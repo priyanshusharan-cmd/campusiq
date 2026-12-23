@@ -12,7 +12,7 @@ export default function ImageDropZone({ children, disabled, onImage, onError }: 
   const request = useRef(0);
   useEffect(() => { blocked.current = disabled; }, [disabled]);
   useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
-  useEffect(() => { if (disabled) { request.current++; depth.current = 0; setDragging(false); } }, [disabled]);
+  useEffect(() => { if (disabled) { request.current++; depth.current = 0; } }, [disabled]);
   const hasFiles = (event: React.DragEvent) => Array.from(event.dataTransfer.types).includes('Files');
   const attachFiles = (files: ArrayLike<File>) => {
     if (disabled) return;
@@ -52,7 +52,7 @@ export default function ImageDropZone({ children, disabled, onImage, onError }: 
       attachFiles(event.dataTransfer.files);
     }}>
     {children}
-    {dragging && <div role="status" style={{ position: 'absolute', inset: 12, zIndex: 40, pointerEvents: 'none', border: `2px dashed ${theme.colors.primary}`, borderRadius: radius.card, background: theme.colors.surface, opacity: 0.96, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: fontFamily.semiBold, fontSize: 17, color: theme.colors.textPrimary }}>
+    {dragging && !disabled && <div role="status" style={{ position: 'absolute', inset: 12, zIndex: 40, pointerEvents: 'none', border: `2px dashed ${theme.colors.primary}`, borderRadius: radius.card, background: theme.colors.surface, opacity: 0.96, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: fontFamily.semiBold, fontSize: 17, color: theme.colors.textPrimary }}>
       Drop the photo here
     </div>}
   </div>;

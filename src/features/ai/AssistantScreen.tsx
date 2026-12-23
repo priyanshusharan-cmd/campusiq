@@ -70,10 +70,7 @@ export function AssistantScreen({ start, openChatId, onRequestDone }: AssistantS
   useEffect(() => {
     if (!openChatId) return;
     const saved = chats.find(({ id }) => id === openChatId);
-    if (saved) {
-      setReviewId(null);
-      chat.open(saved);
-    }
+    if (saved) chat.open(saved);
     onRequestDone();
   }, [chat, chats, onRequestDone, openChatId]);
 

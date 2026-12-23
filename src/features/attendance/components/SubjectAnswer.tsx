@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui';
-import { spacing } from '@/theme';
 import type { SubjectPageData } from '../hooks/useSubjectPage';
 import { answerSubject } from '../subjectAnswer';
 import { ForecastStrip } from './ForecastStrip';

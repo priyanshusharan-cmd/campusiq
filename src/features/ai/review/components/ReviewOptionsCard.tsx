@@ -21,11 +21,11 @@ function useClassesInSemester(semester: number): boolean {
 /** Where the changes go, and what they replace. */
 export function ReviewOptionsCard({ review }: { review: Review }) {
   const { draft, options, problems, update, changeSemester, setReplaceWeekly, setReplaceDated } = review;
+  const currentSemester = useProfileStore((s) => s.profile?.currentSemester);
+  const hasOldClasses = useClassesInSemester(options.semester);
   if (!dependsOnSemester(draft)) return null;
   const clashes = countClashes(problems);
   const addingNote = clashes === 0 ? 'Now: added to your old classes' : `Now: ${clashes} new ${clashes === 1 ? 'class clashes' : 'classes clash'} with old ones`;
-  const currentSemester = useProfileStore((s) => s.profile?.currentSemester);
-  const hasOldClasses = useClassesInSemester(options.semester);
   // A marksheet of an earlier semester is normal, a timetable of another one is easily a mistake.
   const isElsewhere = draft.classes.length + draft.subjects.length > 0 && currentSemester !== undefined && options.semester !== currentSemester;
   const hasReportedTotal = draft.reportedSgpa !== null && draft.results.length === 0;

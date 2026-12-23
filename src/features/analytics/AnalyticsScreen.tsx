@@ -1,9 +1,7 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
-import { Button, Chip, EmptyState, Screen, showToast } from '@/components/ui';
+import { Button, EmptyState, Screen, showToast } from '@/components/ui';
 import { shareReport } from '@/lib/pdfGenerator';
-import { spacing } from '@/theme';
 import { buildAnalyticsReport } from './analyticsReport';
 import { AttendanceTab } from './components/AttendanceTab';
 import { GradesTab } from './components/GradesTab';

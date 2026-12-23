@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { useKeyboardOpen } from '@/hooks/useKeyboardOpen';
 import { useLayout } from '@/hooks/useLayout';
-import { layout, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 import { triggerHaptic } from '@/utils/haptics';
 import { askTab, attendanceTab, gradesTab, homeTab, timetableTab, type Destination } from './destinations';
 

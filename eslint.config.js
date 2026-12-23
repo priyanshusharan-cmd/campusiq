@@ -1,21 +1,20 @@
 // https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require('eslint/config');
-const expoConfig = require("eslint-config-expo/flat");
+const expoConfig = require('eslint-config-expo/flat');
 
 module.exports = defineConfig([
   expoConfig,
+  { ignores: ['dist/*', '.expo/*'] },
   {
-    ignores: ["dist/*"],
+    files: ['**/*.ts', '**/*.tsx'],
     rules: {
-      "@typescript-eslint/no-unused-vars": "off",
-      "@typescript-eslint/no-require-imports": "off",
-      "import/no-duplicates": "off",
-      "react-hooks/exhaustive-deps": "off",
-      "react-hooks/immutability": "off",
-      "react/no-unescaped-entities": "off",
-      "react-hooks/rules-of-hooks": "off",
-      "react-hooks/set-state-in-effect": "off",
-      "no-unused-expressions": "off"
-    }
-  }
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true }],
+    },
+  },
+  {
+    rules: {
+      // Quotes and apostrophes in text are safe, and easier to read as they are.
+      'react/no-unescaped-entities': 'off',
+    },
+  },
 ]);

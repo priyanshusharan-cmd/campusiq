@@ -1,4 +1,4 @@
-import { addDays, parseISO, startOfDay } from 'date-fns';
+import { addDays, startOfDay } from 'date-fns';
 import { calcCanMiss, simulateAttending } from '@/lib/attendanceUtils';
 import { getWeather, type Weather } from '@/lib/forecast';
 import { getClassesOnDate, hasClassEnded, toDateString, type ClassOccurrence } from '@/lib/schedule';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { spacing, useTheme } from '@/theme';
 import { Card } from './Card';
 import { Text } from './Text';

@@ -88,8 +88,6 @@ export function getSkipVerdict({ present, total, target }: AttendanceCount): Ski
   };
 }
 
-const countClasses = (count: number) => (count === 1 ? '1 class' : `${count} classes`);
-
 /** Classes of a subject that are over, from the semester start. Holidays and exam days are left out. */
 export function getPastScheduledClasses(
   subjectId: ID,

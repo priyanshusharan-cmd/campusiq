@@ -1,4 +1,4 @@
-import { addDays, differenceInCalendarDays, differenceInHours, differenceInMinutes, format, formatDistanceStrict, isBefore, isToday, isTomorrow, isValid, isYesterday, parseISO, startOfDay, startOfWeek } from 'date-fns';
+import { addDays, differenceInCalendarDays, format, isBefore, isToday, isTomorrow, isValid, isYesterday, parseISO, startOfDay, startOfWeek } from 'date-fns';
 import { timeToMinutes, toDateString } from './schedule';
 
 /** "Today", "Tomorrow" or "25 Dec". Earlier versions could save an unreadable date, which must not crash a list. */
@@ -16,8 +16,6 @@ export function formatDateShort(dateStr: string): string {
   const date = parseISO(dateStr);
   return isValid(date) ? format(date, 'EEE d MMM') : 'No date';
 }
-
-const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 // Get today's date string
 export function getTodayString(): string {

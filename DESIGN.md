@@ -16,8 +16,9 @@ The idea: **your college day as a forecast.** The sky shows where you are in the
 ## Look
 
 - **Weather is the status language.** `WeatherIcon` with `getWeather()` and `describeOutlook()` from `src/lib/forecast.ts`. Sun: can miss classes. Cloud: two or fewer misses left. Rain: below target. Text always says the same thing.
-- **The sky** (`SkyScene`) appears on Home and at the top of a subject's page. Nowhere else.
-- **Colour:** blue means pressable or selected. Sun yellow and rain blue-grey belong to attendance. Red means a problem. A subject's own colour appears only in its small `SubjectTile` and as a thin marker in the timetable.
+- **The sky** (`SkyScene`) appears on Home, at the top of a subject's page and during setup. Nowhere else.
+- **Marks have one name each:** Attended, Missed, Cancelled, Holiday. A class still to come is Going or Skipping. `getMarkLabel` decides.
+- **Colour:** blue means pressable or selected. The selected part of a control uses `raised`, which is lighter than its track in both themes. Sun yellow and rain blue-grey belong to attendance. Red means a problem. A subject's own colour appears only in its small `SubjectTile` and as a thin marker in the timetable.
 - **Type:** Figtree through `Text` variants. One `figure` per screen. Never set `fontSize`, `fontWeight` or `fontFamily` in a screen.
 - **Surfaces:** cards are flat, 22 radius, on a pale ground. A card is never inside another card. Rows in a card are separated by hairlines (`RowGroup`).
 - **Spacing:** tokens only. Text starts 20 from the edge, cards 12. Blocks are 24 apart, a title is 8 from its content.
@@ -40,6 +41,7 @@ The idea: **your college day as a forecast.** The sky shows where you are in the
 | A value to tune | `Slider` or `Stepper` |
 | More than one action on an item | `IconButton` "ellipsis-horizontal" + `ActionMenu` |
 | Short task over a screen | `Sheet` |
+| Adding or editing one thing | `FormScreen`, guarded by `useLeaveForm` |
 | Marking a class | `AttendanceStatusSheet` |
 | Something happened | `showToast`, with Undo when possible |
 | Cannot be undone | `confirmAction` |
@@ -47,7 +49,7 @@ The idea: **your college day as a forecast.** The sky shows where you are in the
 
 Desktop: `useLayout().isWide` switches to the side navigation. Use the width with two columns where it helps comparison. Forms and reading stay in one column.
 
-Forms: labels above fields, errors under the field that caused them, focus stays put. The save button stays enabled and explains what is missing. Leaving with unsaved changes asks first.
+Forms: labels above fields, placeholders that say what to enter ("Enter subject name") and never look like a value, errors under the field that caused them, focus stays put. The save button stays enabled and explains what is missing. Leaving with unsaved changes asks first.
 
 ## Accessibility
 
