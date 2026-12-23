@@ -86,7 +86,8 @@ const styles = StyleSheet.create({
   column: { width: '100%', alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.md, paddingBottom: spacing.lg },
   back: { marginLeft: -4 },
-  titles: { flex: 1, minWidth: 150, gap: 2 },
+  // Wide enough for the longest one-word title, so actions wrap below it instead of breaking the word.
+  titles: { flex: 1, minWidth: 164, gap: 2 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   content: { gap: spacing['2xl'] },
   footer: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.md },
