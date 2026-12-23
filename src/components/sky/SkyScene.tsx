@@ -153,8 +153,8 @@ export const SkyScene = React.memo(function SkyScene({ mode, width, height, sun,
         <>
           <Cloud x={centre - 170} y={height * 0.06} scale={2} fill={palette.sky[0]} opacity={0.45} />
           <Cloud x={centre + 40} y={height * 0.2} scale={1.7} fill={palette.sky[0]} opacity={0.4} />
-          <Cloud x={centre - 190} y={ground - 150} scale={1.3} fill="#fff" opacity={mode === 'rain' ? 0.4 : 0.85} />
-          {mode === 'rain' ? <Rainfall width={width} height={height} /> : <Cloud x={width - 120} y={ground - 134} scale={1.1} fill="#fff" opacity={0.85} />}
+          <Cloud x={centre - 190} y={ground - 116} scale={mode === 'rain' ? 1.5 : 1.3} fill="#fff" opacity={mode === 'rain' ? 0.55 : 0.85} />
+          {mode === 'rain' ? <Rainfall width={width} height={height} /> : <Cloud x={width - 120} y={ground - 112} scale={1.1} fill="#fff" opacity={0.85} />}
         </>
       ) : null}
 
