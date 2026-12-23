@@ -416,8 +416,8 @@ npm run build:web    # production web build
 | `attendance-*` · `schedule` · `subject-attendance` · `forecast` | Which classes count, skipping and recovery |
 | `academic-engine` · `semester-*` · `marks-and-rules` · `reports` | SGPA, CGPA, finals plans, grading rules and PDFs |
 | `timetable-views` · `class-form` · `deadlines` · `subjects` · `transfer` | Screens' rules, forms and file imports |
-| `ai-providers` · `timetable-photo` · `gemma-*` · `review` · `past-chats` | The order of providers, photo reading, review, saving and chats |
-| `data-safety` · `web-*` · `reminders` · `profile` · `privacy-policy` | Saved data, browser adapters, reminders, setup and policy |
+| `ai-providers` · `timetable-reader` · `timetable-photo` · `gemma-*` · `review` · `past-chats` | The order of providers, photo reading, review, saving and chats |
+| `data-safety` · `backup` · `web-*` · `reminders` · `profile` · `privacy-policy` | Saved data, restoring a backup, browser adapters, reminders, setup and policy |
 
 AI tests use mocked providers and **never contact a provider**. Mocked tests verify application logic; they do not guarantee the accuracy of live model extraction.
 

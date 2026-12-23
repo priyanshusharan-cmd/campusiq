@@ -341,7 +341,7 @@ A subject's marks page shows the final exam marks each grade needs, and how much
 
 - **Analytics** compares your marks, grades and attendance across subjects and semesters.
 - **Save as PDF** in Analytics or Grades makes a report on your device, with no internet needed.
-- **Export all data** in Settings saves everything as one file to keep. CampusIQ can't load that file back in yet.
+- **Export all data** in Settings saves everything as one file. **Restore a backup** brings that file back, also on another phone or in another browser.
 - Once you share a file, the app or person you sent it to controls that copy.
 
 [↑ Back to contents](#top)
@@ -393,14 +393,17 @@ The clock at the top opens your last 50 chats. Tap one to continue it, or delete
 
 1. Open **Ask** and choose **Add my timetable from a photo** or **Add my results from a marksheet**. You can also attach, paste or, on the web, drop a photo. JPEG, PNG and WebP up to 3 MB work.
 2. To ask for other changes in your own words, turn on **Change my data** first. Without it, the chat only answers questions.
-3. **Check the review.** Everything it read is on one screen, and rows that need a look come first. Tap a row to fix it.
-4. **Choose what gets replaced** when it is a timetable: only weekly classes, or extra classes too. It only touches the semester you pick.
-5. **Save.** Everything is saved together or not at all, and you can undo it right after.
+3. **Check the review.** Everything it read is on one screen, and rows that need a look come first. Tap a row to fix it. **Good to know** lists what was left out or could not be named.
+4. **Say which batch you are in** if labs for different batches run at the same time. You can also write it with the photo: “add my timetable, I'm in batch B2”.
+5. **Choose what gets replaced** when it is a timetable: only weekly classes, or extra classes too. It only touches the semester you pick. If you already have a timetable that clashes, one button replaces it.
+6. **Save.** Everything is saved together or not at all, and you can undo it right after.
 
 ### Tips for a clean result
 
+- Include the row with the times and the list of courses. The AI only copies the table, and CampusIQ works out times, merged labs, names, teachers and credits from it.
+- If something is missing, write “read it again”. The same photo is used.
 - Crop the photo to the timetable or marksheet, and cover names and ID numbers you don't need to share.
-- If AM or PM is missing, CampusIQ only assumes afternoon when the order of the columns proves it. Otherwise it asks.
+- AM and PM don't have to be printed. The times of a day always move forward, so 1:05 after 12:10 is in the afternoon.
 - Clashes are shown, never hidden by moving a class.
 - Import one marksheet at a time and check the printed credits and grades.
 
@@ -436,9 +439,9 @@ The clock at the top opens your last 50 chats. Tap one to continue it, or delete
 ## 15. Your data: storage, backups and deletion
 
 - **Where it lives:** in the app on your phone, or in your browser on the web. There is **no CampusIQ server**, so nobody else, including the developer, can see your records.
-- **Keeping a copy:** *Export all data* saves a file you can read, but the app can't load it back in yet. Uninstalling the app or clearing your browser's data deletes your records for good.
+- **Keeping a copy:** *Export all data* saves a backup file, and *Restore a backup* in Settings or on the welcome screen brings it back. It replaces what is there, after asking, and you can undo it right away. AI keys aren't in the file. Without a backup, uninstalling the app or clearing your browser's data deletes your records for good.
 - **Deleting everything:** *Delete all data* in Settings lists what goes, asks once more, then returns to setup. It doesn't cancel your keys with their providers or delete files you exported.
-- **What AI sends:** only when you use it, and only to the providers you set up: your message, the recent chat, a summary of your subjects, attendance and grades, and any photo you attached. Reading a timetable photo sends just the photo and the names of your subjects.
+- **What AI sends:** only when you use it, and only to the providers you set up: your message, the recent chat, a summary of your subjects, timetable, attendance, grades, exams and assignments, and any photo you attached. Reading a timetable photo sends just the photo and your message.
 
 Read the full **[Privacy Policy](PRIVACY_POLICY.md)** for details.
 
