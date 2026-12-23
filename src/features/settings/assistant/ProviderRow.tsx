@@ -21,7 +21,7 @@ export function ProviderRow({ id, place, status, onOpen, canMove, onMove }: Prov
   return (
     <View style={styles.row}>
       <View style={styles.main}>
-        <ListRow icon={icon} title={name} subtitle={place ? `${PLACES[place - 1]}, ${status}` : status} onPress={onOpen} />
+        <ListRow icon={icon} title={name} subtitle={place ? `${PLACES[place - 1]}, ${status}` : status.charAt(0).toUpperCase() + status.slice(1)} trailing={<View />} onPress={onOpen} />
       </View>
       <IconButton icon="chevron-up" label={`Ask ${name} earlier`} onPress={() => onMove(-1)} disabled={!canMove.up} />
       <IconButton icon="chevron-down" label={`Ask ${name} later`} onPress={() => onMove(1)} disabled={!canMove.down} />

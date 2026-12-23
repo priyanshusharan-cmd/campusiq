@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 62, paddingVertical: spacing.sm },
   pressed: { opacity: 0.6 },
-  time: { width: 48 },
+  time: { width: 54 },
   text: { flex: 1, minWidth: 0 },
   trailing: { minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' },
 });

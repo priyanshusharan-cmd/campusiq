@@ -1,7 +1,7 @@
 import { format, parseISO } from 'date-fns';
 import { compareByStartTime, isOngoing } from '@/lib/schedule';
 import { DAY_NAMES, type Subject, type TimetableEntry } from '@/types';
-import { formatShortTimeRange } from '@/lib/classTime';
+import { formatTimeRange } from '@/lib/classTime';
 
 export interface SubjectClasses {
   subject: Subject;
@@ -30,9 +30,9 @@ export const countSubjects = (amount: number): string => count(amount, 'subject'
 export const describeClassDay = ({ date, dayOfWeek }: TimetableEntry): string =>
   date ? `Extra class, ${format(parseISO(date), 'EEE d MMM')}` : `Every ${DAY_NAMES[dayOfWeek]}`;
 
-/** "9:00 – 10:00, lecture, Room 201". */
+/** "9:00 – 10:00 AM, lecture, Room 201". */
 export const describeClass = (entry: TimetableEntry): string =>
-  [formatShortTimeRange(entry), entry.type, entry.room].filter(Boolean).join(', ');
+  [formatTimeRange(entry), entry.type, entry.room].filter(Boolean).join(', ');
 
 /** "CS401, Prof. Rao, 6 classes". */
 export function describeSubject({ subject, classes }: SubjectClasses): string {

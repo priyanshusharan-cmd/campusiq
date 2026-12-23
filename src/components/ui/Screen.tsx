@@ -29,6 +29,9 @@ interface ScreenProps {
   children: React.ReactNode;
 }
 
+/** Room for the longest word, so that actions wrap below a title instead of breaking it. */
+const getTitleWidth = (title: string) => Math.max(...title.split(' ').map((word) => word.length)) * 16;
+
 /** The frame of every screen: safe areas, title, scrolling, keyboard and desktop width. */
 export function Screen({ title, subtitle, back = true, onBack, actions, footer, width = 'reading', scroll = true, isTab = false, contentStyle, children }: ScreenProps) {
   const { colors } = useTheme();
@@ -43,7 +46,7 @@ export function Screen({ title, subtitle, back = true, onBack, actions, footer, 
   const header = (
     <View style={[column, styles.header, { paddingTop: topInset, paddingHorizontal: isWide ? spacing['2xl'] : layout.gutter }]}>
       {back ? <IconButton icon="chevron-back" label="Back" onPress={onBack ?? router.back} style={[styles.back, { backgroundColor: colors.surface }]} /> : null}
-      <View style={styles.titles}>
+      <View style={[styles.titles, { minWidth: getTitleWidth(title) }]}>
         <Text variant="h1" heading>
           {title}
         </Text>
@@ -88,9 +91,8 @@ const styles = StyleSheet.create({
   column: { width: '100%', alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'flex-start', flexWrap: 'wrap', columnGap: spacing.sm, rowGap: spacing.md, paddingBottom: spacing.lg },
   back: { marginLeft: -4 },
-  // Wide enough for the longest one-word title, so actions wrap below it instead of breaking the word.
   // The first line is centred on the back button and the actions, however many lines follow.
-  titles: { flex: 1, minWidth: 160, gap: 2, paddingTop: (MIN_TOUCH - 38) / 2 },
+  titles: { flex: 1, gap: 2, paddingTop: (MIN_TOUCH - 38) / 2 },
   actions: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH, gap: spacing.sm },
   content: { gap: spacing['2xl'] },
   footer: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.md },

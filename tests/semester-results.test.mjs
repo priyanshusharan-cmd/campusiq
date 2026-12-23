@@ -120,3 +120,9 @@ test('describes courses and what they do to the SGPA', () => {
   assert.equal(getSgpaEffect(4, 16, scheme.boundaries.at(-1), scheme).oneGradeLower, null);
   assert.equal(getSgpaEffect(0, 16, top, scheme), null);
 });
+
+test('a half-finished semester counts only the credits that have a result', () => {
+  const row = (id, credits, gradePoint) => ({ id, name: id, code: '', credits: String(credits), totalMarks: '', gradePoint });
+  const semester = { id: 's4', number: 4, sgpa: 10, totalCredits: 14, sgpaSubjects: [row('a', 3, '10'), row('b', 4, ''), row('c', 7, '')] };
+  assert.deepEqual(results.getSemesterResult(semester, []), { sgpa: 10, credits: 3 });
+});

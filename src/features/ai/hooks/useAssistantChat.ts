@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { generateId } from '@/types';
+import { useChatStore } from '../chats/chatStore';
+import type { SavedChat } from '../chats/savedChat';
 import { getOpenDraft, getQuestionText, updateMessage, type ChatMessage, type Proposal, type Question } from '../messages';
 import { prepareAcademicActions } from '../services/academicActions';
 import { actionCount, type AcademicActionDraft } from '../services/actionDraft';
@@ -32,6 +34,7 @@ const getErrorMessage = (error: unknown) => (error instanceof Error ? error.mess
 
 /** The conversation. An answer keeps coming while the student looks at another tab. */
 export function useAssistantChat(onProposal: (messageId: string) => void) {
+  const [chatId, setChatId] = useState(generateId);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isAnswering, setIsAnswering] = useState(false);
   const activeRequest = useRef<AbortController | null>(null);
@@ -45,6 +48,18 @@ export function useAssistantChat(onProposal: (messageId: string) => void) {
   }, []);
   useEffect(() => stop, [stop]);
 
+  const saveChat = useChatStore((s) => s.saveChat);
+  // Not while an answer is being written, which changes many times a second.
+  useEffect(() => {
+    if (!isAnswering) saveChat(chatId, messages);
+  }, [chatId, isAnswering, messages, saveChat]);
+
+  const show = (id: string, next: ChatMessage[]) => {
+    stop();
+    setChatId(id);
+    setMessages(next);
+  };
+
   const ask = async (question: Question, history: readonly ChatMessage[]) => {
     if (activeRequest.current) return;
     const controller = new AbortController();
@@ -55,10 +70,12 @@ export function useAssistantChat(onProposal: (messageId: string) => void) {
       if (isCurrent()) setMessages((current) => updateMessage(current, answerId, changes));
     };
 
+    const asked: ChatMessage[] = [...history, { id: generateId(), role: 'user', content: question.text.trim(), image: question.photo }];
+    // The question is safe even if the app closes before the answer is there.
+    saveChat(chatId, asked);
     setIsAnswering(true);
     setMessages([
-      ...history,
-      { id: generateId(), role: 'user', content: question.text.trim(), image: question.photo },
+      ...asked,
       { id: answerId, role: 'assistant', content: '', pending: true, question, status: question.changes ? 'Preparing your changes…' : 'Preparing your answer…' },
     ]);
     try {
@@ -82,6 +99,8 @@ export function useAssistantChat(onProposal: (messageId: string) => void) {
     messages,
     isAnswering,
     stop,
+    startNew: () => show(generateId(), []),
+    open: ({ id, messages: saved }: SavedChat) => show(id, saved),
     send: (question: Question) => void ask(question, messages),
     /** Asks the question of the last answer again, in place of that answer. */
     retry: () => {
@@ -90,7 +109,7 @@ export function useAssistantChat(onProposal: (messageId: string) => void) {
     },
     updateDraft: (id: string, draft: AcademicActionDraft) => setProposal(id, { draft, isSaved: false }),
     markSaved: (id: string, draft: AcademicActionDraft, summary: string) =>
-      setProposal(id, { draft, isSaved: true }, `Saved to CampusIQ:\n\n${summary.split('\n').map((line) => `- ${line}`).join('\n')}`),
+      setProposal(id, { draft, isSaved: true }, `Saved:\n\n${summary.split('\n').map((line) => `- ${line}`).join('\n')}`),
     markUndone: (id: string, draft: AcademicActionDraft) => setProposal(id, { draft, isSaved: false }, 'Undone. Everything is as it was before.'),
   };
 }

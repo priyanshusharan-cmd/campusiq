@@ -20,6 +20,8 @@ export interface Proposal {
 export interface ChatMessage extends AIConversationTurn {
   id: string;
   image?: ChatPhoto;
+  /** The photo itself is not kept with a past chat. */
+  hadPhoto?: boolean;
   provider?: AIProvider;
   /** Why another provider answered. */
   notice?: string;

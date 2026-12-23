@@ -10,6 +10,11 @@ export function UserMessage({ message }: { message: ChatMessage }) {
   return (
     <View style={styles.message}>
       {message.image ? <Image source={{ uri: message.image.uri }} accessibilityLabel="The photo you sent" style={styles.photo} contentFit="cover" /> : null}
+      {!message.image && message.hadPhoto ? (
+        <Text variant="small" tone="secondary">
+          You sent a photo
+        </Text>
+      ) : null}
       {message.content ? (
         <View style={[styles.bubble, { backgroundColor: colors.primarySoft }]}>
           <Text color={colors.onPrimarySoft} selectable>

@@ -1,10 +1,11 @@
+import { useChatStore } from '@/features/ai/chats/chatStore';
 import { removeAvatar } from '@/features/profile/avatar/avatar';
 import { removeAllApiKeys } from '@/platform/aiKeys';
 import { useAcademicStore, useAssignmentStore, useAttendanceStore, useExamStore, useProfileStore, useSettingsStore, useSubjectStore, useTimetableStore } from '@/stores';
 import { DEFAULT_GRADE_SCHEME } from '@/types';
 import { cancelAllReminders } from '@/utils/notifications';
 
-const persistedStores = [useAcademicStore, useAttendanceStore, useTimetableStore, useAssignmentStore, useExamStore, useSubjectStore, useProfileStore, useSettingsStore];
+const persistedStores = [useAcademicStore, useAttendanceStore, useTimetableStore, useAssignmentStore, useExamStore, useSubjectStore, useProfileStore, useSettingsStore, useChatStore];
 
 /** Returns the app to how it was on first launch. Resolves with what could not be removed. */
 export async function deleteAllData(): Promise<string[]> {
@@ -17,6 +18,7 @@ export async function deleteAllData(): Promise<string[]> {
   useSubjectStore.setState({ subjects: [] });
   useProfileStore.setState({ profile: null });
   useSettingsStore.getState().resetSettings();
+  useChatStore.setState({ chats: [] });
   persistedStores.forEach((store) => store.persist.clearStorage());
 
   const [key, reminders] = await Promise.allSettled([removeAllApiKeys(), cancelAllReminders()]);

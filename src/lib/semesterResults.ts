@@ -1,7 +1,7 @@
 /** Finished and partly finished semesters, read the same way as the CGPA in the academic store. */
 
 import { calcSGPA } from '@/lib/gradeUtils';
-import { hasGradedCourse, isScorecardComplete, mergeScorecardRows, type ScorecardRow } from '@/lib/scorecardRows';
+import { getGradedCredits, hasGradedCourse, isScorecardComplete, mergeScorecardRows, type ScorecardRow } from '@/lib/scorecardRows';
 import type { GradeEntry, Semester, Subject } from '@/types';
 
 /** A row of a saved scorecard. Imported marksheets also carry the printed grade. */
@@ -27,8 +27,10 @@ export function getSemesterResult(semester: Semester, gradeEntries: readonly Gra
   const entries = entriesOf(semester, gradeEntries);
   if (entries.length > 0) return { sgpa: calcSGPA(entries), credits: entries.reduce((sum, entry) => sum + entry.credits, 0) };
   const hasResult = semester.sgpa != null && (!semester.sgpaSubjects?.length || hasGradedCourse(semester.sgpaSubjects));
-  if (!hasResult || !semester.totalCredits) return null;
-  return { sgpa: semester.sgpa ?? 0, credits: semester.totalCredits };
+  // Subjects without a result yet must not weigh in with the average of the others.
+  const credits = semester.sgpaSubjects?.length ? getGradedCredits(semester.sgpaSubjects) : semester.totalCredits;
+  if (!hasResult || !credits) return null;
+  return { sgpa: semester.sgpa ?? 0, credits };
 }
 
 /** Semesters 1 to the current one, and any other that is saved. */

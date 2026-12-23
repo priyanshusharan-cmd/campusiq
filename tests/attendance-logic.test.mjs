@@ -300,7 +300,7 @@ test('CGPA ignores semesters without a result, but keeps a real zero', () => {
   const blank = { id: 'x', name: 'X', code: '', credits: '4', totalMarks: '', gradePoint: '' };
   assert.equal(cgpa([{ sgpa: 8, totalCredits: 20 }, { totalCredits: 22 }]), 8);
   assert.equal(cgpa([{ sgpa: 8, totalCredits: 20 }, { sgpa: 0, totalCredits: 4, sgpaSubjects: [blank] }]), 8);
-  assert.equal(cgpa([{ sgpa: 8, totalCredits: 20 }, { sgpa: 0, totalCredits: 20, sgpaSubjects: [{ ...blank, gradePoint: '0' }] }]), 4);
+  assert.equal(cgpa([{ sgpa: 8, totalCredits: 20 }, { sgpa: 0, totalCredits: 20, sgpaSubjects: [{ ...blank, credits: '20', gradePoint: '0' }] }]), 4);
 });
 
 test('an unreadable saved date is shown as missing instead of crashing the list', () => {

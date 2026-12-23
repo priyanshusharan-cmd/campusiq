@@ -4,7 +4,8 @@ import { zustandStorage } from './storage';
 import type { Semester, GradeEntry, GradeLetter, ID, GradeScheme } from '@/types';
 import { generateId, DEFAULT_GRADE_SCHEME } from '@/types';
 import { gradeToPoint, calcSGPA, calcCGPA } from '@/lib/gradeUtils';
-import { hasGradedCourse, summarizeScorecard } from '@/lib/scorecardRows';
+import { summarizeScorecard } from '@/lib/scorecardRows';
+import { getSemesterResult } from '@/lib/semesterResults';
 import { useSettingsStore } from './useSettingsStore';
 
 interface AcademicState {
@@ -151,28 +152,7 @@ export const useAcademicStore = create<AcademicState>()(
 
   getCGPA: () => {
     const { semesters, gradeEntries } = get();
-    const semesterData = semesters
-      .map((sem) => {
-        // First check if grade entries exist for detailed calculation
-        const entries = gradeEntries.filter((e) => e.semesterId === sem.id);
-        if (entries.length > 0) {
-          const sgpa = calcSGPA(entries);
-          const credits = entries.reduce((sum, e) => sum + e.credits, 0);
-          return { sgpa, credits };
-        }
-        
-        // Otherwise use manual entry if it exists. A semester without any result yet is not a 0.
-        const hasResult = sem.sgpa != null && (!sem.sgpaSubjects?.length || hasGradedCourse(sem.sgpaSubjects));
-        if (hasResult && sem.totalCredits && sem.totalCredits > 0) {
-          // Weight for CGPA MUST be total registered credits.
-          // Do not subtract backlog credits here, otherwise CGPA inflates incorrectly.
-          const credits = sem.totalCredits;
-          return { sgpa: sem.sgpa ?? 0, credits };
-        }
-        return { sgpa: 0, credits: 0 };
-      })
-      .filter((s) => s.sgpa >= 0 && s.credits > 0);
-    return calcCGPA(semesterData);
+    return calcCGPA(semesters.map((semester) => getSemesterResult(semester, gradeEntries)).filter((result) => result !== null));
   },
 
   getCurrentSemester: () => get().semesters.find((s) => s.isCurrent),

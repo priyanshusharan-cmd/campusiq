@@ -1,3 +1,4 @@
+import { useChatStore } from '@/features/ai/chats/chatStore';
 import { useAcademicStore, useAssignmentStore, useAttendanceStore, useExamStore, useProfileStore, useSettingsStore, useSubjectStore, useTimetableStore } from '@/stores';
 
 /** Everything CampusIQ has saved, except the AI keys, which never leave their own storage. */
@@ -14,6 +15,7 @@ export function getSavedData() {
     exams: useExamStore.getState().exams,
     academic: { semesters, gradeEntries, gradeScheme },
     settings: useSettingsStore.getState(),
+    chats: useChatStore.getState().chats,
   };
 }
 
@@ -22,7 +24,7 @@ type SavedData = ReturnType<typeof getSavedData>;
 const count = (items: readonly unknown[], one: string, many = `${one}s`) => (items.length === 0 ? null : `${items.length} ${items.length === 1 ? one : many}`);
 
 /** What deleting everything removes, item by item. */
-export function describeSavedData({ profile, subjects, timetable, events, attendance, assignments, exams, academic }: SavedData): string[] {
+export function describeSavedData({ profile, subjects, timetable, events, attendance, assignments, exams, academic, chats }: SavedData): string[] {
   return [
     profile ? (profile.avatarUri ? 'Your profile and photo' : 'Your profile') : null,
     count(subjects, 'subject'),
@@ -32,6 +34,7 @@ export function describeSavedData({ profile, subjects, timetable, events, attend
     count(academic.semesters, 'semester of marks and grades', 'semesters of marks and grades'),
     count(assignments, 'assignment'),
     count(exams, 'exam'),
+    count(chats, 'chat with the assistant', 'chats with the assistant'),
     'Your settings, goals and grading setup',
     'Your AI keys and AI connection',
     'All scheduled reminders',

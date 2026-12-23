@@ -4,6 +4,7 @@ import { rangesOverlap, toMinuteRange } from '@/lib/classTime';
 import { getGradeBoundary } from '@/lib/gradingEngine';
 import { isWithinHours, toDateString } from '@/lib/schedule';
 import { summarizeScorecard } from '@/lib/scorecardRows';
+import { countOf } from '@/lib/subjectData';
 import { subjectColors } from '@/theme/colors';
 import type { Profile } from '@/stores/useProfileStore';
 import type { Subject, Semester, TimetableEntry, GradeEntry, Assignment, Exam, AttendanceRecord, GradeScheme, DayOfWeek, ClassType, ExamType, AttendanceStatus } from '@/types';
@@ -312,11 +313,12 @@ export function planAcademicActions(draft: AcademicActionDraft, snapshot: Action
     else plan.records.push({ id: id(), subjectId: s.id, date: row.date, timetableEntryId: entry.id, status: row.status, note: row.note || undefined, markedAt: new Date() });
     attendance++;
   }
-  if (updatedSubjects) plan.summary.push(`Update ${updatedSubjects} matching subjects using the reviewed full names, codes and available subject details.`);
-  if (newSubjects) plan.summary.push(`Add ${newSubjects} subjects; reuse matching subjects in this semester.`);
-  if (draft.classes.length) plan.summary.push(`Add ${newClasses} weekly or dated classes; reuse matching classes and update supplied details.`);
-  if (draft.assignments.length) plan.summary.push(`Add ${tasks} assignments; reuse matching assignments and update supplied details. No notification is scheduled.`);
-  if (draft.exams.length) plan.summary.push(`Add ${exams} exam entries; reuse matching exams and update supplied details.`);
+  if (updatedSubjects) plan.summary.push(`${countOf(updatedSubjects, 'subject')} updated`);
+  if (newSubjects) plan.summary.push(`${countOf(newSubjects, 'new subject')} in semester ${semester}`);
+  if (newClasses) plan.summary.push(`${countOf(newClasses, 'new class', 'new classes')} in semester ${semester}`);
+  if (draft.classes.length > newClasses) plan.summary.push(`${countOf(draft.classes.length - newClasses, 'class was', 'classes were')} already there`);
+  if (draft.assignments.length) plan.summary.push(`${countOf(tasks, 'new assignment')}`);
+  if (draft.exams.length) plan.summary.push(`${countOf(exams, 'new exam')}`);
   if (attendance) plan.summary.push(`Mark ${attendance} scheduled attendance records.`);
   if (!plan.summary.length) plan.summary.push('These subjects already exist; no new subjects to add.');
   return plan;

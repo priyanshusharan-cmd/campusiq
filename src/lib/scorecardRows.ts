@@ -36,6 +36,9 @@ export interface ScorecardSummary {
 }
 
 /** Totals for a scorecard. Courses without a result keep their credits but do not affect the SGPA. */
+/** Credits of the courses that have a result. */
+export const getGradedCredits = (rows: readonly ScorecardRow[]): number => rows.filter(isGraded).reduce((sum, row) => sum + toNumber(row.credits), 0);
+
 export function summarizeScorecard(rows: ScorecardRow[], passingMarks: number): ScorecardSummary {
   const sumCredits = (list: ScorecardRow[]) => list.reduce((sum, row) => sum + toNumber(row.credits), 0);
   const isBacklog = (row: ScorecardRow) => {
