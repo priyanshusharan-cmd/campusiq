@@ -32,7 +32,7 @@ export function AboutScreen() {
       </RowGroup>
       <RowGroup>
         <ListRow title="Award" value="3rd, Hacktoberfest 2026" />
-        <ListRow title="Licence" value="MIT, open source" />
+        <ListRow title="Licence" value="All Rights Reserved" />
       </RowGroup>
       <InfoSections title="More About It" sections={ABOUT_SECTIONS} />
       <Section footnote="CampusIQ is not an official college system.">

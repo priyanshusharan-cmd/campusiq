@@ -16,7 +16,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![AI](https://img.shields.io/badge/AI-Gemma_·_Claude_·_ChatGPT-1C66CC?style=for-the-badge)
 ![Ollama](https://img.shields.io/badge/Local_AI-Ollama-111111?style=for-the-badge&logo=ollama&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge)
+![License](https://img.shields.io/badge/License-View_only-10B981?style=for-the-badge)
 
 ![Platforms](https://img.shields.io/badge/platforms-iOS_·_Android_·_Web-7C5CFC?style=flat-square)
 ![Tests](https://img.shields.io/badge/tests-mocked_AI_·_no_quota-34D399?style=flat-square)
@@ -50,7 +50,7 @@
 | :--- | :--- |
 | 🤖 **Android** | Download the `.apk` from the [latest release](https://github.com/priyanshusharan-cmd/campusiq/releases/latest), open it and allow *install unknown apps*. Updates install over the top and keep your data. |
 | 🍎 **iPhone / iPad** | Download the unsigned `.ipa` and install it with [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io) using your Apple ID. |
-| 🌐 **Web** | Open **[priyanshusharan-cmd.github.io/campusiq](https://priyanshusharan-cmd.github.io/campusiq)**, no install needed. You can also self-host the `web.zip` from any release on any static host. |
+| 🌐 **Web** | Open **[priyanshusharan-cmd.github.io/campusiq](https://priyanshusharan-cmd.github.io/campusiq)**, no install needed. You can also run the `web.zip` from a release on your own computer. |
 
 > [!NOTE]
 > **No backend, no account, no bundled AI key.** Every build is self-contained: your data stays on your device, and AI only runs when you add your own key or connect your own computer. New to the app? Read the **[user manual →](docs/USER_MANUAL.md)**
@@ -458,7 +458,7 @@ Yes. **Grading Setup** covers how many tests count, the marks for tests, assignm
 
 ## 🤝 Contributing
 
-Contributions are welcome!
+Suggestions are welcome! By sending one you agree to the part of the [license](LICENSE) about suggested changes.
 
 1. **Fork** the repo and create a branch: `git checkout -b feat/your-idea`
 2. **Keep changes focused** on one fix or feature.
@@ -499,7 +499,7 @@ For document-extraction bugs, include a small **redacted** example and explain t
   </tr>
 </table>
 
-CampusIQ is licensed under the **[MIT License](LICENSE)**. Model weights, dependencies and third-party services have their own licenses and terms. CampusIQ is not an official college system or an endorsement by the model providers.
+The code is public to read, but not open source: **all rights reserved**. See the [license](LICENSE) for what you may do. Versions up to 2.0.0 were published under the MIT License. Model weights, dependencies and third-party services have their own licenses and terms. CampusIQ is not an official college system or an endorsement by the model providers.
 
 <div align="center">
 

@@ -1,6 +1,6 @@
 # CampusIQ terms and conditions
 
-_Last updated: 23 December 2026_
+_Last updated: 24 December 2026_
 
 These are the rules for using CampusIQ. They are written to be read.
 
@@ -8,7 +8,7 @@ These are the rules for using CampusIQ. They are written to be read.
 
 ## In short
 
-- CampusIQ is free and open source. Use it, change it, share it.
+- CampusIQ is free to use. Its code is public to read, but not to copy.
 - Not an official record. CampusIQ calculates from what you enter.
 - It comes without a warranty. Check results before you rely on them.
 - Be fair to other people and to the servers.
@@ -39,7 +39,7 @@ By using CampusIQ you accept these terms. If you don’t accept them, please don
 
 ## 2. What CampusIQ is
 
-CampusIQ is an app for timetables, attendance and grades. It is a free, open-source student project. It isn’t a commercial service, and nobody owes you support.
+CampusIQ is an app for timetables, attendance and grades. It is a free student project. It isn’t a commercial service, and nobody owes you support.
 
 ## 3. Who may use it
 
@@ -77,7 +77,7 @@ What you enter or upload stays yours. You allow it to be processed as far as tha
 
 ## 7. The code and its license
 
-The source code is available under the [MIT license](../LICENSE). You may use, change and share it, also commercially, as long as you keep the license and copyright notice. These terms cover the use of the hosted version, and they don’t limit your rights under that license. Libraries, fonts, data and images from others keep their own licenses. The name CampusIQ and its logo may not be used to suggest that your version is the original.
+The source code is public to read, with all rights reserved. The [license](../LICENSE) says what you may do with it. Versions up to and including 2.0.0 were published under the MIT License and stay available under it. Libraries, fonts, data and images from others keep their own licenses. The name CampusIQ and its logo may not be used for other work.
 
 ## 8. Other services
 

@@ -1,21 +1,41 @@
-The MIT License (MIT)
+CampusIQ License (view only)
 
-Copyright (c) 2026 Priyanshu Sharan
+Copyright (c) 2026 Priyanshu Sharan. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+The source code of CampusIQ is public so that people can read it. It is not
+open source software.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+You may:
+
+1. read the source code on GitHub, and use GitHub's own features with it, such
+   as starring, linking and forking, as GitHub's terms allow;
+2. install and use the official releases and the official website;
+3. build and run an unmodified copy for yourself, not for others and not for
+   money;
+4. change a copy only to suggest an improvement to this project.
+
+Without written permission from the copyright holder, you may not:
+
+1. copy, publish, share, sell or sublicense the source code, the design or the
+   artwork, in whole or in part;
+2. use them in another app, website or product;
+3. publish a changed version, or offer one to others;
+4. use them to train an AI model, or have an AI tool make a copy of CampusIQ
+   from them;
+5. use the name CampusIQ or its logo for your own work.
+
+If you suggest a change, you keep the rights to it, and you allow the copyright
+holder to use, change, publish and relicense it as part of CampusIQ, for free
+and without a time limit.
+
+Versions published under the MIT License, up to and including 2.0.0, stay
+available under that license. Libraries, fonts, AI models and other parts made
+by others keep their own licenses. Nothing here limits rights that the law
+gives you and that cannot be taken away.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

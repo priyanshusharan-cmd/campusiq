@@ -26,12 +26,12 @@ Native apps are built separately by the [Release](../.github/workflows/release.y
 
 ## Self-hosting the web build
 
-Any static host works. Unzip `CampusIQ-<version>-web.zip` from a release and serve it at the site root, with a fallback that sends unknown paths to `/index.html`. To serve it from a sub-path, build it yourself with `experiments.baseUrl` set to that path in `app.json`.
+For the owner's own deployments, and for running it for yourself as the [license](../LICENSE) allows. Any static host works. Unzip `CampusIQ-<version>-web.zip` from a release and serve it at the site root, with a fallback that sends unknown paths to `/index.html`. To serve it from a sub-path, build it yourself with `experiments.baseUrl` set to that path in `app.json`.
 
 ## Checklist after a deploy
 
 - The home page loads at the Pages URL.
 - Refreshing `/campusiq/schedule` still loads the app.
 - Adding a record survives a reload (browser storage).
-- An optional Google key connection test works in **Settings → AI Assistant**.
+- An optional Google key connection test works in **Settings → AI Settings**.
 - No API key is visible in the page source.
