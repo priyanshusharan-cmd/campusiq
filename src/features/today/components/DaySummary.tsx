@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, Text } from '@/components/ui';
+import { Text } from '@/components/ui';
 import { formatPercent } from '@/lib/percent';
 import type { OverallAttendance } from '@/lib/subjectAttendance';
 import type { AttendanceStatus } from '@/types';
@@ -9,7 +9,6 @@ interface DaySummaryProps {
   /** The mark of each of today's classes, undefined when nobody marked it. */
   statuses: readonly (AttendanceStatus | undefined)[];
   overall: OverallAttendance;
-  onMark: () => void;
 }
 
 function describeOverall({ percentage, target, total }: OverallAttendance): string {
@@ -19,7 +18,7 @@ function describeOverall({ percentage, target, total }: OverallAttendance): stri
 }
 
 /** How the day went, once the last class is over. */
-export function DaySummary({ statuses, overall, onMark }: DaySummaryProps) {
+export function DaySummary({ statuses, overall }: DaySummaryProps) {
   const unmarked = statuses.filter((status) => status === undefined).length;
   const held = statuses.filter((status) => status !== 'cancelled' && status !== 'holiday');
   const attended = held.filter((status) => status === 'present').length;
@@ -31,7 +30,6 @@ export function DaySummary({ statuses, overall, onMark }: DaySummaryProps) {
           {unmarked === 1 ? '1 Class to Mark' : `${unmarked} Classes to Mark`}
         </Text>
         <Text tone="secondary">Not Marked classes are counted as Attended.</Text>
-        <Button label="Mark Today" onPress={onMark} style={styles.mark} />
       </View>
     );
   }
@@ -49,5 +47,4 @@ export function DaySummary({ statuses, overall, onMark }: DaySummaryProps) {
 
 const styles = StyleSheet.create({
   summary: { gap: 2 },
-  mark: { alignSelf: 'flex-start', marginTop: 12 },
 });

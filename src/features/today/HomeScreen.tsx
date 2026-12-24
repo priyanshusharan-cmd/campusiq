@@ -1,11 +1,10 @@
 import { format } from 'date-fns';
 import { useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Card, EmptyState, StatRow, Text } from '@/components/ui';
 import { OutlookRow } from '@/components/subject/OutlookRow';
 import { useLayout } from '@/hooks/useLayout';
-import { MarkTodaySheet } from '@/features/attendance/components/MarkTodaySheet';
 import { sortByUrgency } from '@/features/attendance/overview';
 import { formatPercent } from '@/lib/percent';
 import { formatProjectedSgpa } from '@/lib/sgpaProjection';
@@ -34,7 +33,6 @@ export default function HomeScreen() {
   const { colors } = useTheme();
   const { isWide, width } = useLayout();
   const { fontScale } = useWindowDimensions();
-  const [markingToday, setMarkingToday] = useState(false);
   const router = useRouter();
   const now = useCurrentMinute();
   const today = toDateString(now);
@@ -99,7 +97,7 @@ export default function HomeScreen() {
         />
       ) : null}
       {focus ? <ClassList classes={[...ahead, ...over]} attendance={attendance} today={todayList} /> : null}
-      {!focus && over.length > 0 ? <DaySummary statuses={over.map((entry) => getClassAttendanceStatus(entry.id))} overall={overallAttendance} onMark={() => setMarkingToday(true)} /> : null}
+      {!focus && over.length > 0 ? <DaySummary statuses={over.map((entry) => getClassAttendanceStatus(entry.id))} overall={overallAttendance} /> : null}
       {!focus && upcoming ? (
         <DayClasses title={describeDay(upcoming.date, now)}>
           <ClassList classes={upcoming.classes} attendance={attendance} />
@@ -167,7 +165,6 @@ export default function HomeScreen() {
         ) : null}
       </View>
       <ClassSheet item={classSheet.item} today={today} visible={classSheet.isOpen} onClose={classSheet.close} />
-      <MarkTodaySheet visible={markingToday} onClose={() => setMarkingToday(false)} />
     </ScrollView>
   );
 }

@@ -226,7 +226,7 @@ Tap the selected day again in the day view, or tap a date in the month view. The
 
 ### Marking a class
 
-You can mark a class from Home, the timetable, **Mark Today** in Attendance, or the calendar on a subject's page.
+You can mark a class from Home, the timetable, or the calendar on a subject's page.
 
 | Mark | Counts as |
 | :--- | :--- |

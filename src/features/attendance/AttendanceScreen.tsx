@@ -1,11 +1,10 @@
 import { useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, EmptyState, RowGroup, Screen, Section, StatRow } from '@/components/ui';
+import { EmptyState, RowGroup, Screen, Section, StatRow } from '@/components/ui';
 import { useLayout } from '@/hooks/useLayout';
 import { useOverallAttendance, useSubjectAttendance, useTimetableStore } from '@/stores';
 import { spacing } from '@/theme';
-import { MarkTodaySheet } from './components/MarkTodaySheet';
 import { OutlookRow } from '@/components/subject/OutlookRow';
 import { OverallAnswer } from './components/OverallAnswer';
 import { TargetLegend } from './components/TargetLegend';
@@ -23,7 +22,6 @@ export default function AttendanceScreen() {
   const attendance = useSubjectAttendance();
   const entries = useTimetableStore((s) => s.entries);
   const hasTimetable = entries.some((entry) => attendance.some((item) => item.subjectId === entry.subjectId));
-  const [marking, setMarking] = useState(false);
   const subjects = useMemo(() => sortByUrgency(attendance), [attendance]);
 
   // Without these there is nothing to count, so the missing step is all the screen shows.
@@ -78,7 +76,7 @@ export default function AttendanceScreen() {
   ) : null;
 
   return (
-    <Screen title="Attendance" back={false} width="page" contentStyle={styles.content} actions={<Button label="Mark Today" size="sm" onPress={() => setMarking(true)} style={styles.mark} />}>
+    <Screen title="Attendance" back={false} width="page" contentStyle={styles.content}>
       <OverallAnswer overall={overall} />
       {isWide ? (
         <View style={styles.columns}>
@@ -91,13 +89,11 @@ export default function AttendanceScreen() {
           {numbers ? <View style={styles.numbers}>{numbers}</View> : null}
         </>
       )}
-      <MarkTodaySheet visible={marking} onClose={() => setMarking(false)} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  mark: { alignSelf: 'center' },
   content: { gap: 14 },
   list: { gap: spacing.md },
   numbers: { gap: spacing['2xl'] },
