@@ -13,6 +13,12 @@ const STYLES: readonly SegmentOption<PlanStyle>[] = [
   { value: 'fewest', label: 'Easiest Way' },
 ];
 
+/** What the chosen way of planning asks of the student. */
+const STYLE_DETAILS: Record<PlanStyle, string> = {
+  even: 'Score about the same share of the remaining marks in every subject.',
+  fewest: 'Score the fewest marks in total. Some subjects need more, others only a pass.',
+};
+
 interface PlanCardProps {
   targetPlan: TargetPlan;
   onOpenSubject: (id: string) => void;
@@ -29,6 +35,9 @@ export function PlanCard({ targetPlan, onOpenSubject }: PlanCardProps) {
     <Section title={onlyFinalsLeft ? 'What You Need in the Finals' : 'What You Still Need'} footnote={describeLostTarget(targetPlan)}>
       <RowGroup>
         <View key="target" style={styles.target}>
+          <Text variant="small" tone="secondary">
+            Choose the SGPA you want. Each subject then shows the marks it still needs.
+          </Text>
           <View style={styles.sgpa}>
             <Text variant="bodySemiBold" style={styles.label}>
               Target SGPA
@@ -36,6 +45,9 @@ export function PlanCard({ targetPlan, onOpenSubject }: PlanCardProps) {
             <Stepper label="target SGPA" value={target} onChange={setTarget} min={Math.min(LOWEST_TARGET, limit)} max={limit} step={TARGET_STEP} format={(value) => value.toFixed(1)} />
           </View>
           <SegmentedControl options={STYLES} value={style} onChange={setStyle} accessibilityLabel="How to spread the work" />
+          <Text variant="small" tone="secondary" accessibilityLiveRegion="polite">
+            {STYLE_DETAILS[style]}
+          </Text>
         </View>
         {plan.goals.map(({ needs, goal }) => {
           const { subject } = needs;
