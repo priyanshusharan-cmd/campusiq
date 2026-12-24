@@ -1,6 +1,6 @@
 import { useRouter } from '@/platform/router';
 import React from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLayout } from '@/hooks/useLayout';
 import { useTopInset } from '@/hooks/useTopInset';
@@ -23,6 +23,8 @@ interface ScreenProps {
   width?: 'reading' | 'page';
   /** Turn off when the screen brings its own list or scroll view. */
   scroll?: boolean;
+  /** Lets a form scroll to the field that needs fixing. */
+  scrollProps?: ScrollViewProps & { ref?: React.Ref<ScrollView> };
   contentStyle?: StyleProp<ViewStyle>;
   /** The bottom bar is below this screen and already keeps clear of the edge of the phone. */
   isTab?: boolean;
@@ -33,7 +35,7 @@ interface ScreenProps {
 const getTitleWidth = (title: string) => Math.max(...title.split(' ').map((word) => word.length)) * 16;
 
 /** The frame of every screen: safe areas, title, scrolling, keyboard and desktop width. */
-export function Screen({ title, subtitle, back = true, onBack, actions, footer, width = 'reading', scroll = true, isTab = false, contentStyle, children }: ScreenProps) {
+export function Screen({ title, subtitle, back = true, onBack, actions, footer, width = 'reading', scroll = true, scrollProps, isTab = false, contentStyle, children }: ScreenProps) {
   const { colors } = useTheme();
   const { isWide } = useLayout();
   const insets = useSafeAreaInsets();
@@ -64,6 +66,7 @@ export function Screen({ title, subtitle, back = true, onBack, actions, footer, 
     <KeyboardAvoidingView behavior="padding" style={[styles.fill, { backgroundColor: colors.bg }]}>
       {scroll ? (
         <ScrollView
+          {...scrollProps}
           style={styles.fill}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingBottom: footer ? spacing['2xl'] : insets.bottom + spacing['3xl'] }}

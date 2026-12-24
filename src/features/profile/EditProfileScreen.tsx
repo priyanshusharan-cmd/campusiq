@@ -32,7 +32,7 @@ export function EditProfileScreen() {
   };
 
   return (
-    <FormScreen title="Edit Profile" submitLabel="Save" onSubmit={() => void save()} problem={Object.values(errors)[0]}>
+    <FormScreen title="Edit Profile" submitLabel="Save" onSubmit={() => void save()}>
       <NameField {...fields} />
       <SemesterPicker value={values.currentSemester} onChange={(currentSemester) => change({ currentSemester })} error={errors.currentSemester} />
       <SemesterDateFields {...fields} />

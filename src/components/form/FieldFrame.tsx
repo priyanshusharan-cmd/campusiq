@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { radius, spacing } from '@/theme';
+import { useRevealedError } from './revealError';
 
 export interface FieldFrameProps {
   label: string;
@@ -18,8 +19,9 @@ export interface FieldFrameProps {
 /** Label above, control, then hint or error below. Shared by every form control. */
 export function FieldFrame({ label, required, hint, error, style, children }: FieldFrameProps) {
   const note = error ?? hint;
+  const view = useRevealedError(error);
   return (
-    <View style={[styles.frame, style]}>
+    <View ref={view} collapsable={false} style={[styles.frame, style]}>
       <Text variant="smallSemiBold">
         {label}
         {required ? <Text variant="smallSemiBold" tone="danger" accessibilityLabel="required">{' *'}</Text> : null}

@@ -39,7 +39,6 @@ export function SubjectFormScreen({ id, semester }: SubjectFormScreenProps) {
       subtitle={`Semester ${editing?.semesterId ?? semester}`}
       submitLabel={editing ? 'Save Subject' : 'Add Subject'}
       onSubmit={save}
-      problem={Object.values(errors)[0]}
       remove={remove && { label: 'Delete Subject', onPress: remove }}
     >
       <SubjectPreview draft={draft} />

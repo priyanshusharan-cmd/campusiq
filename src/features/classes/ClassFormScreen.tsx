@@ -1,8 +1,8 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { ColorPicker, DateTimeField, SegmentedControl, TextInput } from '@/components/form';
-import { Button, EmptyState, Screen, Text } from '@/components/ui';
+import { ColorPicker, DateTimeField, FormError, SegmentedControl, TextInput } from '@/components/form';
+import { Button, EmptyState, Screen } from '@/components/ui';
 import { FormScreen } from '@/components/form/FormScreen';
 import { SubjectField } from '@/features/create/components/SubjectField';
 import type { RouteParams } from '@/lib/routeParams';
@@ -67,7 +67,6 @@ export function ClassFormScreen({ route, params }: ClassFormScreenProps) {
       submitLabel={isEditing ? 'Save Class' : 'Add Class'}
       onSubmit={save}
       another={isEditing ? undefined : { label: 'Save and Add Another', onPress: saveAndAddAnother }}
-      problem={Object.values(errors)[0]}
       remove={isEditing ? { label: 'Delete Class', onPress: remove } : undefined}
     >
       {isEditing ? null : <SegmentedControl accessibilityLabel="How often it takes place" options={REPEATS} value={draft.repeat} onChange={(repeat) => change({ repeat })} />}
@@ -85,11 +84,7 @@ export function ClassFormScreen({ route, params }: ClassFormScreenProps) {
           <DateTimeField mode="time" label="Ends" required value={draft.endTime} onChange={(endTime) => change({ endTime })} error={errors.endTime} />
         </View>
       </View>
-      {errors.overlap ? (
-        <Text variant="small" tone="danger" style={styles.overlap}>
-          {errors.overlap}
-        </Text>
-      ) : null}
+      {errors.overlap ? <FormError message={errors.overlap} style={styles.overlap} /> : null}
       {cancelClash ? <Button label={`Cancel ${cancelClash.name} That Day`} variant="secondary" size="sm" onPress={cancelClash.onPress} /> : null}
       {outsideCollegeHours ? <Button label="Change College Timings" variant="secondary" size="sm" onPress={() => router.push('/college-timings')} /> : null}
       {asksCountsFrom ? (

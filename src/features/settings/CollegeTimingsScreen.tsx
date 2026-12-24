@@ -32,7 +32,7 @@ export function CollegeTimingsScreen() {
   };
 
   return (
-    <FormScreen title="College Timings" submitLabel="Save" onSubmit={save} problem={Object.values(errors)[0]}>
+    <FormScreen title="College Timings" submitLabel="Save" onSubmit={save}>
       <View style={styles.times}>
         <View style={styles.time}>
           <DateTimeField mode="time" label="Day Starts" value={timings.startTime} onChange={(startTime) => change({ startTime })} error={errors.startTime} />

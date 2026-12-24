@@ -2,6 +2,7 @@ export { ColorPicker } from './ColorPicker';
 export { DateTimeField } from './DateTimeField';
 export { toDate, toShown, toStored } from './dateTimeValue';
 export { FieldFrame } from './FieldFrame';
+export { FormError } from './FormError';
 export { IconPicker } from './IconPicker';
 export { NumberField } from './NumberField';
 export { SegmentedControl, type SegmentOption } from './SegmentedControl';
