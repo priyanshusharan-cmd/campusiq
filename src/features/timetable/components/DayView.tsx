@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, Card, Section } from '@/components/ui';
+import { Card, Section } from '@/components/ui';
 import { OutlookRow } from '@/components/subject/OutlookRow';
 import { useLayout } from '@/hooks/useLayout';
 import { layout, spacing, useTheme } from '@/theme';
@@ -37,12 +37,9 @@ export function DayView({ week, day, collegeHours, now, onSelect, onPressClass, 
   const router = useRouter();
   const hasClasses = day.classes.length > 0;
 
-  const picker = <DayPicker days={week} selected={day.date} onSelect={onSelect} />;
+  const picker = <DayPicker days={week} selected={day.date} onSelect={onSelect} onOpen={onChangeDay} />;
   const content = hasClasses ? (
-    <>
-      <DayTimeline day={day} collegeHours={collegeHours} now={now} onPressClass={onPressClass} onPressFree={(slot) => onPressFree({ date: day.date, ...slot })} />
-      <Button label="Mark the whole day" variant="secondary" size="sm" onPress={onChangeDay} style={styles.wholeDay} />
-    </>
+    <DayTimeline day={day} collegeHours={collegeHours} now={now} onPressClass={onPressClass} onPressFree={(slot) => onPressFree({ date: day.date, ...slot })} />
   ) : (
     <DayWithoutClasses day={day} onAddClass={onAddClass} onChangeDay={onChangeDay} />
   );
@@ -82,7 +79,6 @@ export function DayView({ week, day, collegeHours, now, onSelect, onPressClass, 
 
 const styles = StyleSheet.create({
   day: { gap: 18 },
-  wholeDay: { alignSelf: 'center' },
   inset: { paddingHorizontal: layout.gutter },
   columns: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xl },
   main: { flex: 1.5, minWidth: 0 },

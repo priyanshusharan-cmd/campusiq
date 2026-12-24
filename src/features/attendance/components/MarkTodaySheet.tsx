@@ -2,7 +2,7 @@ import { format } from 'date-fns';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, EmptyState, Sheet, Text } from '@/components/ui';
+import { EmptyState, Sheet, Text } from '@/components/ui';
 import { describeDay } from '@/features/today/dayHeadline';
 import { useUpcomingDay } from '@/hooks/useUpcomingDay';
 import { formatShortTime } from '@/lib/dateUtils';
@@ -27,13 +27,7 @@ export function MarkTodaySheet({ visible, onClose }: MarkTodaySheetProps) {
   const minute = now.getHours() * 60 + now.getMinutes();
 
   return (
-    <Sheet
-      visible={visible}
-      onClose={onClose}
-      title="Mark today"
-      message={format(now, 'EEEE d MMMM')}
-      footer={classes.length > 0 ? <Button label="Done" block onPress={onClose} /> : undefined}
-    >
+    <Sheet visible={visible} onClose={onClose} title="Mark today" message={format(now, 'EEEE d MMMM')}>
       {classes.length === 0 ? <NoClassesToday now={now} onClose={onClose} /> : null}
       {classes.map((entry, index) => {
         const item = { subjectId: entry.subjectId, date, entryId: entry.id };

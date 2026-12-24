@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Meter, RowGroup, Section, Text } from '@/components/ui';
+import { EmptyState, Meter, RowGroup, Section, Text } from '@/components/ui';
 import { formatMarks, isMarked, listTests } from '@/lib/assessments';
 import { useGradingSettings } from '@/features/grading/hooks/useGradingSettings';
 import { getSubjectComponents } from '@/lib/gradingEngine';
@@ -29,25 +29,31 @@ function TestBar({ test: { name, earnedMarks, maxMarks } }: { test: AssessmentCo
 export function MarksTab({ analytics: { outlook } }: { analytics: Analytics }) {
   const router = useRouter();
   const settings = useGradingSettings();
+  const marked = outlook.subjects
+    .map((subject) => ({ subject, tests: listTests(getSubjectComponents(subject, settings)) }))
+    .filter(({ tests }) => tests.some(isMarked));
 
+  if (marked.length === 0) {
+    return (
+      <EmptyState
+        icon="school-outline"
+        title="No marks yet"
+        message="Open a subject in Grades and add its first marks."
+        action={{ label: 'Grades', onPress: () => router.navigate('/gpa?tab=goals') }}
+      />
+    );
+  }
   return (
     <CardGrid>
-      {outlook.subjects.map((subject) => {
-        const tests = listTests(getSubjectComponents(subject, settings));
-        const hasMarks = tests.some(isMarked);
-        const open = () => router.push({ pathname: '/subject-detail', params: { id: subject.id } });
-        return (
-          <Section key={subject.id} title={subject.name} action={{ label: hasMarks ? 'Edit' : 'Add marks', onPress: open }} footnote={hasMarks ? undefined : 'No marks yet.'}>
-            {hasMarks ? (
-              <RowGroup>
-                {tests.map((test) => (
-                  <TestBar key={test.id} test={test} />
-                ))}
-              </RowGroup>
-            ) : null}
-          </Section>
-        );
-      })}
+      {marked.map(({ subject, tests }) => (
+        <Section key={subject.id} title={subject.name}>
+          <RowGroup>
+            {tests.map((test) => (
+              <TestBar key={test.id} test={test} />
+            ))}
+          </RowGroup>
+        </Section>
+      ))}
     </CardGrid>
   );
 }

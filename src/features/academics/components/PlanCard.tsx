@@ -3,14 +3,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { SegmentedControl, type SegmentOption } from '@/components/form';
 import { RowGroup, Section, Stepper, Text } from '@/components/ui';
 import { spacing, useTheme } from '@/theme';
-import { describeGoal, describePlan } from '../gradeWords';
+import { describeGoal, describeLostTarget } from '../gradeWords';
 import type { TargetPlan } from '../hooks/useTargetPlan';
 import { LOWEST_TARGET, TARGET_STEP, type PlanStyle } from '../semesterPlan';
 import { GradeLine } from './GradeLine';
 
 const STYLES: readonly SegmentOption<PlanStyle>[] = [
-  { value: 'even', label: 'Equal effort' },
-  { value: 'fewest', label: 'Fewest marks' },
+  { value: 'even', label: 'Spread evenly' },
+  { value: 'fewest', label: 'Easiest way' },
 ];
 
 interface PlanCardProps {
@@ -26,7 +26,7 @@ export function PlanCard({ targetPlan, onOpenSubject }: PlanCardProps) {
   const onlyFinalsLeft = openSubjects.length > 0 && openSubjects.every(({ needs }) => needs.lastTest !== null);
 
   return (
-    <Section title={onlyFinalsLeft ? 'What you need in the finals' : 'What you still need'} footnote={describePlan(targetPlan)}>
+    <Section title={onlyFinalsLeft ? 'What you need in the finals' : 'What you still need'} footnote={describeLostTarget(targetPlan)}>
       <RowGroup>
         <View key="target" style={styles.target}>
           <View style={styles.sgpa}>

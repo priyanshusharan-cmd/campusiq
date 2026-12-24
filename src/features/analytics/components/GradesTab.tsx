@@ -35,7 +35,6 @@ export function GradesTab({ analytics: { semesters } }: { analytics: Analytics }
           <Section
             key={number}
             title={`Semester ${number}, SGPA ${result.sgpa.toFixed(2)}`}
-            action={{ label: 'Open', onPress: () => router.push({ pathname: '/semester-sgpa', params: { semNumber: String(number) } }) }}
             footnote={rows.length === 0 ? `Only the total was saved, for ${countOf(result.credits, 'credit')}.` : undefined}
           >
             {rows.length > 0 ? (

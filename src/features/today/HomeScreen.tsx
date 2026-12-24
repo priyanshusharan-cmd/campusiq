@@ -19,7 +19,12 @@ import { NextClassAnswer } from './components/NextClassAnswer';
 import { SkyHeader } from './components/SkyHeader';
 import { describeDay, getHeadline, getSkyMode, getSunPosition, type Headline } from './dayHeadline';
 import { useTodayData } from './hooks/useTodayData';
+import { useCollegeHours } from '@/hooks/useCollegeHours';
+import { useSheetItem } from '@/hooks/useSheetItem';
 import { useUpcomingDay } from '@/hooks/useUpcomingDay';
+import { ClassSheet } from '@/features/timetable/components/ClassSheet';
+import type { ScheduledClass } from '@/features/timetable/daySchedule';
+import { useSchedule } from '@/features/timetable/hooks/useSchedule';
 
 /** Below this width the full date does not fit between the header buttons. */
 const NARROW = 370;
@@ -41,6 +46,8 @@ export default function HomeScreen() {
   const subjects = useActiveSubjects();
   const attendance = useSubjectAttendance();
   const upcoming = useUpcomingDay(today);
+  const getDay = useSchedule(useCollegeHours());
+  const classSheet = useSheetItem<ScheduledClass>();
   const { todayClasses, cgpa, sgpaProjection, isSemesterComplete, overallAttendance, getClassAttendanceStatus, markClassAttendance } = useTodayData();
 
   const status = useMemo(() => getDayStatus(todayClasses, format(now, 'HH:mm')), [now, todayClasses]);
@@ -51,7 +58,11 @@ export default function HomeScreen() {
   const minute = now.getHours() * 60 + now.getMinutes();
   // What is still to come matters more than what is over.
   const [over, ahead] = partition(todayClasses.filter((entry) => entry.id !== focus?.id), (entry) => timeToMinutes(entry.startTime) <= minute);
-  const marking = { now, getStatus: getClassAttendanceStatus, onMark: mark, onClear: clear };
+  const openClass = (entry: TimetableEntryWithSubject) => {
+    const item = getDay(today).classes.find(({ entry: { id } }) => id === entry.id);
+    if (item) classSheet.open(item);
+  };
+  const todayList = { now, getStatus: getClassAttendanceStatus, onOpen: openClass };
 
   const hasSemester = Boolean(profile?.semesterStartDate && profile.semesterEndDate);
   const hasSubjects = subjects.length > 0;
@@ -87,7 +98,7 @@ export default function HomeScreen() {
           onClear={() => clear(focus)}
         />
       ) : null}
-      {focus ? <ClassList classes={[...ahead, ...over]} attendance={attendance} today={marking} /> : null}
+      {focus ? <ClassList classes={[...ahead, ...over]} attendance={attendance} today={todayList} /> : null}
       {!focus && over.length > 0 ? <DaySummary statuses={over.map((entry) => getClassAttendanceStatus(entry.id))} overall={overallAttendance} onMark={() => setMarkingToday(true)} /> : null}
       {!focus && upcoming ? (
         <DayClasses title={describeDay(upcoming.date, now)}>
@@ -96,7 +107,7 @@ export default function HomeScreen() {
       ) : null}
       {!focus && over.length > 0 ? (
         <DayClasses title="Today">
-          <ClassList classes={over} attendance={attendance} today={marking} />
+          <ClassList classes={over} attendance={attendance} today={todayList} />
         </DayClasses>
       ) : null}
       {!focus && !upcoming && todayClasses.length === 0 ? (
@@ -155,6 +166,7 @@ export default function HomeScreen() {
           </View>
         ) : null}
       </View>
+      <ClassSheet item={classSheet.item} today={today} visible={classSheet.isOpen} onClose={classSheet.close} />
       <MarkTodaySheet visible={markingToday} onClose={() => setMarkingToday(false)} />
     </ScrollView>
   );

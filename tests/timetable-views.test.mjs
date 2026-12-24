@@ -114,7 +114,7 @@ test('an overnight college stays on the same day until it closes', () => {
 
 test('the note joins the room and the outlook, and gives odd times in full', () => {
   const note = (date, changes) => getDay(date, changes).classes.map((item) => schedule.describeClassNote(item, date === TODAY));
-  assert.deepEqual(note(TODAY, { entries: [entry('a', '09:00', '10:00', { room: 'Room 201' }), entry('c', '11:10', '12:00', { room: 'Room 202' })] }), ['Room 201', '11:10 – 12:00, Room 202, can miss 2']);
+  assert.deepEqual(note(TODAY, { entries: [entry('a', '09:00', '10:00', { room: 'Room 201' }), entry('c', '11:10', '12:00', { room: 'Room 202' })] }), ['Room 201, not marked', '11:10 – 12:00, Room 202, can miss 2']);
   assert.deepEqual(note('2026-12-29', { entries: [entry('a', '09:00', '10:00', { type: 'lab' })] }), ['Lab, can miss 2']);
 });
 

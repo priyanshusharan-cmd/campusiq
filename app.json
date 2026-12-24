@@ -3,12 +3,13 @@
     "newArchEnabled": false,
     "name": "CampusIQ",
     "slug": "campusiq",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "icon": "./assets/images/logo.png",
     "orientation": "portrait",
     "scheme": "campusiq",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "buildNumber": "2",
       "icon": "./assets/images/AppIcon.icon",
       "requireFullScreen": true,
       "supportsTablet": true,
@@ -23,6 +24,7 @@
       }
     },
     "android": {
+      "versionCode": 2,
       "predictiveBackGestureEnabled": false,
       "package": "com.priyanshusharan.campusiq",
       "blockedPermissions": [

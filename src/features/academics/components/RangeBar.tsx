@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { mix, useTheme } from '@/theme';
+import { mix, useTheme, type ThemeColors } from '@/theme';
 
 interface RangeBarProps {
   /** Expected marks out of 100. Null before the first mark. */
@@ -15,10 +15,18 @@ const MARKER = 18;
 
 const clamp = (value: number) => Math.max(0, Math.min(100, value));
 
+/** What a subject could still gain. */
+export const getGainColor = (colors: ThemeColors): string => mix(colors.surface, colors.rainDrop, 0.32);
+
+/** The circle that shows where a subject is heading. */
+export function BarMarker() {
+  const { colors } = useTheme();
+  return <View style={[styles.marker, { backgroundColor: colors.surface, borderColor: colors.textPrimary }]} />;
+}
+
 /** Where a subject is heading, on the way to the most it can still reach. */
 export function RangeBar({ expected, possible, accessibilityLabel }: RangeBarProps) {
   const { colors } = useTheme();
-  const gain = mix(colors.surface, colors.rainDrop, 0.32);
 
   return (
     <View
@@ -28,11 +36,13 @@ export function RangeBar({ expected, possible, accessibilityLabel }: RangeBarPro
       accessibilityValue={{ min: 0, max: 100, now: Math.floor(clamp(expected ?? 0)) }}
       style={[styles.track, { backgroundColor: colors.track }]}
     >
-      <View style={[styles.fill, { width: `${clamp(possible)}%`, backgroundColor: gain }]} />
+      <View style={[styles.fill, { width: `${clamp(possible)}%`, backgroundColor: getGainColor(colors) }]} />
       {expected === null ? null : (
         <>
           <View style={[styles.fill, { width: `${clamp(expected)}%`, backgroundColor: colors.sun }]} />
-          <View style={[styles.marker, { left: `${clamp(expected)}%`, backgroundColor: colors.surface, borderColor: colors.textPrimary }]} />
+          <View style={[styles.onBar, { left: `${clamp(expected)}%` }]}>
+            <BarMarker />
+          </View>
         </>
       )}
     </View>
@@ -42,5 +52,6 @@ export function RangeBar({ expected, possible, accessibilityLabel }: RangeBarPro
 const styles = StyleSheet.create({
   track: { height: HEIGHT, borderRadius: HEIGHT / 2 },
   fill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: HEIGHT / 2 },
-  marker: { position: 'absolute', top: (HEIGHT - MARKER) / 2, width: MARKER, height: MARKER, marginLeft: -MARKER / 2, borderRadius: MARKER / 2, borderWidth: 4 },
+  onBar: { position: 'absolute', top: (HEIGHT - MARKER) / 2, marginLeft: -MARKER / 2 },
+  marker: { width: MARKER, height: MARKER, borderRadius: MARKER / 2, borderWidth: 4 },
 });

@@ -28,14 +28,6 @@ export function describeContents(draft: AcademicActionDraft): string {
   return joinWithAnd(draft.reportedSgpa !== null && draft.results.length === 0 ? [...counts, 'a semester SGPA'] : counts);
 }
 
-/** Where the student can see what was just saved. */
-export function getResultPlace(draft: AcademicActionDraft): { label: string; href: '/schedule' | '/gpa?tab=tracker' | '/attendance' | '/academics/subjects' } | null {
-  if (draft.classes.length > 0) return { label: 'Open timetable', href: '/schedule' };
-  if (draft.results.length > 0 || draft.reportedSgpa !== null) return { label: 'Open results', href: '/gpa?tab=tracker' };
-  if (draft.attendance.length > 0 || draft.attendanceRanges.length > 0) return { label: 'Open attendance', href: '/attendance' };
-  return draft.subjects.length > 0 ? { label: 'Open subjects', href: '/academics/subjects' } : null;
-}
-
 /** What to say after saving. Items of another semester are not on the screen the student returns to, so it says where they are. */
 export function describeSaved({ semester, subjects, classes, results }: AcademicActionDraft, currentSemester: number): string {
   const isElsewhere = semester !== null && semester !== currentSemester && subjects.length + classes.length + results.length > 0;

@@ -8,7 +8,7 @@
 
 **Everything you need to set up CampusIQ, run your semester with it and get the most out of its assistant.**
 
-![Version](https://img.shields.io/badge/app-v1.0.0-7C5CFC?style=flat-square)
+![Version](https://img.shields.io/badge/app-v1.1.0-7C5CFC?style=flat-square)
 ![Platforms](https://img.shields.io/badge/iOS_·_Android_·_Web-10B981?style=flat-square)
 ![Backend](https://img.shields.io/badge/backend-none-F59E0B?style=flat-square)
 
@@ -189,7 +189,7 @@ Open a subject and tap **Edit**. Deleting a subject lists everything that goes w
 
 ### Day, week and month
 
-- **Day** shows your classes on a timeline, with the time now. Tap a class to mark it, open its subject, edit or delete it. **Mark the whole day** is below the last class.
+- **Day** shows your classes on a timeline, with the time now. Tap a class to mark it, open its subject, edit or delete it. Tap the selected day again to mark the whole day.
 - **Week** shows all your days side by side.
 - **Month** shows what you attended and missed. Tap a day to mark all its classes at once.
 
@@ -214,7 +214,7 @@ In **Timetable**, tap **+**, then **Share my timetable**. It makes a file of you
 
 ### Marking a whole day
 
-Use **Mark the whole day** below the last class in the day view, or tap a date in the month view. The buttons are the same as for one class. Choose **Cancelled** when classes are off for exams or an event, and **Holiday** for a holiday. Neither counts towards your attendance.
+Tap the selected day again in the day view, or tap a date in the month view. The buttons are the same as for one class. Choose **Cancelled** when classes are off for exams or an event, and **Holiday** for a holiday. Neither counts towards your attendance.
 
 [↑ Back to contents](#top)
 
@@ -278,7 +278,7 @@ The screen adds everything up for you. If new rules don't fit marks you already 
 
 **Grades** opens with your **expected SGPA** and says what it is based on. Each subject shows where you are heading out of 100, and what the final exam could still add.
 
-Tap **Add marks**, pick the subject and type the marks you have. Dragging a slider instead tries out a mark you are aiming for.
+Tap a subject and type the marks you have. **Analytics** at the top compares all your marks. Dragging a slider instead tries out a mark you are aiming for.
 
 ### Earlier semesters
 
@@ -306,8 +306,8 @@ Open your profile and tap **Finish semester**. You can add the results then, or 
 
 Under **What you need in the finals** in Grades, set your **Target SGPA** with − and +. CampusIQ shows the marks each subject needs:
 
-- **Equal effort** asks for about the same share of the remaining marks in every subject.
-- **Fewest marks** finds the smallest number of extra marks that gets you there.
+- **Spread evenly** asks for about the same share of the remaining marks in every subject.
+- **Easiest way** finds the smallest number of extra marks that gets you there.
 
 ### The CGPA you want
 

@@ -1,28 +1,20 @@
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { EmptyState, Text } from '@/components/ui';
+import { EmptyState } from '@/components/ui';
 import { useLayout } from '@/hooks/useLayout';
 import { layout } from '@/theme';
 import { formatEstimate } from '@/lib/sgpaProjection';
 import { describeProjection } from '../gradeWords';
 import type { SemesterOutlook } from '../hooks/useSemesterOutlook';
 import type { TargetPlan } from '../hooks/useTargetPlan';
-import type { SubjectNeeds } from '../subjectNeeds';
+import { BarKey } from './BarKey';
 import { CgpaRow } from './CgpaRow';
 import { FigureSummary } from '@/components/ui/FigureSummary';
 import { PlanCard } from './PlanCard';
 import { SemesterResults } from './SemesterResults';
 import { SubjectForecasts } from './SubjectForecasts';
 import { TwoColumns } from '@/components/ui/TwoColumns';
-
-/** How to read the bars. */
-function describeBars(needs: readonly SubjectNeeds[]): string {
-  const openSubjects = needs.filter(({ open }) => open > 0);
-  if (openSubjects.length === 0) return 'The circle is your total out of 100.';
-  const onlyFinalsLeft = openSubjects.every(({ lastTest }) => lastTest !== null);
-  return `The circle is where you are heading out of 100. Blue is what you could still gain in ${onlyFinalsLeft ? 'the final exam' : 'the marks still to come'}.`;
-}
 
 interface ThisSemesterProps {
   outlook: SemesterOutlook;
@@ -61,9 +53,9 @@ export function ThisSemester({ outlook, targetPlan, onShowAll }: ThisSemesterPro
     <View style={styles.answer}>
       <FigureSummary value={projection.value === null ? null : formatEstimate(projection.value)} title="Expected SGPA" detail={describeProjection(projection)} />
       <SubjectForecasts needs={needs} onOpenSubject={openSubject} />
-      <Text variant="small" tone="secondary" style={styles.note}>
-        {describeBars(needs)}
-      </Text>
+      <View style={styles.key}>
+        <BarKey needs={needs} />
+      </View>
     </View>
   );
   // With every mark in there is nothing left to plan.
@@ -86,5 +78,5 @@ export function ThisSemester({ outlook, targetPlan, onShowAll }: ThisSemesterPro
 const styles = StyleSheet.create({
   /** The number, its subjects and the CGPA read as one answer, so they sit closer than other blocks. */
   answer: { gap: 14 },
-  note: { marginTop: -2, paddingHorizontal: layout.gutter - layout.cardGutter },
+  key: { marginTop: -2, paddingHorizontal: layout.gutter - layout.cardGutter },
 });

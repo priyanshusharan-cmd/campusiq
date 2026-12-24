@@ -5,7 +5,7 @@ import { createLoader } from './support/loadTs.mjs';
 const load = createLoader();
 const { parseActionDraft } = load('src/features/ai/services/actionDraft.ts');
 const { describeProblem, describeRow, showTimes } = load('src/features/ai/review/reviewRows.ts');
-const { describeContents, describeSaved, getResultPlace } = load('src/features/ai/review/reviewSections.ts');
+const { describeContents, describeSaved } = load('src/features/ai/review/reviewSections.ts');
 const { confirmLabMatch, dependsOnSemester, findProblems, getOpenLabMatches } = load('src/features/ai/review/reviewProblems.ts');
 const { getChangeField, readValues, SECTION_FIELDS, toStoredValues } = load('src/features/ai/review/reviewFields.ts');
 
@@ -41,11 +41,9 @@ test('changes to saved items name the item, its field, and both values', () => {
   assert.equal(getChangeField({ target: 'calendar', field: 'type' }).choices.length, 1);
 });
 
-test('a proposal is summed up in words and leads to where the result can be seen', () => {
+test('a proposal is summed up in words', () => {
   const proposal = draft({ subjects: [{ name: 'A' }], classes: [{ subject: 'A' }, { subject: 'A' }], attendance: [{ subject: 'A', date: '', status: 'absent' }] });
   assert.equal(describeContents(proposal), '1 attendance mark, 2 classes and 1 subject');
-  assert.equal(getResultPlace(proposal).href, '/schedule');
-  assert.equal(getResultPlace(draft({ reportedSgpa: 8 })).href, '/gpa?tab=tracker');
 });
 
 test('each row gets its own problem, found with the rules used for saving', () => {

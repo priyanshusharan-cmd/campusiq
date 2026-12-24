@@ -204,7 +204,7 @@ CampusIQ's academic engine lives in [`src/lib`](src/lib) as small, pure, testabl
 <summary><strong>🎯 What the finals need</strong> — <code>src/features/academics/semesterPlan.ts</code></summary>
 <br />
 
-Every subject starts at the lowest grade it can still get. **Fewest marks** then raises one grade at a time, always where a grade point costs the fewest marks, until the credit-weighted average reaches the SGPA you want. **Equal effort** finds the smallest share of the remaining marks that, scored in every subject, gets there. Marks you already have are never asked for again, and a target that is out of reach is said plainly.
+Every subject starts at the lowest grade it can still get. **Easiest way** then raises one grade at a time, always where a grade point costs the fewest marks, until the credit-weighted average reaches the SGPA you want. **Spread evenly** finds the smallest share of the remaining marks that, scored in every subject, gets there. Marks you already have are never asked for again, and a target that is out of reach is said plainly.
 
 </details>
 

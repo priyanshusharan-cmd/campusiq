@@ -7,26 +7,19 @@ import { Text } from './Text';
 interface DisclosureProps {
   title: string;
   children: React.ReactNode;
-  /** Controlled mode, for "expand all". */
-  open?: boolean;
-  onToggle?: (open: boolean) => void;
 }
 
 /** A heading that shows and hides its content. */
-export function Disclosure({ title, children, open: controlled, onToggle }: DisclosureProps) {
+export function Disclosure({ title, children }: DisclosureProps) {
   const { colors } = useTheme();
-  const [uncontrolled, setUncontrolled] = useState(false);
-  const open = controlled ?? uncontrolled;
+  const [open, setOpen] = useState(false);
 
   return (
     <View>
       <Pressable
         accessibilityRole="button"
         aria-expanded={open}
-        onPress={() => {
-          setUncontrolled(!open);
-          onToggle?.(!open);
-        }}
+        onPress={() => setOpen(!open)}
         style={({ pressed }) => [styles.header, pressed ? { backgroundColor: colors.surfacePressed } : null]}
       >
         <Text variant="bodySemiBold" style={styles.title}>

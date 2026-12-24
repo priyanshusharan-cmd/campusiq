@@ -73,8 +73,7 @@ export function describeClassState({ status, moment, attendance }: ScheduledClas
 /** The same in two or three words, to follow the room. */
 function describeBriefly({ status, moment, attendance }: ScheduledClass, isToday: boolean): string {
   if (status) return statusLooks[status].label.toLowerCase();
-  // Today's class has a "Mark" beside it, which says that it is not marked.
-  if (moment === 'past') return isToday ? '' : 'counted as attended';
+  if (moment === 'past') return isToday ? 'not marked' : 'counted as attended';
   return attendance ? describeOutlookBriefly(attendance) : '';
 }
 

@@ -1,25 +1,21 @@
-import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, Card, Text } from '@/components/ui';
 import { spacing } from '@/theme';
-import type { Proposal } from '../messages';
-import { describeContents, getResultPlace } from '../review/reviewSections';
+import type { AcademicActionDraft } from '../services/actionDraft';
+import { describeContents } from '../review/reviewSections';
 
-/** Leads from an answer to checking its changes, and from saved changes to where they can be seen. */
-export function ProposalCard({ proposal: { draft, isSaved }, onReview }: { proposal: Proposal; onReview: () => void }) {
-  const router = useRouter();
-  const place = getResultPlace(draft);
-  if (isSaved && !place) return null;
+/** Leads from an answer to checking its changes. Once they are saved, the answer itself says so. */
+export function ProposalCard({ draft, onReview }: { draft: AcademicActionDraft; onReview: () => void }) {
   return (
     <Card style={styles.card}>
       <View>
         <Text variant="bodySemiBold">{describeContents(draft)}</Text>
-        <Text variant="small" tone={isSaved ? 'success' : 'secondary'}>
-          {isSaved ? 'Saved' : 'Not saved yet'}
+        <Text variant="small" tone="secondary">
+          Not saved yet
         </Text>
       </View>
-      {isSaved && place ? <Button label={place.label} variant="secondary" block onPress={() => router.push(place.href)} /> : <Button label="Check the changes" block onPress={onReview} />}
+      <Button label="Check the changes" block onPress={onReview} />
     </Card>
   );
 }

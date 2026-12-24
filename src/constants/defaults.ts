@@ -14,7 +14,7 @@ export const DEFAULTS = {
 
 export const APP_INFO = {
   name: 'CampusIQ',
-  version: '1.0.0',
+  version: '1.1.0',
   tagline: 'Your Academic Companion',
   description: 'The operating system for college students.',
 } as const;

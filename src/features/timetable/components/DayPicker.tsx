@@ -11,6 +11,8 @@ interface DayPickerProps {
   days: readonly DaySchedule[];
   selected: string;
   onSelect: (date: string) => void;
+  /** Opens the options of the selected day. */
+  onOpen: () => void;
 }
 
 /** More dots than this go in two rows of four. Screen readers get the exact count. */
@@ -19,8 +21,8 @@ const MAX_DOTS = 8;
 /** A button narrower than this shows an icon instead of the word "Holiday". */
 const ROOM_FOR_WORD = 48;
 
-/** The days of the week as buttons, with a dot for every class. */
-export function DayPicker({ days, selected, onSelect }: DayPickerProps) {
+/** The days of the week as buttons, with a dot for every class. A second tap opens the day, which its arrow hints at. */
+export function DayPicker({ days, selected, onSelect, onOpen }: DayPickerProps) {
   const { colors } = useTheme();
   const { width } = useLayout();
   const hasRoomForWord = width / days.length - 14 >= ROOM_FOR_WORD;
@@ -38,16 +40,20 @@ export function DayPicker({ days, selected, onSelect }: DayPickerProps) {
             accessibilityRole="radio"
             aria-checked={isSelected}
             accessibilityLabel={[format(day, 'EEEE d MMMM'), isToday ? 'today' : null, event ? statusLooks[event].label : countClasses(classes.length)].filter(Boolean).join(', ')}
-            onPress={() => onSelect(date)}
+            accessibilityHint={isSelected ? 'Marks the whole day' : undefined}
+            onPress={() => (isSelected ? onOpen() : onSelect(date))}
             style={({ pressed }) => [
               styles.day,
               { backgroundColor: isSelected ? colors.primary : colors.surface, borderColor: isToday && !isSelected ? colors.primary : 'transparent' },
               pressed ? styles.pressed : null,
             ]}
           >
-            <Text variant="caption" color={text} maxFontSizeMultiplier={1.2}>
-              {format(day, 'EEE')}
-            </Text>
+            <View style={styles.weekday}>
+              <Text variant="caption" color={text} maxFontSizeMultiplier={1.2}>
+                {format(day, 'EEE')}
+              </Text>
+              {isSelected ? <Icon name="chevron-down" size={12} color={text} /> : null}
+            </View>
             <Text variant="stat" color={text} maxFontSizeMultiplier={1.2}>
               {format(day, 'd')}
             </Text>
@@ -72,6 +78,7 @@ export function DayPicker({ days, selected, onSelect }: DayPickerProps) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 6 },
   day: { flex: 1, minWidth: 0, alignItems: 'center', gap: 1, paddingTop: 8, paddingBottom: 7, borderRadius: radius.lg, borderCurve: 'continuous', borderWidth: 1 },
+  weekday: { flexDirection: 'row', alignItems: 'center', gap: 1 },
   marks: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', justifyContent: 'center', gap: 3, height: 16, maxWidth: 50 },
   twoRows: { maxWidth: 29 },
   dot: { width: 5, height: 5, borderRadius: 2.5 },

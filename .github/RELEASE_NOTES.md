@@ -21,21 +21,23 @@
 - 🗓️ **Timetable:** Monday–Sunday schedules, lecture and lab slots, rooms, dated extra classes
 - ✅ **Attendance:** theory/lab split, targets, *safe to miss* and *must attend* math, what-if simulation
 - 📊 **SGPA & CGPA:** credit-weighted scorecards, target-CGPA planner and an external-marks forecaster
-- 📝 **Assignments & exams:** due-date urgency, countdowns, reminders and offline PDF exports
-- ✨ **Gemma AI (optional):** chat, plus timetable and marksheet imports from a photo, with an editable review before anything is saved
+- ✨ **AI with your own key (optional):** chat, plus timetable and marksheet imports from a photo, with an editable review before anything is saved
 - 🎨 **Light & dark mode,** course colors and icons, configurable grading schemes
 
 ## 🔒 Backend-free by design
 
 - **No server, no account, no database, no analytics.** Your records live on your device.
-- **No bundled API key.** AI only runs with *your* Google key or *your* Mac running Ollama.
+- **No bundled API key.** AI only runs with *your* own key, or on *your* own computer.
 - PDF exports and all calculations work fully offline.
 
 ## 🆕 In this release
 
-- Redesigned **About** and **Privacy Policy** screens with an at-a-glance summary and collapsible sections
-- Removed the build-time API key fallback, so builds are strictly bring-your-own-key
-- PDF reports now use system fonts and need no internet
-- New [user manual](https://github.com/priyanshusharan-cmd/campusiq/blob/main/docs/USER_MANUAL.md) and [privacy policy](https://github.com/priyanshusharan-cmd/campusiq/blob/main/docs/PRIVACY_POLICY.md)
+- **New design:** Home shows your next class and whether you can skip it, under a sky that follows your day
+- **Timetable from a photo:** classes, times, subjects and teachers are read and checked before anything is saved
+- **Your choice of AI:** Gemma, Claude, ChatGPT or your own computer, in the order you set, with past chats kept on your device
+- **Backups you can restore,** and one quiet copy a day on your phone
+- **Corrected numbers:** one-off extra classes no longer count every week, and the expected SGPA no longer assumes full marks
+- **Simpler screens:** tap a class to mark it, tap it again to undo, and tap the selected day to mark the whole day
+- Assignments and exam dates are gone. Old exam days become holidays, and saved items stay in your backups
 
 📘 **New here?** Start with the [user manual](https://github.com/priyanshusharan-cmd/campusiq/blob/main/docs/USER_MANUAL.md). 🐞 Found a bug? [Open an issue](https://github.com/priyanshusharan-cmd/campusiq/issues).

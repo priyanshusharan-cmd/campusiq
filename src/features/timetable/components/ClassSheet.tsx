@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ListRow, Sheet } from '@/components/ui';
+import { getMarkLabel } from '@/components/ui/attendanceStatus';
 import { formatTimeRange } from '@/lib/classTime';
 import { deleteClass } from '@/features/classes/deleteClass';
 import { useAttendanceStore } from '@/stores';
@@ -10,7 +11,7 @@ import { spacing } from '@/theme';
 import type { AttendanceStatus } from '@/types';
 import { triggerHaptic } from '@/utils/haptics';
 import { describeClassState, type ScheduledClass } from '../daySchedule';
-import { StatusChoices, type StatusChoice } from '@/components/ui/StatusChoices';
+import { StatusChoices } from '@/components/ui/StatusChoices';
 
 interface ClassSheetProps {
   item: ScheduledClass | null;
@@ -19,18 +20,9 @@ interface ClassSheetProps {
   onClose: () => void;
 }
 
-const HAPPENED: readonly StatusChoice[] = [
-  { status: 'present', label: 'Attended' },
-  { status: 'absent', label: 'Missed' },
-  { status: 'cancelled', label: 'Cancelled' },
-  { status: 'holiday', label: 'Holiday' },
-];
-
-/** A class on a later day has not happened, so it can only be planned around. */
-const PLANNED: readonly StatusChoice[] = [
-  { status: 'absent', label: 'Skipping' },
-  { status: 'cancelled', label: 'Cancelled' },
-];
+const ALL: readonly AttendanceStatus[] = ['present', 'absent', 'cancelled', 'holiday'];
+/** A class on a later day can only be planned around. */
+const LATER_DAY: readonly AttendanceStatus[] = ['absent', 'cancelled'];
 
 /** Everything a student can do with one class. Marking it is the first thing in reach. */
 export function ClassSheet({ item, today, visible, onClose }: ClassSheetProps) {
@@ -41,6 +33,7 @@ export function ClassSheet({ item, today, visible, onClose }: ClassSheetProps) {
 
   const { entry, date, status } = item;
   const { id, subjectId, subjectName, type, room, faculty } = entry;
+  const choices = (date > today ? LATER_DAY : ALL).map((choice) => ({ status: choice, label: getMarkLabel(choice, item.moment === 'later') }));
   const weekday = format(parseISO(date), 'EEEE');
   const details = [format(parseISO(date), 'EEE d MMM'), formatTimeRange(entry), type === 'lab' ? 'lab' : null, room, faculty].filter(Boolean).join(', ');
   const state = describeClassState(item, date === today);
@@ -58,7 +51,7 @@ export function ClassSheet({ item, today, visible, onClose }: ClassSheetProps) {
 
   return (
     <Sheet visible={visible} onClose={onClose} title={subjectName} message={state ? `${details}. ${state}.` : details}>
-      <StatusChoices choices={date > today ? PLANNED : HAPPENED} current={status} onSelect={change} />
+      <StatusChoices choices={choices} current={status} onSelect={change} />
       <View style={styles.actions}>
         <ListRow title="Open subject" icon="book-outline" onPress={closeAnd(() => router.push({ pathname: '/attendance/[id]', params: { id: subjectId, tab: 'overview' } }))} />
         <ListRow title="Edit class" icon="create-outline" onPress={closeAnd(() => router.push({ pathname: '/create-class', params: { editId: id } }))} />
