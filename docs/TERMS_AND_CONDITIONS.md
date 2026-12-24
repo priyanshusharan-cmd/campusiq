@@ -77,7 +77,7 @@ What you enter or upload stays yours. You allow it to be processed as far as tha
 
 ## 7. The code and its license
 
-The source code is public to read, with all rights reserved. The [license](../LICENSE) says what you may do with it. Versions up to and including 2.0.0 were published under the MIT License and stay available under it. Libraries, fonts, data and images from others keep their own licenses. The name CampusIQ and its logo may not be used for other work.
+The source code is public to read, with all rights reserved. The [license](../LICENSE) says what you may do with it. Code up to and including commit 12c4999 was published under the MIT License and stays available under it. Libraries, fonts, data and images from others keep their own licenses. The name CampusIQ and its logo may not be used for other work.
 
 ## 8. Other services
 

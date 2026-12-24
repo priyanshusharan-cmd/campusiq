@@ -9,7 +9,7 @@
     "scheme": "campusiq",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "buildNumber": "2",
+      "buildNumber": "3",
       "icon": "./assets/images/AppIcon.icon",
       "requireFullScreen": true,
       "supportsTablet": true,
@@ -24,7 +24,7 @@
       }
     },
     "android": {
-      "versionCode": 2,
+      "versionCode": 3,
       "predictiveBackGestureEnabled": false,
       "package": "com.priyanshusharan.campusiq",
       "blockedPermissions": [

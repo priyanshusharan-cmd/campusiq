@@ -499,7 +499,7 @@ For document-extraction bugs, include a small **redacted** example and explain t
   </tr>
 </table>
 
-The code is public to read, but not open source: **all rights reserved**. See the [license](LICENSE) for what you may do. Versions up to 2.0.0 were published under the MIT License. Model weights, dependencies and third-party services have their own licenses and terms. CampusIQ is not an official college system or an endorsement by the model providers.
+The code is public to read, but not open source: **all rights reserved**. See the [license](LICENSE) for what you may do. Code up to commit `12c4999` was published under the MIT License. Model weights, dependencies and third-party services have their own licenses and terms. CampusIQ is not an official college system or an endorsement by the model providers.
 
 <div align="center">
 

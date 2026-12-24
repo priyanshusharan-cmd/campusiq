@@ -13,7 +13,7 @@
 | :--- | :--- | :--- |
 | `CampusIQ-*.apk` | 🤖 Android 7+ | Open on your phone, allow *install unknown apps*, tap **Install**. Future versions update in place and keep your data. |
 | `CampusIQ-*.ipa` | 🍎 iPhone / iPad | **Unsigned.** Install with [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io) using your Apple ID. |
-| `CampusIQ-*-web.zip` | 🌐 Any browser | Already live at **https://priyanshusharan-cmd.github.io/campusiq/**, or unzip onto any static host (SPA rewrite `/*` → `/index.html`). |
+| `CampusIQ-*-web.zip` | 🌐 Any browser | Already live at **https://priyanshusharan-cmd.github.io/campusiq/**, or unzip it to run it for yourself (SPA rewrite `/*` → `/index.html`). |
 | `SHA256SUMS.txt` | — | Checksums to verify your download. |
 
 ## ✨ What's inside
@@ -37,6 +37,10 @@
 - **Your choice of AI:** Gemma, Claude, ChatGPT or your own computer, in the order you set, with past chats kept on your device
 - **Backups you can restore,** and one quiet copy a day on your phone
 - **Corrected numbers:** one-off extra classes no longer count every week, and the expected SGPA no longer assumes full marks
+- **Smarter help without AI:** ask "Can I skip tomorrow?", "When is my next lab?" or "What do I need for an A?" with no internet and no key. It understands follow-ups and small spelling mistakes
+- **Mark by writing:** "I missed CN today" or "Friday is a holiday", which you check before it is saved
+- **Timetable:** other weeks show their month, and one tap on **Today** brings you back
+- **New license:** the code stays public to read, with all rights reserved. Code up to commit 12c4999 stays under the MIT License
 - **Simpler screens:** tap a class to mark it, tap the same mark again to undo, and tap the selected day to mark the whole day
 - Assignments and exam dates are gone. Old exam days become holidays, and saved items stay in your backups
 
