@@ -1,6 +1,7 @@
 import { FileProblem, isRow, type Row } from '@/features/transfer/readFields';
 import { toHolidays } from '@/lib/schedule';
-import { DEFAULT_GRADE_SCHEME } from '@/types';
+import { toSubjectType } from '@/lib/subjectData';
+import { DEFAULT_GRADE_SCHEME, type Subject } from '@/types';
 import type { SavedData } from './savedData';
 
 export type Backup = Omit<SavedData, 'settings'> & {
@@ -58,7 +59,7 @@ function readBackup(file: unknown): Backup {
   return {
     exportedOn: typeof file.exportedAt === 'string' ? file.exportedAt.slice(0, 10) : undefined,
     profile: readRow(file, 'profile') as SavedData['profile'],
-    subjects: readItems(file, 'subjects', 'subject'),
+    subjects: readItems<Subject>(file, 'subjects', 'subject').map((subject) => ({ ...subject, type: toSubjectType(subject.type) })),
     timetable: readItems(file, 'timetable', 'class'),
     events: toHolidays(Object.fromEntries(events)),
     attendance: readItems(file, 'attendance', 'attendance mark'),

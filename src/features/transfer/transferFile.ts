@@ -1,6 +1,7 @@
 import { isValid, parseISO } from 'date-fns';
 import { DEFAULTS } from '@/constants';
 import { getDayOfWeek, timeToMinutes } from '@/lib/schedule';
+import { toSubjectType } from '@/lib/subjectData';
 import type { ClassType, DayOfWeek, SubjectType } from '@/types';
 import type { TransferKind } from './index';
 import { FileProblem, isRow, readList, readNumber, readText, type Row } from './readFields';
@@ -42,7 +43,8 @@ type ParseResult = { ok: true; file: TransferFile } | { ok: false; problem: stri
 /** The `type` written into each file. Files shared before the redesign use the same names. */
 export const FILE_TYPES: Record<TransferKind, string> = { subjects: 'campusiq_subjects', timetable: 'campusiq_timetable' };
 
-const SUBJECT_TYPES: readonly SubjectType[] = ['theory', 'lab', 'elective'];
+/** "elective" is in files from earlier versions. */
+const FILE_SUBJECT_TYPES = ['theory', 'lab', 'elective'] as const;
 const CLASS_TYPES: readonly ClassType[] = ['lecture', 'lab'];
 const WEEKDAYS: readonly DayOfWeek[] = [0, 1, 2, 3, 4, 5, 6];
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
@@ -104,7 +106,7 @@ function readSubject(row: Row, index: number): ImportedSubject {
     credits,
     code: readText(row, 'code', where),
     faculty: readText(row, 'faculty', where),
-    type: readChoice(row, 'type', where, SUBJECT_TYPES, guessSubjectType(name)),
+    type: toSubjectType(readChoice(row, 'type', where, FILE_SUBJECT_TYPES, guessSubjectType(name))),
     color: readColor(row, where),
     icon: readText(row, 'icon', where) || undefined,
   };

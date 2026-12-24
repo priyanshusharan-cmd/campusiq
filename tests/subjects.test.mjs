@@ -70,10 +70,10 @@ test('a new subject takes an unused colour', () => {
   assert.equal(pickColor([...subjectColors, subjectColors[0]]), subjectColors[1]);
 });
 
-test('the form keeps 0 credits and electives, and a new name updates the short name', () => {
-  const draft = toDraft({ ...maths, credits: 0, type: 'elective' });
+test('the form keeps 0 credits and the type, and a new name updates the short name', () => {
+  const draft = toDraft({ ...maths, credits: 0, type: 'lab' });
   assert.equal(draft.credits, 0);
-  assert.equal(draft.type, 'elective');
+  assert.equal(draft.type, 'lab');
   const saved = toSubjectData({ ...draft, name: '  Computer Networks ' });
   assert.equal(saved.name, 'Computer Networks');
   assert.equal(saved.shortName, 'CN');
@@ -93,4 +93,12 @@ test('a subject needs a name and has to fit the credit limit', () => {
 test('a semester in a link is used only when it can be one', () => {
   assert.equal(readSemester('3', 4), 3);
   for (const text of [undefined, '', '0', '-1', '2.5', '99', 'abc']) assert.equal(readSemester(text, 4), 4);
+});
+
+test('subjects saved as electives by earlier versions become theory', () => {
+  const { toSubjectType } = load('src/lib/subjectData.ts');
+  assert.deepEqual(['theory', 'lab', 'elective', undefined].map(toSubjectType), ['theory', 'lab', 'theory', 'theory']);
+  const { parseBackup } = load('src/features/settings/data/backupFile.ts');
+  const { backup } = parseBackup(JSON.stringify({ subjects: [{ ...maths, id: 'a', semesterId: '4', type: 'elective' }], timetable: [] }));
+  assert.equal(backup.subjects[0].type, 'theory');
 });

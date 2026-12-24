@@ -553,7 +553,7 @@ export function normalizeSubjectActions(draft: AcademicActionDraft, snapshot: Ac
     const inferred = { ...row, type: row.type || (hasLab ? 'lab' as const : '') };
     if (!existing) return { ...inferred, color: row.color || nextColor() };
     return { ...inferred, name: row.name || existing.name, code: row.code || existing.code, faculty: row.faculty || existing.faculty,
-      credits: row.credits ?? existing.credits, type: inferred.type || (existing.type === 'elective' ? '' : existing.type), room: row.room || existing.room,
+      credits: row.credits ?? existing.credits, type: inferred.type || existing.type, room: row.room || existing.room,
       description: row.description || existing.description || '', shortName: row.shortName || existing.shortName,
       color: row.color || existing.color, icon: row.icon || (typeof existing.icon === 'string' ? existing.icon : '') };
   });

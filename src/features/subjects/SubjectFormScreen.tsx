@@ -12,7 +12,6 @@ import { MAX_SUBJECT_CREDITS } from './subjectForm';
 const TYPES: readonly SegmentOption<SubjectType>[] = [
   { value: 'theory', label: 'Theory' },
   { value: 'lab', label: 'With Lab' },
-  { value: 'elective', label: 'Elective' },
 ];
 
 interface SubjectFormScreenProps {

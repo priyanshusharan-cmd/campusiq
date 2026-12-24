@@ -5,7 +5,7 @@ export const DAY_SHORT_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 export type Priority = 'low' | 'medium' | 'high';
 export type ClassType = 'lecture' | 'lab';
-export type SubjectType = 'theory' | 'lab' | 'elective';
+export type SubjectType = 'theory' | 'lab';
 
 export interface TimeSlot {
   startTime: string; // "09:00"

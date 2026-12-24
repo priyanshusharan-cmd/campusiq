@@ -169,7 +169,7 @@ Open **Subjects** from the menu and tap **Add**.
 | **Name** | The full course title, such as *Computer Networks* |
 | **Code** | Helps imports match the right course |
 | **Credits** | Used for your SGPA. Use 0 for a course that doesn't count |
-| **Type** | *Theory*, *With Lab* or *Elective*. A lab gets its own attendance |
+| **Type** | *Theory* or *With Lab*. A lab gets its own attendance |
 | **Teacher, description** | Optional |
 | **Colour and icon** | Picked for you. Change them if you like |
 

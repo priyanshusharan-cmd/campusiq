@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { useMemo } from 'react';
 import type { Subject, ID, SubjectType } from '@/types';
 import { generateId, generateShortName } from '@/types';
+import { toSubjectType } from '@/lib/subjectData';
 import { colorFromString } from '@/theme';
 import { zustandStorage } from './storage';
 import { useProfileStore } from './useProfileStore';
@@ -121,7 +122,10 @@ export const useSubjectStore = create<SubjectState>()(
               needsUpdate = true;
             }
             
-            let updatedSubject = { ...s, semesterId: normalizedId };
+            const type = toSubjectType(s.type);
+            if (type !== s.type) needsUpdate = true;
+
+            let updatedSubject = { ...s, type, semesterId: normalizedId };
             
             // Migrate legacy labMarks
             if (updatedSubject.labMarks && updatedSubject.labMarks > 0 && updatedSubject.labInternalMarks && updatedSubject.labInternalMarks.length > 0) {

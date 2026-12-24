@@ -11,7 +11,10 @@ interface SubjectDataSources {
   semesters: readonly Semester[];
 }
 
-const TYPE_NAMES: Record<SubjectType, string> = { theory: 'theory', lab: 'with lab', elective: 'elective' };
+const TYPE_NAMES: Record<SubjectType, string> = { theory: 'theory', lab: 'with lab' };
+
+/** Earlier versions also had "elective", which was counted like theory. */
+export const toSubjectType = (saved: unknown): SubjectType => (saved === 'lab' ? 'lab' : 'theory');
 
 /** For example "CS401, 3 credits, theory". */
 export const describeSubject = ({ code, credits, type }: Pick<Subject, 'code' | 'credits' | 'type'>) =>
