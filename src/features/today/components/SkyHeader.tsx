@@ -1,18 +1,22 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { SkyScene, type SkyMode } from '@/components/sky';
+import type { SkyMode } from '@/components/sky';
 import { Avatar, IconButton, PressableScale, Text } from '@/components/ui';
 import { useLayout } from '@/hooks/useLayout';
 import { useTopInset } from '@/hooks/useTopInset';
 import { layout, MIN_TOUCH, spacing, useTheme } from '@/theme';
-import type { Headline, SunPosition } from '../dayHeadline';
+import type { Headline } from '../dayHeadline';
 
 interface SkyHeaderProps {
   mode: SkyMode;
   headline: Headline;
   date: string;
-  sun: SunPosition | null;
+  /** Height of the sky, from getSkyHeight. */
+  height: number;
+  /** The landscape, when it scrolls along with the headline. */
+  picture?: React.ReactNode;
   profile: { name?: string; avatarUri?: string };
+  onMeasure: (contentHeight: number) => void;
   onOpenMenu: () => void;
   onAdd: () => void;
 }
@@ -21,21 +25,21 @@ interface SkyHeaderProps {
 const SCENE_HEIGHT = 234;
 const WIDE_HEIGHT = 330;
 /** Date bar plus a two-line headline. Shorter headlines keep the same sky, so the page does not jump. */
-const TYPICAL_CONTENT = 206;
+export const TYPICAL_CONTENT = 206;
 
-/** The day as a landscape, with the one line a student needs on top of it. */
-export function SkyHeader({ mode, headline, date, sun, profile, onOpenMenu, onAdd }: SkyHeaderProps) {
-  const { colors, isDark } = useTheme();
-  const { isWide, width } = useLayout();
+/** The headline wraps and grows with the student's text size, so the scene starts where it ends. */
+export const getSkyHeight = (isWide: boolean, contentHeight: number) => (isWide ? WIDE_HEIGHT : Math.max(contentHeight, TYPICAL_CONTENT) + SCENE_HEIGHT);
+
+/** The one line a student needs, over the sky. */
+export function SkyHeader({ mode, headline, date, height, picture, profile, onMeasure, onOpenMenu, onAdd }: SkyHeaderProps) {
+  const { colors } = useTheme();
+  const { isWide } = useLayout();
   const topInset = useTopInset();
-  // The headline wraps and grows with the student's text size, so the scene starts where it ends.
-  const [contentHeight, setContentHeight] = useState(TYPICAL_CONTENT);
-  const height = isWide ? WIDE_HEIGHT : Math.max(contentHeight, TYPICAL_CONTENT) + SCENE_HEIGHT;
 
   return (
     <View style={{ height }}>
-      <SkyScene mode={mode} width={width} height={height} sun={sun?.sun} stops={sun?.stops} dimmed={isDark && mode !== 'night'} />
-      <View onLayout={(event) => setContentHeight(event.nativeEvent.layout.height)} style={{ paddingTop: topInset, paddingHorizontal: isWide ? spacing['3xl'] : layout.gutter }}>
+      {picture}
+      <View onLayout={(event) => onMeasure(event.nativeEvent.layout.height)} style={{ paddingTop: topInset, paddingHorizontal: isWide ? spacing['3xl'] : layout.gutter }}>
         <View style={styles.bar}>
           <Text variant="bodySemiBold" color={colors.white} style={styles.date} numberOfLines={1}>
             {date}

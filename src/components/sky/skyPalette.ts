@@ -75,6 +75,9 @@ const cloudy: SkyPalette = { ...day, sky: ['#33689F', '#7FA5C9', '#DDE9F3'], hil
 
 export const skyPalettes: Record<SkyMode, SkyPalette> = { day, evening, night, cloudy, rain };
 
+/** The grass at the bottom of the scene, to continue it below the picture. */
+export const getGroundColor = (mode: SkyMode, dimmed: boolean): string => (dimmed ? dim(skyPalettes[mode].hills[2]) : skyPalettes[mode].hills[2]);
+
 /** The same scene for dark mode, so it does not glare. */
 export const dimPalette = ({ sky, hills, wall, tower, trim, opening, dome, treeLeft, treeRight, trunk }: SkyPalette): SkyPalette => ({
   sky: [dim(sky[0]), dim(sky[1]), dim(sky[2])],

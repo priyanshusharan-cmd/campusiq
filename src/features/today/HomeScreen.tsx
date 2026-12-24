@@ -1,7 +1,9 @@
 import { format } from 'date-fns';
-import { useRouter } from 'expo-router';
-import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useIsFocused, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import React, { useMemo, useState } from 'react';
+import { Platform, ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { getGroundColor, SkyScene } from '@/components/sky';
 import { Card, EmptyState, StatRow, Text } from '@/components/ui';
 import { OutlookRow } from '@/components/subject/OutlookRow';
 import { useLayout } from '@/hooks/useLayout';
@@ -15,11 +17,12 @@ import type { TimetableEntryWithSubject } from '@/types';
 import { ClassList } from './components/ClassList';
 import { DaySummary } from './components/DaySummary';
 import { NextClassAnswer } from './components/NextClassAnswer';
-import { SkyHeader } from './components/SkyHeader';
+import { getSkyHeight, SkyHeader, TYPICAL_CONTENT } from './components/SkyHeader';
 import { describeDay, getHeadline, getSkyMode, getSunPosition, type Headline } from './dayHeadline';
 import { useTodayData } from './hooks/useTodayData';
 import { useCollegeHours } from '@/hooks/useCollegeHours';
 import { useSheetItem } from '@/hooks/useSheetItem';
+import { useTopInset } from '@/hooks/useTopInset';
 import { useUpcomingDay } from '@/hooks/useUpcomingDay';
 import { ClassSheet } from '@/features/timetable/components/ClassSheet';
 import type { ScheduledClass } from '@/features/timetable/daySchedule';
@@ -30,9 +33,13 @@ const NARROW = 370;
 const NO_VALUE = '–';
 
 export default function HomeScreen() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { isWide, width } = useLayout();
   const { fontScale } = useWindowDimensions();
+  const topInset = useTopInset();
+  const isFocused = useIsFocused();
+  const [headerHeight, setHeaderHeight] = useState(TYPICAL_CONTENT);
+  const [isSkyCovered, setSkyCovered] = useState(false);
   const router = useRouter();
   const now = useCurrentMinute();
   const today = toDateString(now);
@@ -122,20 +129,30 @@ export default function HomeScreen() {
   // Three dashes say nothing to someone who has just started.
   const summary = stats.some(({ value }) => value !== NO_VALUE) ? <StatRow stats={stats} /> : null;
 
-  return (
-    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[styles.scroll, summary || isWide ? null : styles.scrollToEdge]}>
+  const mode = getSkyMode(now);
+  const sun = getSunPosition(todayClasses, now);
+  const isDimmed = isDark && mode !== 'night';
+  const skyHeight = getSkyHeight(isWide, headerHeight);
+  const picture = <SkyScene mode={mode} width={width} height={skyHeight} sun={sun?.sun} stops={sun?.stops} dimmed={isDimmed} />;
+  // Only renders again when the sheet passes the clock, not while it moves.
+  const watchSheet = ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => setSkyCovered(nativeEvent.contentOffset.y > skyHeight - OVERLAP - topInset / 2);
+
+  const page = (
+    <ScrollView onScroll={isWide ? undefined : watchSheet} scrollEventThrottle={32} contentContainerStyle={[styles.scroll, isWide ? styles.wideScroll : null]}>
       <SkyHeader
-        mode={getSkyMode(now)}
+        mode={mode}
         headline={headline}
         date={format(now, width / fontScale < NARROW ? 'EEE d MMM' : 'EEEE d MMMM')}
-        sun={getSunPosition(todayClasses, now)}
+        height={skyHeight}
+        picture={isWide ? picture : null}
+        onMeasure={setHeaderHeight}
         profile={{ name: profile?.name, avatarUri: profile?.avatarUri }}
         onOpenMenu={openDrawer}
         onAdd={() => router.push('/create')}
       />
-      <View style={isWide ? styles.wideBody : styles.body}>
+      <View style={isWide ? styles.wideBody : [styles.body, summary ? styles.bodyEnd : null, { backgroundColor: colors.bg }]}>
         <View style={isWide ? styles.wideColumn : styles.fill}>
-          {isWide ? <Card padding={spacing['2xl']} style={styles.plan}>{setup ?? dayPlan}</Card> : <View style={[styles.sheet, styles.plan, summary ? null : styles.fill, { backgroundColor: colors.bg }]}>{setup ?? dayPlan}</View>}
+          {isWide ? <Card padding={spacing['2xl']} style={styles.plan}>{setup ?? dayPlan}</Card> : <View style={[styles.sheet, styles.plan, summary ? null : styles.fill]}>{setup ?? dayPlan}</View>}
           {isWide || !summary ? null : <View style={styles.summary}>{summary}</View>}
         </View>
         {isWide ? (
@@ -163,9 +180,24 @@ export default function HomeScreen() {
             {summary}
           </View>
         ) : null}
+        {isWide || !BOUNCES ? null : <View style={[styles.belowPage, { backgroundColor: colors.bg }]} />}
       </View>
       <ClassSheet item={classSheet.item} today={today} visible={classSheet.isOpen} onClose={classSheet.close} />
     </ScrollView>
+  );
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.bg }]}>
+      {isWide ? null : (
+        // Stays in place while the page moves up over it.
+        <View style={styles.picture} pointerEvents="none">
+          <View style={{ height: skyHeight }}>{picture}</View>
+          {BOUNCES ? <View style={[styles.ground, { backgroundColor: getGroundColor(mode, isDimmed) }]} /> : null}
+        </View>
+      )}
+      {page}
+      {isSkyCovered && isFocused && !isWide && !isDark ? <StatusBar style="dark" /> : null}
+    </View>
   );
 }
 
@@ -187,14 +219,23 @@ function DayClasses({ title, children }: { title: string; children: React.ReactN
 
 /** How far the white sheet rises over the hills. */
 const OVERLAP = 22;
+/** iPhones let a page be pulled past its ends, which shows what is behind it. */
+const BOUNCES = Platform.OS === 'ios';
+const PULL_ROOM = 400;
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, paddingBottom: spacing['3xl'] },
-  body: { flexGrow: 1, marginTop: -OVERLAP },
+  screen: { flex: 1 },
+  picture: { position: 'absolute', top: 0, left: 0, right: 0 },
+  ground: { height: PULL_ROOM },
+  scroll: { flexGrow: 1 },
+  wideScroll: { paddingBottom: spacing['3xl'] },
+  /** The sheet that rises over the picture. */
+  body: { flexGrow: 1, marginTop: -OVERLAP, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderCurve: 'continuous' },
+  /** Without anything after the day, the sheet runs down to the bottom bar. */
+  bodyEnd: { paddingBottom: spacing['3xl'] },
+  belowPage: { position: 'absolute', top: '100%', left: 0, right: 0, height: PULL_ROOM },
   fill: { flexGrow: 1 },
-  /** The sheet runs down to the bottom bar when nothing follows it. */
-  scrollToEdge: { paddingBottom: 0 },
-  sheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderCurve: 'continuous', paddingHorizontal: layout.gutter, paddingTop: 22, paddingBottom: spacing.sm },
+  sheet: { paddingHorizontal: layout.gutter, paddingTop: 22, paddingBottom: spacing.sm },
   plan: { gap: spacing.md },
   summary: { gap: spacing['2xl'], paddingHorizontal: layout.cardGutter, paddingTop: spacing.lg },
   divider: { height: StyleSheet.hairlineWidth, marginHorizontal: spacing.lg },
