@@ -33,7 +33,7 @@ export function AssistantSettingsScreen() {
   };
 
   return (
-    <Screen title="AI assistant" contentStyle={styles.cards}>
+    <Screen title="AI Settings" contentStyle={styles.cards}>
       <Section title="Who answers" footnote="The first one is asked. If it's busy or can't answer, the next one is asked.">
         <RowGroup>
           {choices.map(({ id }, index) => (

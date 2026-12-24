@@ -351,7 +351,7 @@ In the Android and iOS app, turn on *Class reminders* and the *Weekly digest* in
 
 ### Add your AI
 
-Open **Settings → AI assistant** and tap a provider:
+Open **Settings → AI Settings** and tap a provider:
 
 | Answers | What you need | What it costs |
 | :--- | :--- | :--- |
@@ -419,7 +419,7 @@ The clock at the top opens your last 50 chats. Tap one to continue it, or delete
 | Accent colour | Settings | The colour of buttons and links |
 | Week starts on | Settings | Monday or Sunday |
 | Layout | Settings (web, on a laptop) | Desktop layout, or the phone view |
-| AI assistant | Settings | Your keys, your computer and the order in which they are asked |
+| AI Settings | Settings | Your keys, your computer and the order in which they are asked |
 | Class reminders, weekly digest | Settings (Android, iOS) | When to remind you |
 | Vibration | Settings (Android, iOS) | A small tap when you press things |
 | App lock | Settings (Android, iOS) | Face, fingerprint or passcode to open the app |
@@ -467,7 +467,7 @@ Read the full **[Privacy Policy](PRIVACY_POLICY.md)** for details.
 The message says why:
 
 - **Very busy:** the provider is overloaded. Try again in a minute, or add a second provider that can take over.
-- **Didn't accept your key:** copy the whole key again under **Settings → AI assistant**.
+- **Didn't accept your key:** copy the whole key again under **Settings → AI Settings**.
 - **No credit left:** add credit on the provider's billing page. A subscription to the Claude or ChatGPT app does not count.
 - **Your computer can't be reached:** check that it is awake, that Ollama is running with `OLLAMA_HOST=0.0.0.0:11434`, and that both devices use the same Wi-Fi.
 </details>

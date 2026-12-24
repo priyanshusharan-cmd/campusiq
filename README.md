@@ -214,7 +214,7 @@ GPA calculations use the configured grading scheme and reviewed data. **Projecti
 
 ## 🤖 Bring your own AI
 
-Add any of these under **Settings → AI assistant** and put them in the order you like. If the first one is busy or can't answer, the next one is asked.
+Add any of these under **Settings → AI Settings** and put them in the order you like. If the first one is busy or can't answer, the next one is asked.
 
 | Answers | What you need | What it costs |
 | :--- | :--- | :--- |
@@ -265,7 +265,7 @@ Native builds need the usual platform toolchain and device/simulator setup. Nati
 
 ### 3 · Configure optional AI
 
-Open **Settings → AI assistant**, choose a provider, add your key and tap **Save and test**.
+Open **Settings → AI Settings**, choose a provider, add your key and tap **Save and test**.
 
 For Gemma on your own computer:
 

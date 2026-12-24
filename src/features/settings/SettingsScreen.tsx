@@ -16,7 +16,7 @@ export function SettingsScreen() {
     <Screen title="Settings" contentStyle={{ gap: spacing.lg }}>
       <AppearanceCard />
       <RowGroup>
-        <ListRow icon="chatbubble-ellipses-outline" title="AI assistant" value={ready.length > 0 ? PROVIDERS[ready[0]].name : 'Not set up'} onPress={() => router.push('/settings/assistant')} />
+        <ListRow icon="chatbubble-ellipses-outline" title="AI Settings" value={ready.length > 0 ? PROVIDERS[ready[0]].name : 'Not set up'} onPress={() => router.push('/settings/assistant')} />
       </RowGroup>
       <DeviceCards />
       <DataCard />

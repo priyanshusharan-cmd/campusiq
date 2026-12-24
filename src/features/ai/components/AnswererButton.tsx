@@ -41,7 +41,7 @@ export function AnswererButton({ choices, setChoices, isSetUp, ready }: ReturnTy
         title="Who answers first?"
         footer={
           <Button
-            label={options.length > 0 ? 'Keys and order' : 'Add an AI key'}
+            label={options.length > 0 ? 'AI Settings' : 'Add an AI key'}
             variant="secondary"
             block
             onPress={() => {

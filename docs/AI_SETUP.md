@@ -4,7 +4,7 @@ CampusIQ has no AI of its own and no server. You add your own key, or connect a 
 
 ## Choose who answers
 
-Open **Settings → AI assistant**. The list shows who is asked, from first to last. Use the arrows to change the order. If the first one is busy or can't answer, the next one is asked.
+Open **Settings → AI Settings**. The list shows who is asked, from first to last. Use the arrows to change the order. If the first one is busy or can't answer, the next one is asked.
 
 | Answers | What you need | What it costs |
 | :--- | :--- | :--- |
