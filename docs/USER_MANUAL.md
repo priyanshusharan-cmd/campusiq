@@ -278,7 +278,7 @@ The screen adds everything up for you. If new rules don't fit marks you already 
 
 ### This semester
 
-**Grades** opens with your **expected SGPA** and says what it is based on. Each subject shows where you are heading out of 100, and what the final exam could still add.
+**Grades** opens with your **expected SGPA** and says what it is based on. Each subject shows where you are heading out of 100, and what the final exam could still add. On its bar, yellow is the marks you are expected to get, the circle is where you are heading, blue is what you can still gain and grey is the marks already lost.
 
 Tap a subject and type the marks you have. **Analytics** at the top compares all your marks. Dragging a slider instead tries out a mark you are aiming for.
 

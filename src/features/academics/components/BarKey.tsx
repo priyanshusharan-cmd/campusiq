@@ -2,33 +2,25 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { spacing, useTheme } from '@/theme';
+import { getBarKey } from '../barKey';
 import type { SubjectNeeds } from '../subjectNeeds';
 import { BarMarker, getGainColor } from './RangeBar';
 
-/** What the circle and the blue on the bars stand for. Leaves out what no bar shows. */
+/** What the circle and the colours on the bars stand for. */
 export function BarKey({ needs }: { needs: readonly SubjectNeeds[] }) {
   const { colors } = useTheme();
-  const hasMarker = needs.some(({ expected }) => expected !== null);
-  const hasGain = needs.some(({ open }) => open > 0);
+  const swatches = { expected: colors.sun, gain: getGainColor(colors), lost: colors.track };
 
   return (
     <View style={styles.key}>
-      {hasMarker ? (
-        <View style={styles.item}>
-          <BarMarker />
+      {getBarKey(needs).map(({ part, label }) => (
+        <View key={part} style={styles.item}>
+          {part === 'marker' ? <BarMarker /> : <View style={[styles.swatch, { backgroundColor: swatches[part] }]} />}
           <Text variant="small" tone="secondary">
-            {hasGain ? 'Heading For' : 'Your Total'}
+            {label}
           </Text>
         </View>
-      ) : null}
-      {hasGain ? (
-        <View style={styles.item}>
-          <View style={[styles.swatch, { backgroundColor: getGainColor(colors) }]} />
-          <Text variant="small" tone="secondary">
-            Still to Gain
-          </Text>
-        </View>
-      ) : null}
+      ))}
     </View>
   );
 }
