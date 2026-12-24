@@ -37,7 +37,7 @@
 - **Your choice of AI:** Gemma, Claude, ChatGPT or your own computer, in the order you set, with past chats kept on your device
 - **Backups you can restore,** and one quiet copy a day on your phone
 - **Corrected numbers:** one-off extra classes no longer count every week, and the expected SGPA no longer assumes full marks
-- **Simpler screens:** tap a class to mark it, tap it again to undo, and tap the selected day to mark the whole day
+- **Simpler screens:** tap a class to mark it, tap the same mark again to undo, and tap the selected day to mark the whole day
 - Assignments and exam dates are gone. Old exam days become holidays, and saved items stay in your backups
 
 📘 **New here?** Start with the [user manual](https://github.com/priyanshusharan-cmd/campusiq/blob/main/docs/USER_MANUAL.md). 🐞 Found a bug? [Open an issue](https://github.com/priyanshusharan-cmd/campusiq/issues).
