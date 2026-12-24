@@ -36,7 +36,7 @@ export const describeRecords = ({ subjects, timetable, attendance }: Pick<Record
   joinWithAnd([countOf(subjects.length, 'subject'), countOf(timetable.length, 'class', 'classes'), countOf(attendance.length, 'attendance mark')]);
 
 function confirmRestore(backup: Backup, current: SavedData): Promise<boolean> {
-  const from = backup.exportedOn ? `The backup of ${formatDate(backup.exportedOn)}` : 'The backup';
+  const from = backup.exportedOn ? `The backup from ${formatDate(backup.exportedOn).replace(/^(Today|Yesterday)$/, (day) => day.toLowerCase())}` : 'The backup';
   const hasData = hasRecords(current);
   return confirmAction({
     title: hasData ? 'Replace everything with this backup?' : 'Restore this backup?',

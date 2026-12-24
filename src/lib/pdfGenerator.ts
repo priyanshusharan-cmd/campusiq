@@ -1,7 +1,7 @@
 /** Printable reports: one document style for every PDF the app makes. */
 
 import { format } from 'date-fns';
-import * as Print from '@/platform/print';
+import { printToNamedFile } from '@/platform/print';
 import * as Sharing from '@/platform/sharing';
 import { lightColors as colors } from '@/theme/colors';
 
@@ -91,6 +91,7 @@ ${sections.map(renderSection).join('\n')}
 /** Opens the share sheet with the PDF, or the print dialog on the web. */
 export async function shareReport(report: Report): Promise<void> {
   if (!(await Sharing.isAvailableAsync())) throw new Error('This device cannot share files.');
-  const { uri } = await Print.printToFileAsync({ html: renderReport(report, new Date()) });
+  const now = new Date();
+  const uri = await printToNamedFile({ html: renderReport(report, now), name: `CampusIQ_Report_${format(now, 'yyyy-MM-dd')}` });
   await Sharing.shareAsync(uri, { UTI: '.pdf', mimeType: 'application/pdf', dialogTitle: `CampusIQ ${report.title}` });
 }

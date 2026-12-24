@@ -33,7 +33,7 @@ export function Select<Value extends string>({ placeholder, value, options, onCh
     <FieldFrame {...frame}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${frame.label}, ${selected?.label ?? placeholder}`}
+        accessibilityLabel={`${frame.label}${frame.required ? ', required' : ''}, ${selected?.label ?? placeholder}`}
         accessibilityHint="Opens a list of choices"
         aria-expanded={open}
         onPress={() => {

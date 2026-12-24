@@ -30,6 +30,7 @@ export function PassMarkForm({ passMark, scale, onChange, showProblems }: PassMa
         <IconButton icon="remove" label="Lower the pass mark" variant="filled" disabled={current <= 0} onPress={() => onChange(current - 1)} style={styles.button} />
         <NumberField
           label="Marks needed to pass"
+          required
           suffix="of 100"
           value={passMark}
           onChange={onChange}

@@ -31,7 +31,7 @@ export function TextInput({ label, required, hint, error, suffix, iconRight, ico
       <View style={[fieldStyles.box, multiline ? styles.multilineBox : null, { backgroundColor: colors.surface, borderColor }]}>
         <NativeTextInput
           ref={ref}
-          accessibilityLabel={label}
+          accessibilityLabel={required ? `${label}, required` : label}
           aria-invalid={error ? true : undefined}
           maxFontSizeMultiplier={maxFontScale}
           placeholderTextColor={colors.textTertiary}

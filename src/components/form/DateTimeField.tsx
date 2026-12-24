@@ -24,7 +24,7 @@ export function DateTimeField({ mode, label, value, onChange, min, max, isNarrow
     <FieldFrame label={label} {...frame}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}, ${value ? toShown(mode, value) : 'not set'}`}
+        accessibilityLabel={`${label}${frame.required ? ', required' : ''}, ${value ? toShown(mode, value) : 'not set'}`}
         onPress={() => {
           Keyboard.dismiss();
           setOpen(true);

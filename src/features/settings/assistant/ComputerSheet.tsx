@@ -55,6 +55,7 @@ export function ComputerSheet({ visible, onClose, enabled, onChangeEnabled }: Co
     >
       <TextInput
         label="Wi-Fi address"
+        required
         placeholder="Enter IP address, such as 192.168.1.52"
         value={draft}
         onChangeText={(text) => {

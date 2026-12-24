@@ -72,6 +72,7 @@ export function KeySheet({ provider, visible, onClose, hasKey, enabled, onChange
       <Button label="Get a key" icon="open-outline" variant="secondary" size="sm" onPress={() => void Linking.openURL(page)} />
       <TextInput
         label={hasKey ? 'New API key' : 'API key'}
+        required={!hasKey}
         placeholder={`Enter your ${name} API key`}
         value={draft}
         onChangeText={(text) => {

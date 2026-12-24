@@ -5,6 +5,7 @@ import { radius, spacing } from '@/theme';
 
 export interface FieldFrameProps {
   label: string;
+  /** Shows a red asterisk. For fields that can't be left empty. */
   required?: boolean;
   /** Help shown under the field until there is an error. */
   hint?: string;
@@ -21,7 +22,7 @@ export function FieldFrame({ label, required, hint, error, style, children }: Fi
     <View style={[styles.frame, style]}>
       <Text variant="smallSemiBold">
         {label}
-        {required ? <Text variant="small" tone="secondary">{' (required)'}</Text> : null}
+        {required ? <Text variant="smallSemiBold" tone="danger" accessibilityLabel="required">{' *'}</Text> : null}
       </Text>
       {children}
       {note ? (

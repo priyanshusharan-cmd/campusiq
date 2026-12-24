@@ -6,7 +6,7 @@ const printed = [];
 const shared = [];
 let canShare = true;
 const load = createLoader({
-  '@/platform/print': { printToFileAsync: async ({ html }) => { printed.push(html); return { uri: 'file://report.pdf' }; } },
+  '@/platform/print': { printToNamedFile: async ({ html, name }) => { printed.push(html); return `file://${name.replace(/\d{4}-\d{2}-\d{2}$/, 'today')}.pdf`; } },
   '@/platform/sharing': { isAvailableAsync: async () => canShare, shareAsync: async (uri, options) => { shared.push({ uri, ...options }); } },
 });
 const { renderReport, shareReport } = load('src/lib/pdfGenerator.ts');
@@ -75,7 +75,7 @@ test('sharing prints one PDF, and fails loudly where files cannot be shared', as
   const report = buildPerformanceReport(performance());
   await shareReport(report);
   assert.equal(printed.length, 1);
-  assert.deepEqual(shared, [{ uri: 'file://report.pdf', UTI: '.pdf', mimeType: 'application/pdf', dialogTitle: 'CampusIQ Performance report' }]);
+  assert.deepEqual(shared, [{ uri: 'file://CampusIQ_Report_today.pdf', UTI: '.pdf', mimeType: 'application/pdf', dialogTitle: 'CampusIQ Performance report' }]);
   canShare = false;
   await assert.rejects(shareReport(report), /cannot share/);
 });
