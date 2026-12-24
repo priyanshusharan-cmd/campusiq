@@ -71,19 +71,19 @@ export function describeClassState({ status, moment, attendance }: ScheduledClas
 }
 
 /** The same in two or three words, to follow the room. */
-function describeBriefly({ status, moment, attendance }: ScheduledClass, isToday: boolean): string {
+function describeBriefly({ status, moment, attendance }: ScheduledClass): string {
   if (status) return statusLooks[status].label;
-  if (moment === 'past') return isToday ? 'Not Marked' : 'Counted as Attended';
+  if (moment === 'past') return 'Not Marked';
   return attendance ? describeOutlookBriefly(attendance) : '';
 }
 
 const isOnTheHour = ({ startTime, endTime }: TimetableEntry): boolean => [startTime, endTime].every((time) => timeToMinutes(time) % 60 === 0);
 
 /** The one line under a class: "Room 202, Can Miss 3". Says the time too when the hours beside it are not exact. */
-export function describeClassNote(item: ScheduledClass, isToday: boolean): string {
+export function describeClassNote(item: ScheduledClass): string {
   const { entry } = item;
   const time = isOnTheHour(entry) ? '' : formatShortTimeRange(entry);
   const type = entry.type === 'lab' && !/lab/i.test(entry.room) ? 'lab' : '';
-  const note = [time, entry.room.trim(), type, describeBriefly(item, isToday)].filter(Boolean).join(', ');
+  const note = [time, entry.room.trim(), type, describeBriefly(item)].filter(Boolean).join(', ');
   return note.charAt(0).toUpperCase() + note.slice(1);
 }

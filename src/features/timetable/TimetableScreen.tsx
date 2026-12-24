@@ -23,7 +23,7 @@ import { useSchedule } from './hooks/useSchedule';
 import { useSelectedDate } from './hooks/useSelectedDate';
 import { useSheetItem } from '@/hooks/useSheetItem';
 import { useTimetableFile } from './hooks/useTimetableFile';
-import { formatWeek, getWeekDates, hideFreeWeekend, shiftDate } from './weekDates';
+import { formatMonths, getWeekDates, hideFreeWeekend, shiftDate } from './weekDates';
 
 /** The student's classes by day, week or month. */
 export default function TimetableScreen() {
@@ -70,7 +70,7 @@ export default function TimetableScreen() {
     <TimetableFrame actions={<AddMenu onAddClass={addClass} />}>
       <View style={isWide ? null : styles.inset}>
         <ViewBar view={view} onChange={setView} onPreviousWeek={() => selectDate(shiftDate(date, -7))} onNextWeek={() => selectDate(shiftDate(date, 7))} />
-        {view !== 'month' && !weekDates.includes(today) ? <OtherWeekNotice week={formatWeek(weekDates, today)} onToday={() => selectDate(today)} /> : null}
+        {view !== 'month' && !weekDates.includes(today) ? <OtherWeekNotice month={formatMonths(view === 'day' ? [date] : weekDates, today)} onToday={() => selectDate(today)} /> : null}
       </View>
       {view === 'day' ? (
         <DayView

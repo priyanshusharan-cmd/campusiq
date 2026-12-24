@@ -193,6 +193,8 @@ Open a subject and tap **Edit**. Deleting a subject lists everything that goes w
 - **Week** shows all your days side by side.
 - **Month** shows what you attended and missed. Tap a day to mark all its classes at once.
 
+Move with the arrows. In another week or month, tap **Today** to come back.
+
 ### Adding a class
 
 Tap **+**, then **Add a Class**, and choose:

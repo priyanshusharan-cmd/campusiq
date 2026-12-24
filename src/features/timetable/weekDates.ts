@@ -12,13 +12,12 @@ export function getWeekDates(date: string, weekStartsOn: WeekStart): string[] {
 
 export const shiftDate = (date: string, days: number): string => toDateString(addDays(parseISO(date), days));
 
-/** "21 – 27 Dec", or "28 Dec – 3 Jan" across two months. Adds the year when it is not this one. */
-export function formatWeek(dates: readonly string[], today: string): string {
-  const first = dates[0];
+/** "November", or "November – December" when the dates are in both. Adds the year when it is not this one. */
+export function formatMonths(dates: readonly string[], today: string): string {
   const last = dates[dates.length - 1];
-  const sameMonth = first.slice(0, 7) === last.slice(0, 7);
-  const sameYear = last.slice(0, 4) === today.slice(0, 4);
-  return `${format(parseISO(first), sameMonth ? 'd' : 'd MMM')} – ${format(parseISO(last), sameYear ? 'd MMM' : 'd MMM yyyy')}`;
+  const [from, to] = [dates[0], last].map((date) => format(parseISO(date), 'MMMM'));
+  const months = from === to ? to : `${from} – ${to}`;
+  return last.slice(0, 4) === today.slice(0, 4) ? months : `${months} ${last.slice(0, 4)}`;
 }
 
 const isWeekend = (date: string): boolean => [0, 6].includes(parseISO(date).getDay());

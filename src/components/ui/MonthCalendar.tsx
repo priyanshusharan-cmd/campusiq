@@ -1,10 +1,11 @@
-import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameMonth, isSameYear, startOfMonth, startOfWeek } from 'date-fns';
+import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameMonth, startOfMonth, startOfWeek } from 'date-fns';
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { spacing, useTheme } from '@/theme';
 import { type DayMark, getDayDisc, legendLabels, statusLooks } from './attendanceStatus';
 import { IconButton } from './IconButton';
 import { Text } from './Text';
+import { TodayLink } from './TodayLink';
 
 interface MonthCalendarProps {
   /** Status for a date such as "2026-12-22", or undefined when nothing happened. */
@@ -35,8 +36,9 @@ export function MonthCalendar({ getStatus, onPressDay, weekStartsOn, initialMont
     <View>
       <View style={styles.header}>
         <Text variant="h3" accessibilityLiveRegion="polite" style={styles.month}>
-          {format(month, isSameYear(month, now) ? 'MMMM' : 'MMMM yyyy')}
+          {format(month, 'MMMM yyyy')}
         </Text>
+        {isSameMonth(month, now) ? null : <TodayLink onPress={() => setMonth(startOfMonth(now))} />}
         <IconButton icon="chevron-back" label="Previous Month" color={colors.textSecondary} onPress={() => setMonth((current) => addMonths(current, -1))} />
         <IconButton icon="chevron-forward" label="Next Month" color={colors.textSecondary} onPress={() => setMonth((current) => addMonths(current, 1))} style={styles.next} />
       </View>

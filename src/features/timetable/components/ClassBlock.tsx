@@ -68,7 +68,7 @@ export function ClassBlock({ item, isToday, height, isNarrow, onPress }: ClassBl
         </Text>
         {hasNote ? (
           <Text variant="small" color={text} numberOfLines={1}>
-            {describeClassNote(item, isToday)}
+            {describeClassNote(item)}
           </Text>
         ) : null}
       </View>

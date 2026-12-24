@@ -1,26 +1,26 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, Text } from '@/components/ui';
+import { Text, TodayLink } from '@/components/ui';
 
 interface OtherWeekNoticeProps {
-  /** The week in words, such as "28 Dec – 3 Jan". */
-  week: string;
+  /** The month in words, such as "November". */
+  month: string;
   onToday: () => void;
 }
 
-/** Says which week is showing when it is not this one, with the way back. */
-export function OtherWeekNotice({ week, onToday }: OtherWeekNoticeProps) {
+/** Says which month is showing when it is not this week, with the way back. The days below have the dates. */
+export function OtherWeekNotice({ month, onToday }: OtherWeekNoticeProps) {
   return (
     <View style={styles.row}>
-      <Text variant="h3" heading accessibilityLiveRegion="polite" style={styles.week}>
-        {week}
+      <Text variant="h3" heading accessibilityLiveRegion="polite" style={styles.month}>
+        {month}
       </Text>
-      <Button label="Back to Today" variant="secondary" size="sm" onPress={onToday} />
+      <TodayLink onPress={onToday} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
-  week: { flex: 1 },
+  month: { flex: 1 },
 });

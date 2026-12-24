@@ -65,8 +65,9 @@ test('daylight is dark at night, low at dusk and full at midday', () => {
 test('a week starts on the day chosen in settings', () => {
   assert.equal(week.getWeekDates(TODAY, 0)[0], '2026-12-21');
   assert.equal(week.getWeekDates(TODAY, 1)[0], '2026-12-20');
-  assert.equal(week.formatWeek(week.getWeekDates(TODAY, 0), TODAY), '21 – 27 Dec');
-  assert.equal(week.formatWeek(week.getWeekDates('2026-12-30', 0), TODAY), '28 Dec – 3 Jan 2027');
+  assert.equal(week.formatMonths(week.getWeekDates(TODAY, 0), TODAY), 'December');
+  assert.equal(week.formatMonths(week.getWeekDates('2026-12-30', 0), TODAY), 'December – January 2027');
+  assert.equal(week.formatMonths(['2026-11-19'], TODAY), 'November');
 });
 
 test('the week leaves out a weekend day with nothing on it', () => {
@@ -113,7 +114,7 @@ test('an overnight college stays on the same day until it closes', () => {
 });
 
 test('the note joins the room and the outlook, and gives odd times in full', () => {
-  const note = (date, changes) => getDay(date, changes).classes.map((item) => schedule.describeClassNote(item, date === TODAY));
+  const note = (date, changes) => getDay(date, changes).classes.map((item) => schedule.describeClassNote(item));
   assert.deepEqual(note(TODAY, { entries: [entry('a', '09:00', '10:00', { room: 'Room 201' }), entry('c', '11:10', '12:00', { room: 'Room 202' })] }), ['Room 201, Not Marked', '11:10 – 12:00, Room 202, Can Miss 2']);
   assert.deepEqual(note('2026-12-29', { entries: [entry('a', '09:00', '10:00', { type: 'lab' })] }), ['Lab, Can Miss 2']);
 });
