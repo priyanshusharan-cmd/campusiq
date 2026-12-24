@@ -12,8 +12,8 @@ import { ClassSheet } from './components/ClassSheet';
 import { DayMenu } from './components/DayMenu';
 import { DayView } from './components/DayView';
 import { FreeTimeMenu, type FreeTime } from './components/FreeTimeMenu';
+import { MonthRow } from './components/MonthRow';
 import { MonthView } from './components/MonthView';
-import { OtherWeekNotice } from './components/OtherWeekNotice';
 import { TimetableFrame } from './components/TimetableFrame';
 import { ViewBar, type TimetableView } from './components/ViewBar';
 import { WeekGrid } from './components/WeekGrid';
@@ -44,6 +44,7 @@ export default function TimetableScreen() {
   const { importTimetable } = useTimetableFile();
 
   const weekDates = getWeekDates(date, weekStartsOn);
+  const shownDates = view === 'day' ? [date] : weekDates;
   const days = hideFreeWeekend(weekDates.map(getDay), date);
 
   const addClass = () => router.push({ pathname: '/create-class', params: { initialDay: format(parseISO(date), 'EEEE'), date } });
@@ -70,7 +71,7 @@ export default function TimetableScreen() {
     <TimetableFrame actions={<AddMenu onAddClass={addClass} />}>
       <View style={isWide ? null : styles.inset}>
         <ViewBar view={view} onChange={setView} onPreviousWeek={() => selectDate(shiftDate(date, -7))} onNextWeek={() => selectDate(shiftDate(date, 7))} />
-        {view !== 'month' && !weekDates.includes(today) ? <OtherWeekNotice month={formatMonths(view === 'day' ? [date] : weekDates, today)} onToday={() => selectDate(today)} /> : null}
+        {view === 'month' ? null : <MonthRow month={formatMonths(shownDates, today)} onToday={shownDates.includes(today) ? undefined : () => selectDate(today)} />}
       </View>
       {view === 'day' ? (
         <DayView

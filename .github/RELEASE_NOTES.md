@@ -39,7 +39,7 @@
 - **Corrected numbers:** one-off extra classes no longer count every week, and the expected SGPA no longer assumes full marks
 - **Smarter help without AI:** ask "Can I skip tomorrow?", "When is my next lab?" or "What do I need for an A?" with no internet and no key. It understands follow-ups and small spelling mistakes
 - **Mark by writing:** "I missed CN today" or "Friday is a holiday", which you check before it is saved
-- **Timetable:** other weeks show their month, and one tap on **Today** brings you back
+- **Timetable:** the month is always shown, and one tap on **Today** brings you back
 - **New license:** the code stays public to read, with all rights reserved. Code up to commit 12c4999 stays under the MIT License
 - **Simpler screens:** tap a class to mark it, tap the same mark again to undo, and tap the selected day to mark the whole day
 - Assignments and exam dates are gone. Old exam days become holidays, and saved items stay in your backups

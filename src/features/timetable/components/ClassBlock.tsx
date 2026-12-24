@@ -48,7 +48,6 @@ export function ClassBlock({ item, isToday, height, isNarrow, onPress }: ClassBl
   const isSettled = status !== undefined || moment === 'past';
   const weather = isSettled || !attendance ? null : getWeather(attendance);
   const { background, text } = getTint(colors, isSettled ? null : (weather ?? 'unknown'), isWide);
-  const waitsForMark = !status && moment === 'past' && isToday;
   const room = height / Math.min(Math.max(fontScale, 1), maxFontScale);
   const hasNote = room >= ROOM_FOR_NOTE;
   const showsTrailing = hasNote && !isNarrow;
@@ -72,7 +71,7 @@ export function ClassBlock({ item, isToday, height, isNarrow, onPress }: ClassBl
           </Text>
         ) : null}
       </View>
-      {showsTrailing && isSettled && !waitsForMark ? <Icon name={statusLooks[status ?? 'assumed'].icon} size={24} color={text} /> : null}
+      {showsTrailing && status ? <Icon name={statusLooks[status].icon} size={24} color={text} /> : null}
       {showsWeather && weather ? <WeatherIcon weather={weather} size={34} /> : null}
     </Pressable>
   );
