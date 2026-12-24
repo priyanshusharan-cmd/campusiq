@@ -143,7 +143,7 @@ export default function HomeScreen() {
   const followPage = Animated.event([{ nativeEvent: { contentOffset: { y: scrolled } } }], { useNativeDriver: !IS_WEB, listener: watchSheet });
 
   const page = (
-    <Animated.ScrollView onScroll={isWide ? undefined : followPage} scrollEventThrottle={1} contentContainerStyle={[styles.scroll, isWide ? styles.wideScroll : null]}>
+    <Animated.ScrollView onScroll={isWide ? undefined : followPage} scrollEventThrottle={1} showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scroll, isWide ? styles.wideScroll : null]}>
       <Animated.View style={isWide ? null : pinned}>
         <SkyHeader
           mode={mode}
