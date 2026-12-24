@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/priyanshusharan-cmd/campusiq/main/assets/readme/hero.svg?v=2" alt="CampusIQ" width="100%" />
+<img src="https://raw.githubusercontent.com/priyanshusharan-cmd/campusiq/main/assets/readme/hero.svg?v=3" alt="CampusIQ" width="100%" />
 
 **Your semester. Your schedule. Your next move.**
 🥉 3rd place, Hacktoberfest 2026
