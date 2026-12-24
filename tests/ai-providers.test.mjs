@@ -16,7 +16,7 @@ function setUp({ order = ['google', 'claude', 'openai', 'computer'], keys = KEYS
     '@/platform/aiKeys': { getApiKey: async (id) => keys[id] ?? '' },
     '@/stores/useSettingsStore': { useSettingsStore: { getState: () => settings } },
     './contextBuilder': { buildAcademicContext: () => ({ subjects: ['saved-subject'] }) },
-    './localAssistant': { askLocalAssistant: async () => ({ reply: 'From saved data' }) },
+    '../offline/askOffline': { askOffline: () => ({ reply: 'From saved data', isUnderstood: true }) },
     './retryPauses': { RETRY_PAUSES: [0, 0, 0, 0, 0, 0], TRIES_BEFORE_NEXT: 3 },
   });
   return { ask: load('src/features/ai/services/aiService.ts').askCampusIQAI, requests };
@@ -94,7 +94,7 @@ test('a limit on one Gemma model still leaves the other', async () => {
 
 test('without any AI, simple questions are answered from the saved data and photos are not', async () => {
   const { ask, requests } = setUp({ order: ['google'], keys: {}, reply: () => assert.fail('nothing may be sent') });
-  assert.deepEqual(await ask('How many classes can I skip?', undefined, () => {}), { reply: 'From saved data', provider: 'calculations', isFallback: true, notice: 'Open questions need AI. Add a key in Settings.' });
+  assert.deepEqual(await ask('How many classes can I skip?', undefined, () => {}), { reply: 'From saved data', provider: 'calculations', isFallback: true, notice: undefined });
   await assert.rejects(ask('Read this', image, () => {}), /Your photo wasn't read/);
   assert.equal(requests.length, 0);
 });

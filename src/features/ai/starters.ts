@@ -1,7 +1,7 @@
 import type { IconName } from '@/components/ui';
 
 /** Questions the app can also answer without a model. */
-export const STARTER_QUESTIONS: readonly string[] = ['How many classes can I skip?', 'What classes do I have tomorrow?', 'What do I need for an 8.5 SGPA?', 'Can I reach a 9 CGPA?'];
+export const STARTER_QUESTIONS: readonly string[] = ['How many classes can I skip?', 'Can I skip tomorrow?', 'What do I need for an 8.5 SGPA?', 'Can I reach a 9 CGPA?'];
 
 interface PhotoTask {
   /** On the button that starts it. */

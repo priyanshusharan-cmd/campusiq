@@ -42,7 +42,7 @@ function client(preferences, fetchImpl, key = 'test-google-key') {
   const { askCampusIQAI } = createLoader({
     'expo/fetch': { fetch: async (url, options) => asStream(url, await fetchImpl(url, options)) },
     './contextBuilder': { buildAcademicContext: () => ({ subjects: [] }) },
-    './localAssistant': { askLocalAssistant: async () => ({ reply: 'Offline calculations' }) },
+    '../offline/askOffline': { askOffline: () => ({ reply: 'Offline calculations', isUnderstood: false }) },
     '@/stores/useSettingsStore': { useSettingsStore: { getState: () => state } },
     '@/platform/aiKeys': { getApiKey: async () => key },
     './retryPauses': { RETRY_PAUSES: [0, 0, 0, 0, 0, 0], TRIES_BEFORE_NEXT: 3 },

@@ -10,7 +10,7 @@ import { PROVIDERS } from '../providers/catalog';
 
 type Answerer = AiProviderId | 'none';
 
-const WITHOUT_AI = { value: 'none' as const, label: 'Without AI', description: 'Simple answers from your saved data' };
+const WITHOUT_AI = { value: 'none' as const, label: 'Without AI', description: 'Classes, attendance and grades, from your saved data' };
 
 /** Shows who answers first, and changes it. */
 export function AnswererButton({ choices, setChoices, isSetUp, ready }: ReturnType<typeof useAiProviders>) {

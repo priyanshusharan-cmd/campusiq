@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Button, ListRow, Sheet } from '@/components/ui';
-import { getMarkLabel } from '@/components/ui/attendanceStatus';
+import { getMarkLabel } from '@/lib/attendanceWords';
 import { StatusChoices } from '@/components/ui/StatusChoices';
 import { toDateString } from '@/lib/schedule';
 import { useCurrentMinute } from '@/stores';

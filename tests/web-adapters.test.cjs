@@ -107,24 +107,3 @@ test('GitHub Pages workflow builds a secret-free static site with an SPA fallbac
   const config = JSON.parse(readFileSync('app.json', 'utf8'));
   assert.equal(config.expo.web.output, 'single');
 });
-
-test('demo assistant uses the saved attendance target and never calls a provider', async () => {
-  const context = { currentSemester: 'Semester 4', sgpa: 8.5, cgpa: 8.2, subjects: [{ name: 'Mathematics', credits: 4, grade: 'A', attendance: { present: 18, totalClasses: 20, absent: 2, percentage: 90, target: 75 } }] };
-  const pure = load('src/lib/pureAttendanceUtils.ts');
-  const service = load('src/features/ai/services/localAssistant.ts', { fetch() { throw new Error('Cloud request must not occur'); } }, {
-    './contextBuilder': { buildAcademicContext: () => context },
-    '@/lib/pureAttendanceUtils': pure,
-    '@/lib/gradeUtils': { calcTargetSGPA: () => ({ requiredSGPA: 8.5, isAchievable: true, maxPossibleCGPA: 9.0 }) },
-    'date-fns': {}, '@/lib/dateUtils': {}, '@/lib/schedule': {},
-    '@/stores/useProfileStore': { useProfileStore: { getState: () => ({ profile: null }) } },
-    '@/stores/useTimetableStore': { useTimetableStore: { getState: () => ({ entries: [], events: {} }) } },
-    '@/stores/useSubjectStore': { getActiveSubjects: () => [] },
-    '@/lib/subjectData': { countOf: (count, one) => `${count} ${one}${count === 1 ? '' : 's'}` },
-  });
-  const answer = await service.askLocalAssistant('How many Mathematics classes can I skip?');
-  assert.equal(answer.isFallback, true);
-  assert.match(answer.reply, /\*\*Mathematics:\*\* 90%, Can Miss 4 More/);
-  assert.ok(!answer.reply.includes('Offline calculations ·'));
-  const unknown = await service.askLocalAssistant('Write my essay');
-  assert.match(unknown.reply, /Open questions need AI/);
-});

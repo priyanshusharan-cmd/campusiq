@@ -4,6 +4,7 @@ import { NumberField, SwitchRow } from '@/components/form';
 import { ListRow, RowGroup, Stepper } from '@/components/ui';
 import { useProfileStore, useSubjectStore, useTimetableStore } from '@/stores';
 import { spacing } from '@/theme';
+import { actionCount } from '../../services/actionDraft';
 import { countClashes, dependsOnSemester } from '../reviewProblems';
 import type { Review } from '../useReview';
 
@@ -23,7 +24,8 @@ export function ReviewOptionsCard({ review }: { review: Review }) {
   const { draft, options, problems, update, changeSemester, setReplaceWeekly, setReplaceDated } = review;
   const currentSemester = useProfileStore((s) => s.profile?.currentSemester);
   const hasOldClasses = useClassesInSemester(options.semester);
-  if (!dependsOnSemester(draft)) return null;
+  const onlyMarksAttendance = draft.attendance.length + draft.attendanceRanges.length === actionCount(draft);
+  if (!dependsOnSemester(draft) || (onlyMarksAttendance && options.semester === currentSemester)) return null;
   const clashes = countClashes(problems);
   const addingNote = clashes === 0 ? 'Now: added to your old classes' : `Now: ${clashes} new ${clashes === 1 ? 'class clashes' : 'classes clash'} with old ones`;
   // A marksheet of an earlier semester is normal, a timetable of another one is easily a mistake.

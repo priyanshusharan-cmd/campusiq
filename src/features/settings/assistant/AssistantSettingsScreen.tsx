@@ -52,8 +52,8 @@ export function AssistantSettingsScreen() {
       <RowGroup>
         <SwitchRow
           icon="calculator-outline"
-          title="Basic Offline Help"
-          subtitle="Simple answers from your saved data when no AI can answer"
+          title="Offline Help"
+          subtitle="Answers about classes, attendance and grades when no AI can"
           value={basicOfflineHelp}
           onChange={toggleBasicOfflineHelp}
         />

@@ -97,7 +97,7 @@ const key = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
 type Findable = Pick<Course, 'name' | 'code'> & { shortName?: string };
 
 /** The ways a course can be shortened in a cell: its initials with and without small words, and its printed kind. */
-function getAbbreviations({ name, code, shortName = '' }: Findable): string[] {
+export function getAbbreviations({ name, code, shortName = '' }: Findable): string[] {
   const words = name.match(/[a-z0-9&]+/gi) ?? [];
   const initials = (list: readonly string[]) => list.map((word) => word[0]).join('');
   const kind = Object.keys(KNOWN_KINDS).find((short) => KNOWN_KINDS[short] === name) ?? '';

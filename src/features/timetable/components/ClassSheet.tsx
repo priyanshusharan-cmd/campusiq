@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ListRow, Sheet } from '@/components/ui';
-import { getMarkLabel } from '@/components/ui/attendanceStatus';
+import { getMarkLabel } from '@/lib/attendanceWords';
 import { formatTimeRange } from '@/lib/classTime';
 import { deleteClass } from '@/features/classes/deleteClass';
 import { useAttendanceStore } from '@/stores';

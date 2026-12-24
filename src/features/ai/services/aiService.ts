@@ -4,9 +4,9 @@ import { ASK, getReadyProviders } from '../providers';
 import { PROVIDERS } from '../providers/catalog';
 import { explainProblem } from '../providers/problems';
 import type { ModelRequest } from '../providers/types';
+import { askOffline } from '../offline/askOffline';
 import { buildAcademicContext } from './contextBuilder';
 import { buildAIConversation, readActionMessage, type AIConversationTurn } from './conversation';
-import { askLocalAssistant } from './localAssistant';
 import { getChangeRequestPrompt, getExtractionPrompt, getQuestionPrompt } from './prompts';
 import { throwIfCancelled } from './requestControl';
 
@@ -44,6 +44,7 @@ export interface AIRequestOptions {
   isExtraction?: boolean;
 }
 
+const NEEDS_AI = 'Open questions need AI. Add a key in Settings.';
 const MAX_QUESTION = 2000;
 const MAX_CONTEXT = 32_768;
 const MAX_IMAGE = 4_194_304;
@@ -118,12 +119,14 @@ export async function askCampusIQAI(query: string, image?: AIImage, onProgress?:
     }
   }
 
-  const reason = providers.length > 0 ? problems.join(' ') : 'Open questions need AI. Add a key in Settings.';
+  const reason = providers.length > 0 ? problems.join(' ') : NEEDS_AI;
   if (json) throw new Error(`${reason} Nothing was changed.`);
   if (hasImage) throw new Error(`${reason} Your photo wasn't read.`);
   if (!useSettingsStore.getState().basicOfflineHelp) throw new Error(reason);
   onProgress?.({ content: '', provider: 'calculations', status: 'Checking your saved data…' });
-  const { reply } = await askLocalAssistant(query);
-  throwIfCancelled(signal);
-  return { reply, provider: 'calculations', isFallback: true, notice: reason };
+  const earlier = (options.history ?? []).filter(({ role }) => role === 'user').map(({ content }) => content);
+  const { reply, isUnderstood } = askOffline(query, earlier);
+  // Someone who chose to go without AI doesn't have to hear about it with every answer.
+  const isExpected = providers.length === 0 && isUnderstood;
+  return { reply, provider: 'calculations', isFallback: true, notice: isExpected ? undefined : reason };
 }

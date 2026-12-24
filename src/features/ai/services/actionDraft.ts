@@ -38,7 +38,8 @@ const WRITING = /\b(plan|summary|notes?|essay|list|table|flashcards?|questions?|
 const FILLER = /^((ok(ay)?|yes|yeah|sure|no|hey|hi|hello|campusiq|now|then|also|and|so|just|please|actually|go ahead)\b[\s,:-]*)+/i;
 const POLITE_REQUEST = /^((can|could|will|would) you( please)?( help me( to)?)?|help me( to)?|let'?s|i( would|'d)? (want|like|need)( you)? to)\s+/i;
 const QUESTION = /^(what|when|where|which|who|whose|why|how|is|are|am|was|were|do|does|did|should|shall|has|have|had|if|(can|could|may|will|would) (i|we|it|this|that|my|the))\b/i;
-const ABSENCE = /\b(i was|i am|i'm|im) (absent|present)\b/i;
+/** Statements that are meant to be saved: "I missed CN today" and "Friday is a holiday". */
+const HAPPENED = /\b(i was|i am|i'm|im) (absent|present)\b|^i (have )?(missed|attended|skipped|bunked)\b|^i( will|'ll| am going to|'m going to| did ?n[o']?t| did not) (skip|miss|bunk|attend)\b|^cancel\b.*\b(today|tomorrow|(mon|tues|wednes|thurs|fri|satur|sun)day)\b|\b(is|was|will be) (a |an )?(holiday|day off|cancelled|called off)\b/i;
 const INTO_APP = /\b(into|to) (the|my|this) app\b|\b(need|want|put|have)\b.*\bin (the|my|this) app\b/i;
 
 function isChangeClause(clause: string): boolean {
@@ -60,7 +61,7 @@ export function isActionRequest(text: string): boolean {
     const start = sentence.trim().replace(FILLER, '');
     const isQuestion = QUESTION.test(start) || (start.endsWith('?') && !POLITE_REQUEST.test(start));
     if (isQuestion) return false;
-    return ABSENCE.test(start) || INTO_APP.test(start) || start.split(/,|\band\b|\bthen\b|\bbut\b/i).some(isChangeClause);
+    return HAPPENED.test(start) || INTO_APP.test(start) || start.split(/,|\band\b|\bthen\b|\bbut\b/i).some(isChangeClause);
   });
 }
 

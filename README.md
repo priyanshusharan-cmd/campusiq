@@ -222,7 +222,7 @@ Add any of these under **Settings → AI Settings** and put them in the order yo
 | ☁️ **Claude** | An Anthropic API key with credit | Paid by the answer, you pick the model |
 | ☁️ **ChatGPT** | An OpenAI API key with credit | Paid by the answer, you pick the model |
 | 💻 **Your Computer** | Ollama with `gemma4:e4b-it-qat`, on the same Wi-Fi | Free |
-| 📴 **Without AI** | Nothing | Simple answers from your saved data. It can't read photos |
+| 📴 **Without AI** | Nothing | Free. It answers from your saved data and marks attendance, but can't read photos |
 
 Requests go straight from your device to the provider that answers, and every answer says who gave it. A model on your computer is **not** a model on your phone. Usage charges can still apply after you stop an answer.
 

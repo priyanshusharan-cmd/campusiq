@@ -1,7 +1,7 @@
 import React from 'react';
 import type { AttendanceStatus } from '@/types';
 import { triggerHaptic } from '@/utils/haptics';
-import { getMarkLabel } from './attendanceStatus';
+import { getMarkLabel } from '@/lib/attendanceWords';
 import { Sheet } from './Sheet';
 import { StatusChoices } from './StatusChoices';
 

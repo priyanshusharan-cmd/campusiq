@@ -1,3 +1,4 @@
+import { STATUS_LABELS } from '@/lib/attendanceWords';
 import { lightColors, mix, type ThemeColors } from '@/theme';
 import type { AttendanceStatus } from '@/types';
 import type { IconName } from './Icon';
@@ -14,11 +15,11 @@ interface StatusLook {
 
 /** One look per status, so a colour never means two things. Icon and label carry it without colour. */
 export const statusLooks: Record<DayMark, StatusLook> = {
-  present: { label: 'Attended', icon: 'checkmark', background: 'successSoft', color: 'success' },
+  present: { label: STATUS_LABELS.present, icon: 'checkmark', background: 'successSoft', color: 'success' },
   assumed: { label: 'Not Marked, Counted as Attended', icon: 'checkmark', background: 'surfaceMuted', color: 'textSecondary' },
-  absent: { label: 'Missed', icon: 'close', background: 'dangerSoft', color: 'danger' },
-  cancelled: { label: 'Cancelled', icon: 'remove', background: 'warningSoft', color: 'warning' },
-  holiday: { label: 'Holiday', icon: 'sunny', background: 'primarySoft', color: 'onPrimarySoft' },
+  absent: { label: STATUS_LABELS.absent, icon: 'close', background: 'dangerSoft', color: 'danger' },
+  cancelled: { label: STATUS_LABELS.cancelled, icon: 'remove', background: 'warningSoft', color: 'warning' },
+  holiday: { label: STATUS_LABELS.holiday, icon: 'sunny', background: 'primarySoft', color: 'onPrimarySoft' },
   mixed: { label: 'Some Attended, Some Missed', icon: 'contrast', background: 'warningSoft', color: 'warning' },
 };
 
@@ -31,10 +32,6 @@ export const legendLabels: Record<DayMark, string> = {
   cancelled: 'Cancelled',
   holiday: 'Holiday',
 };
-
-/** What a mark is called: a class still to come is a plan, not a fact. */
-export const getMarkLabel = (status: AttendanceStatus, isPlan: boolean): string =>
-  isPlan && status === 'present' ? 'Going' : isPlan && status === 'absent' ? 'Skipping' : statusLooks[status].label;
 
 /** How a calendar day is drawn: a filled disc, a ring, or both. */
 interface DayDisc {

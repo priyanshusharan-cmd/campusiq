@@ -18,6 +18,8 @@ test('questions about saved data are not treated as requests to change it', () =
     'Is my timetable complete?',
     'Can you tell me how to change my target?',
     'Can you show my schedule for tomorrow?',
+    'I missed CN today, can I skip tomorrow?',
+    'Is Friday a holiday?',
   ];
   for (const text of questions) assert.equal(isActionRequest(text), false, text);
 });
@@ -55,6 +57,10 @@ test('requests to change saved data are recognised however they are phrased', ()
     "I'm absent today",
     'Schedule an exam for Friday',
     'Change it to 3 pm',
+    'I missed CN today',
+    "I'll skip the lab tomorrow",
+    'Friday is a holiday',
+    'cancel oom on wednesday',
     'What is due today? Also reschedule the quiz to Friday.',
   ];
   for (const text of requests) assert.equal(isActionRequest(text), true, text);

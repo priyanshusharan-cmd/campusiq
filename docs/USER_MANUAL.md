@@ -368,6 +368,17 @@ Tap **Get a Key**, paste it and tap **Save and Test**. On iPhone and Android, ke
 
 The list goes from first to last, and the arrows change the order. If the first one is busy or can't answer, the next one is asked, and the answer says so. To switch quickly, tap the name at the top of Ask. **Without AI** there uses only your saved data.
 
+### What works without any AI
+
+These are answered from your saved data, also without internet:
+
+- **Classes:** *“What's next?”*, *“When is my next CN lab?”*, *“Am I free on Friday afternoon?”*
+- **Attendance:** *“Can I skip tomorrow?”*, *“If I miss 3 CN classes, what happens?”*, *“Which subject is worst?”*
+- **Grades:** *“What do I need for an A in AI?”*, *“Can I reach a 9 CGPA?”*
+- **Details:** *“Who teaches CN?”*, *“When does the semester end?”*
+
+Short names, small spelling mistakes and follow-ups such as *“and on Friday?”* are understood. You can also write *“I missed CN today”* or *“Friday is a holiday”*, and check the change before it is saved. Photos and open questions need an AI.
+
 [Setting up the assistant](AI_SETUP.md) explains every step, including your own computer.
 
 ### Asking

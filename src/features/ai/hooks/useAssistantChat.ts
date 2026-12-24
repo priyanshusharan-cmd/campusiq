@@ -3,9 +3,9 @@ import { generateId } from '@/types';
 import { useChatStore } from '../chats/chatStore';
 import type { SavedChat } from '../chats/savedChat';
 import { getOpenDraft, getQuestionText, updateMessage, type ChatMessage, type Proposal, type Question } from '../messages';
-import { prepareAcademicActions } from '../services/academicActions';
 import { actionCount, type AcademicActionDraft } from '../services/actionDraft';
 import { askCampusIQAI, type AIProgress } from '../services/aiService';
+import { prepareChanges } from '../services/prepareChanges';
 
 interface AnswerRequest {
   question: Question;
@@ -20,7 +20,7 @@ async function answer({ question, history, signal, onProgress }: AnswerRequest):
     const { reply, provider, notice } = await askCampusIQAI(text, question.photo, onProgress, { history: [...history], signal });
     return { content: reply, provider, notice };
   }
-  const { draft, provider, notice } = await prepareAcademicActions(text, question.photo, [...history], signal, onProgress, getOpenDraft(history, question));
+  const { draft, provider, notice } = await prepareChanges(text, question.photo, [...history], signal, onProgress, getOpenDraft(history, question));
   const hasChanges = actionCount(draft) > 0;
   return {
     content: draft.message || (hasChanges ? 'Your changes are ready to check.' : 'What would you like to change?'),
