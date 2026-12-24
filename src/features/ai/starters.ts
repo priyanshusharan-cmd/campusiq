@@ -14,8 +14,8 @@ interface PhotoTask {
 }
 
 export const PHOTO_TASKS = {
-  timetable: { title: 'Add my timetable from a photo', screen: 'Timetable photo', icon: 'camera-outline', request: 'Add the subjects and weekly classes from this timetable.' },
-  marksheet: { title: 'Add my results from a marksheet', screen: 'Marksheet photo', icon: 'image-outline', request: 'Import the results from this marksheet.' },
+  timetable: { title: 'Add My Timetable from a Photo', screen: 'Timetable Photo', icon: 'camera-outline', request: 'Add the subjects and weekly classes from this timetable.' },
+  marksheet: { title: 'Add My Results from a Marksheet', screen: 'Marksheet Photo', icon: 'image-outline', request: 'Import the results from this marksheet.' },
 } as const satisfies Record<string, PhotoTask>;
 
 export type PhotoTaskName = keyof typeof PHOTO_TASKS;

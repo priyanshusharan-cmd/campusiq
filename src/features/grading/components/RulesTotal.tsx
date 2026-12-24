@@ -13,12 +13,12 @@ export function RulesTotal({ rules, isLab }: { rules: MarkingRules; isLab: boole
     { label: `Tests, ${rules.bestOf ?? 0} × ${rules.testMarks ?? 0}`, marks: totals.tests },
     ...(rules.hasAssignment ? [{ label: 'Assignments', marks: totals.assignment }] : []),
     ...(isLab ? [{ label: 'Lab', marks: totals.lab }] : []),
-    { label: 'Internal total', marks: totals.internal },
-    { label: 'Final exam', marks: totals.exam },
+    { label: 'Internal Total', marks: totals.internal },
+    { label: 'Final Exam', marks: totals.exam },
   ];
 
   return (
-    <Section title="How it adds up">
+    <Section title="How It Adds Up">
       <RowGroup>
         {parts.map(({ label, marks }) => (
           <View key={label} accessible style={styles.row}>

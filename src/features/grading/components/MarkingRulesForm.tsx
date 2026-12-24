@@ -29,28 +29,28 @@ export function MarkingRulesForm({ rules, isLab, onChange, showProblems }: Marki
       <Section title="Tests (CIE)">
         <Card style={styles.card}>
           <View style={styles.pair}>
-            <NumberField label="How many" required min={1} max={MOST_TESTS} containerStyle={styles.half} {...bind('tests')} />
-            <NumberField label="Best ones counted" required min={1} max={rules.tests} containerStyle={styles.half} {...bind('bestOf')} />
+            <NumberField label="How Many" required min={1} max={MOST_TESTS} containerStyle={styles.half} {...bind('tests')} />
+            <NumberField label="Best Ones Counted" required min={1} max={rules.tests} containerStyle={styles.half} {...bind('bestOf')} />
           </View>
-          <NumberField label="Marks for each test" required hint="What it counts for after your college reduces it, such as 20." decimals={1} max={100} {...bind('testMarks')} />
+          <NumberField label="Marks for Each Test" required hint="What it counts for after your college reduces it, such as 20." decimals={1} max={100} {...bind('testMarks')} />
         </Card>
       </Section>
 
-      <Section title={isLab ? 'Assignments and lab' : 'Assignments (AAT)'}>
+      <Section title={isLab ? 'Assignments and Lab' : 'Assignments (AAT)'}>
         <Card padding={0}>
-          <SwitchRow title="Count assignments" value={rules.hasAssignment} onChange={(hasAssignment) => onChange({ ...rules, hasAssignment })} />
+          <SwitchRow title="Count Assignments" value={rules.hasAssignment} onChange={(hasAssignment) => onChange({ ...rules, hasAssignment })} />
           {rules.hasAssignment || isLab ? (
             <View style={styles.underSwitch}>
-              {rules.hasAssignment ? <NumberField label="Marks for assignments" required decimals={1} max={100} {...bind('assignmentMarks')} /> : null}
-              {isLab ? <NumberField label="Marks for the lab" required decimals={1} max={100} {...bind('labMarks')} /> : null}
+              {rules.hasAssignment ? <NumberField label="Marks for Assignments" required decimals={1} max={100} {...bind('assignmentMarks')} /> : null}
+              {isLab ? <NumberField label="Marks for the Lab" required decimals={1} max={100} {...bind('labMarks')} /> : null}
             </View>
           ) : null}
         </Card>
       </Section>
 
-      <Section title="Final exam (SEE)">
+      <Section title="Final Exam (SEE)">
         <Card>
-          <NumberField label="Marks for the final exam" required hint="What it counts for, such as 50, even if the paper is out of 100." decimals={1} max={100} {...bind('examMarks')} />
+          <NumberField label="Marks for the Final Exam" required hint="What it counts for, such as 50, even if the paper is out of 100." decimals={1} max={100} {...bind('examMarks')} />
         </Card>
       </Section>
 

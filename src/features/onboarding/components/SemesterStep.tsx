@@ -54,11 +54,11 @@ export function SemesterStep({ onContinue, ...fields }: SemesterStepProps) {
             These are the usual dates. Change them if your college's are different.
           </Text>
         </View>
-        <SegmentedControl label="Attendance your college needs" options={TARGETS} value={String(attendanceTarget)} onChange={(target) => setAttendanceTarget(Number(target))} hint="You can set any number later, also for one subject." />
+        <SegmentedControl label="Attendance Your College Needs" options={TARGETS} value={String(attendanceTarget)} onChange={(target) => setAttendanceTarget(Number(target))} hint="You can set any number later, also for one subject." />
         <NameField {...fields} />
       </View>
       <View style={styles.more}>
-        <Disclosure title="Add college, branch and more">
+        <Disclosure title="Add College, Branch and More">
           <View style={styles.fields}>
             <DetailFields {...fields} />
           </View>

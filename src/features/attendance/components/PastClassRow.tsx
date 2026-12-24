@@ -13,7 +13,7 @@ interface PastClassRowProps {
 }
 
 /** Shorter than the calendar legend, to fit in one line with the time and room. */
-const STATUS_WORDS: Record<HistoryStatus, string> = { present: 'attended', assumed: 'not marked', absent: 'missed', cancelled: 'cancelled', holiday: 'holiday' };
+const STATUS_WORDS: Record<HistoryStatus, string> = { present: 'Attended', assumed: 'Not Marked', absent: 'Missed', cancelled: 'Cancelled', holiday: 'Holiday' };
 
 function describeClass({ entry, type, status }: PastClass, formatStart: (time: string) => string): string {
   const facts = entry ? [formatStart(entry.startTime), type === 'lab' ? 'lab' : null, entry.room] : ['No longer in your timetable'];

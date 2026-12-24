@@ -12,7 +12,7 @@ export function SgpaTrend({ semesters }: { semesters: readonly SemesterSummary[]
   const values = points.map(({ value }) => value);
 
   return (
-    <Section title="SGPA by semester">
+    <Section title="SGPA by Semester">
       <Card>
         <TrendChart
           points={points}

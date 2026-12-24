@@ -6,11 +6,11 @@ import { describeOutlook, getWeather } from '@/lib/forecast';
 import type { SubjectAttendance } from '@/types';
 import { SubjectBar } from './SubjectBar';
 
-/** "30 of 35, 5 missed, can miss 5 more" */
+/** "30 of 35, 5 Missed, Can Miss 5 More" */
 function describeAttendance(attendance: SubjectAttendance): string {
   const outlook = describeOutlook(attendance);
   if (attendance.totalClasses === 0) return outlook;
-  return `${attendance.present} of ${attendance.totalClasses}, ${attendance.absent} missed, ${outlook.charAt(0).toLowerCase()}${outlook.slice(1)}`;
+  return `${attendance.present} of ${attendance.totalClasses}, ${attendance.absent} Missed, ${outlook}`;
 }
 
 interface AttendanceBarsProps {

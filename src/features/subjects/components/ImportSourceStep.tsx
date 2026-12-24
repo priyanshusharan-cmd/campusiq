@@ -17,17 +17,17 @@ interface ImportSourceStepProps {
 export function ImportSourceStep({ onPickCollege, onPickFile, onAddByHand, fileProblem }: ImportSourceStepProps) {
   return (
     <>
-      <Section title="Your college">
+      <Section title="Your College">
         <RowGroup>
           {presetColleges.map((college) => (
             <ListRow key={college.name} icon="school-outline" title={college.name} subtitle={countOf(college.branches.length, 'branch', 'branches')} onPress={() => onPickCollege(college)} />
           ))}
         </RowGroup>
       </Section>
-      <Section title="Not listed?">
+      <Section title="Not Listed?">
         <RowGroup>
-          <ListRow icon="document-text-outline" title="Choose a file" subtitle="One that was exported from CampusIQ" onPress={onPickFile} />
-          <ListRow icon="create-outline" title="Add them yourself" onPress={onAddByHand} />
+          <ListRow icon="document-text-outline" title="Choose a File" subtitle="One that was exported from CampusIQ" onPress={onPickFile} />
+          <ListRow icon="create-outline" title="Add Them Yourself" onPress={onAddByHand} />
         </RowGroup>
         {fileProblem ? (
           <Text variant="small" tone="danger" accessibilityLiveRegion="polite" style={styles.problem}>

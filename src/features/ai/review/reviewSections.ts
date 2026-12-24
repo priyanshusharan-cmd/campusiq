@@ -11,8 +11,8 @@ interface SectionName {
 
 /** In the order they are shown. */
 export const REVIEW_SECTIONS: readonly SectionName[] = [
-  { key: 'changes', title: 'Saved items', one: 'change to a saved item', many: 'changes to saved items' },
-  { key: 'attendanceRanges', title: 'Attendance over several days', one: 'attendance period', many: 'attendance periods' },
+  { key: 'changes', title: 'Saved Items', one: 'change to a saved item', many: 'changes to saved items' },
+  { key: 'attendanceRanges', title: 'Attendance Over Several Days', one: 'attendance period', many: 'attendance periods' },
   { key: 'attendance', title: 'Attendance', one: 'attendance mark', many: 'attendance marks' },
   { key: 'classes', title: 'Classes', one: 'class', many: 'classes' },
   { key: 'subjects', title: 'Subjects', one: 'subject', many: 'subjects' },

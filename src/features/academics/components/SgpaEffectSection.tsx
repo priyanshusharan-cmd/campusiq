@@ -15,7 +15,7 @@ interface SgpaEffectSectionProps {
 export function SgpaEffectSection({ effect, expected }: SgpaEffectSectionProps) {
   if (!effect) {
     return (
-      <Section title="Effect on your SGPA">
+      <Section title="Effect on Your SGPA">
         <Text tone="secondary" style={styles.note}>
           This subject has no credits, so it doesn&apos;t change your SGPA.
         </Text>
@@ -26,14 +26,14 @@ export function SgpaEffectSection({ effect, expected }: SgpaEffectSectionProps) 
   const lost = most - adds;
   return (
     <Section
-      title="Effect on your SGPA"
+      title="Effect on Your SGPA"
       footnote={lost > 0 ? `You're ${formatMarks(100 - expected)} marks and ${lost.toFixed(2)} SGPA short of the most this subject can give.` : 'This subject gives you all it can.'}
     >
       <StatRow
         stats={[
-          { label: 'It adds', value: adds.toFixed(2) },
-          { label: 'At most', value: most.toFixed(2) },
-          { label: 'One grade lower', value: oneGradeLower === null ? '–' : `−${oneGradeLower.toFixed(2)}` },
+          { label: 'It Adds', value: adds.toFixed(2) },
+          { label: 'At Most', value: most.toFixed(2) },
+          { label: 'One Grade Lower', value: oneGradeLower === null ? '–' : `−${oneGradeLower.toFixed(2)}` },
         ]}
       />
     </Section>

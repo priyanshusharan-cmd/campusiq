@@ -49,9 +49,9 @@ export function IconPicker({ label = 'Icon', value, onChange, selectedColor, pre
         <Icon name="chevron-forward" size={20} />
       </Pressable>
 
-      <Sheet visible={open} onClose={() => setOpen(false)} title="Choose an icon" message="Without an icon, the subject keeps its own artwork.">
+      <Sheet visible={open} onClose={() => setOpen(false)} title="Choose an Icon" message="Without an icon, the subject keeps its own artwork.">
         <Pressable accessibilityRole="button" onPress={() => pick('')} style={({ pressed }) => [styles.artwork, { backgroundColor: value ? (pressed ? colors.surfacePressed : colors.surfaceMuted) : colors.primarySoft }]}>
-          <Text variant="bodyMedium">Use artwork</Text>
+          <Text variant="bodyMedium">Use Artwork</Text>
           {value ? null : <Icon name="checkmark" color={colors.onPrimarySoft} />}
         </Pressable>
         {ICON_GROUPS.map((group) => (

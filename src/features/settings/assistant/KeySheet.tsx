@@ -64,14 +64,14 @@ export function KeySheet({ provider, visible, onClose, hasKey, enabled, onChange
       message={cost}
       footer={
         <>
-          <Button label={hasKey && !key ? 'Test connection' : 'Save and test'} block loading={check.status === 'checking'} onPress={() => void submit()} />
-          {hasKey ? <Button label="Remove key" variant="danger" block onPress={() => void remove()} /> : null}
+          <Button label={hasKey && !key ? 'Test Connection' : 'Save and Test'} block loading={check.status === 'checking'} onPress={() => void submit()} />
+          {hasKey ? <Button label="Remove Key" variant="danger" block onPress={() => void remove()} /> : null}
         </>
       }
     >
-      <Button label="Get a key" icon="open-outline" variant="secondary" size="sm" onPress={() => void Linking.openURL(page)} />
+      <Button label="Get a Key" icon="open-outline" variant="secondary" size="sm" onPress={() => void Linking.openURL(page)} />
       <TextInput
-        label={hasKey ? 'New API key' : 'API key'}
+        label={hasKey ? 'New API Key' : 'API Key'}
         required={!hasKey}
         placeholder={`Enter your ${name} API key`}
         value={draft}
@@ -98,7 +98,7 @@ export function KeySheet({ provider, visible, onClose, hasKey, enabled, onChange
           hint={models.find(({ value }) => value === model)?.hint}
         />
       ) : null}
-      {hasKey ? <SwitchRow title={`Let ${name} answer`} subtitle="Turn it off to keep the key without using it" value={enabled} onChange={onChangeEnabled} /> : null}
+      {hasKey ? <SwitchRow title={`Let ${name} Answer`} subtitle="Turn it off to keep the key without using it" value={enabled} onChange={onChangeEnabled} /> : null}
       <CheckResult check={check} />
     </Sheet>
   );

@@ -12,8 +12,8 @@ interface PhotoTaskIntroProps {
 }
 
 const INTROS: Record<PhotoTaskName, { title: string; message: string }> = {
-  timetable: { title: 'Add your timetable', message: 'Choose a clear, straight photo. AI reads it, and you check every class before it is saved.' },
-  marksheet: { title: 'Add your results', message: 'Choose a clear photo of the whole marksheet. AI reads it, and you check every row before it is saved.' },
+  timetable: { title: 'Add Your Timetable', message: 'Choose a clear, straight photo. AI reads it, and you check every class before it is saved.' },
+  marksheet: { title: 'Add Your Results', message: 'Choose a clear photo of the whole marksheet. AI reads it, and you check every row before it is saved.' },
 };
 
 const NO_MODEL = 'Reading a photo needs AI, which is not set up yet. A free key from Google takes about a minute.';
@@ -39,7 +39,7 @@ export function PhotoTaskIntro({ task, reader, onChoose, onSetUp }: PhotoTaskInt
         icon={PHOTO_TASKS[task].icon}
         title={title}
         message={canRead ? `${message} It is sent to ${reader} as soon as you choose it.` : NO_MODEL}
-        action={canRead ? { label: 'Choose a photo', onPress: onChoose } : { label: 'Set up AI', onPress: onSetUp }}
+        action={canRead ? { label: 'Choose a Photo', onPress: onChoose } : { label: 'Set Up AI', onPress: onSetUp }}
       />
     </ScrollView>
   );

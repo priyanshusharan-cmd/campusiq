@@ -11,14 +11,14 @@ Open **Settings → AI Settings**. The list shows who is asked, from first to la
 | **Gemma** | A key from [Google AI Studio](https://aistudio.google.com/apikey) | Free, with a daily limit |
 | **Claude** | A key from the [Claude Console](https://platform.claude.com/settings/keys), and credit in the account | Anthropic charges for each answer |
 | **ChatGPT** | A key from the [OpenAI platform](https://platform.openai.com/api-keys), and credit in the account | OpenAI charges for each answer |
-| **Your computer** | [Ollama](https://ollama.com) with Gemma, on the same Wi-Fi | Free |
+| **Your Computer** | [Ollama](https://ollama.com) with Gemma, on the same Wi-Fi | Free |
 
 A subscription to the Claude or ChatGPT app is separate from the credit these keys use.
 
 ## Add a key
 
-1. Tap a provider, then **Get a key**.
-2. Paste the key and tap **Save and test**. The test says if the key is wrong or the account has no credit.
+1. Tap a provider, then **Get a Key**.
+2. Paste the key and tap **Save and Test**. The test says if the key is wrong or the account has no credit.
 3. For Claude and ChatGPT, pick a model. The first one is the most capable and the most expensive.
 
 Phones keep keys in secure storage. A browser keeps them in memory only, so you add them again after a reload. Each key is only sent to the company it belongs to. Never share a key or put it in a screenshot.
@@ -30,7 +30,7 @@ ollama pull gemma4:e4b-it-qat
 OLLAMA_HOST=0.0.0.0:11434 ollama serve
 ```
 
-Tap **Your computer**, enter its Wi-Fi address, such as `192.168.1.52`, and tap **Save and test**. `localhost` on a phone means the phone, so it won't work. Keep the computer awake and both devices on the same trusted Wi-Fi.
+Tap **Your Computer**, enter its Wi-Fi address, such as `192.168.1.52`, and tap **Save and Test**. `localhost` on a phone means the phone, so it won't work. Keep the computer awake and both devices on the same trusted Wi-Fi.
 
 > [!CAUTION]
 > Ollama has no password. Never make it reachable from the internet.

@@ -1,6 +1,6 @@
 import React from 'react';
 import { SwitchRow } from '@/components/form';
-import { RowGroup, Section } from '@/components/ui';
+import { RowGroup } from '@/components/ui';
 import { useSettingsStore } from '@/stores';
 import { triggerHaptic } from '@/utils/haptics';
 import { useAppLock } from '../hooks/useAppLock';
@@ -18,21 +18,18 @@ export function DeviceCards() {
 
   return (
     <>
-      <Section footnote={reminders.classReminders ? 'Reminders follow your weekly timetable, so they also arrive on holidays.' : undefined}>
-        <RowGroup>
-          <SwitchRow icon="notifications-outline" title="Class reminders" value={reminders.classReminders} onChange={reminders.setClassReminders} />
+      <RowGroup>
+          <SwitchRow icon="notifications-outline" title="Class Reminders" value={reminders.classReminders} onChange={reminders.setClassReminders} />
           {reminders.classReminders ? (
             <ChoiceRow
-              title="Remind me"
+              title="Remind Me"
               icon="time-outline"
               options={MINUTE_OPTIONS}
               value={String(reminders.minutesBefore)}
               onChange={(value) => reminders.setMinutesBefore(Number(value))}
             />
           ) : null}
-          <SwitchRow icon="bar-chart-outline" title="Weekly digest" subtitle="Sundays at 6 PM" value={reminders.weeklyDigest} onChange={reminders.setWeeklyDigest} />
-        </RowGroup>
-      </Section>
+      </RowGroup>
       <RowGroup>
         <SwitchRow
           icon="phone-portrait-outline"
@@ -44,7 +41,7 @@ export function DeviceCards() {
             triggerHaptic('light');
           }}
         />
-        <SwitchRow icon="lock-closed-outline" title="App lock" subtitle="Face, fingerprint or passcode" value={appLock.enabled} onChange={appLock.setEnabled} />
+        <SwitchRow icon="lock-closed-outline" title="App Lock" subtitle="Face, fingerprint or passcode" value={appLock.enabled} onChange={appLock.setEnabled} />
       </RowGroup>
     </>
   );

@@ -21,7 +21,7 @@ function getSummary({ rows, reported }: Editor, passingMarks: number) {
   const { sgpa, totalCredits, backlogCount } = summarizeScorecard(rows, passingMarks);
   const isReported = sgpa === undefined && reported.sgpa !== undefined;
   const value = sgpa ?? reported.sgpa;
-  if (value === undefined) return { value: null, title: 'No results yet', detail: 'Type the SGPA or your marks below' };
+  if (value === undefined) return { value: null, title: 'No Results Yet', detail: 'Type the SGPA or your marks below' };
   const missing = isReported ? 0 : rows.filter((row) => Number(row.credits) > 0 && row.totalMarks === '' && row.gradePoint === '').length;
   const parts = [
     countOf(isReported ? (reported.credits ?? 0) : totalCredits, 'credit'),
@@ -67,9 +67,9 @@ export function ScorecardEditor({ number }: { number: number }) {
   };
   const clearAll = async () => {
     const confirmed = await confirmAction({
-      title: 'Clear all results?',
+      title: 'Clear All Results?',
       message: `This empties the marks and grades of ${countOf(rows.length, 'subject')} on this screen. Nothing changes until you save.`,
-      confirmLabel: 'Clear results',
+      confirmLabel: 'Clear Results',
       destructive: true,
     });
     if (confirmed) editor.clearResults();
@@ -80,7 +80,7 @@ export function ScorecardEditor({ number }: { number: number }) {
   };
 
   const results = (
-    <Section title={rows.length > 0 ? countOf(rows.length, 'subject') : 'Or add results by subject'} action={{ label: 'Add subject', onPress: addSubject }} footnote={getRowsNote(editor)}>
+    <Section title={rows.length > 0 ? countOf(rows.length, 'subject') : 'Or Add Results by Subject'} action={{ label: 'Add Subject', onPress: addSubject }} footnote={getRowsNote(editor)}>
       {rows.length > 0 ? (
         <RowGroup>
           {rows.map((row) => (
@@ -96,18 +96,18 @@ export function ScorecardEditor({ number }: { number: number }) {
           ))}
         </RowGroup>
       ) : null}
-      {hiddenCount > 0 ? <Button label={`Bring back ${countOf(hiddenCount, 'subject')} taken off`} variant="secondary" onPress={editor.showHidden} /> : null}
+      {hiddenCount > 0 ? <Button label={`Bring Back ${countOf(hiddenCount, 'subject')} Taken Off`} variant="secondary" onPress={editor.showHidden} /> : null}
     </Section>
   );
   // Typing a total is the quickest way to add a semester, until there are results that say more.
   const total = hasGradedCourse(rows) ? null : (
-    <ReportedTotalForm title={rows.length > 0 ? 'Or just the total' : 'From your marksheet'} reported={editor.reported} onChange={editor.setReported} problems={showProblems ? problems : {}} />
+    <ReportedTotalForm title={rows.length > 0 ? 'Or Just the Total' : 'From Your Marksheet'} reported={editor.reported} onChange={editor.setReported} problems={showProblems ? problems : {}} />
   );
 
   return (
     <Screen
       title={`Semester ${number}`}
-      actions={<IconButton icon="ellipsis-horizontal" label="More for this semester" onPress={() => setIsMenuOpen(true)} />}
+      actions={<IconButton icon="ellipsis-horizontal" label="More for This Semester" onPress={() => setIsMenuOpen(true)} />}
       footer={<Button label="Save" block onPress={save} />}
     >
       <FigureSummary {...getSummary(editor, passingMarks)} />
@@ -137,9 +137,9 @@ export function ScorecardEditor({ number }: { number: number }) {
         onClose={() => setIsMenuOpen(false)}
         title={`Semester ${number}`}
         actions={[
-          { label: 'Add a subject', icon: 'add-outline', onPress: addSubject },
-          { label: 'Import subjects', description: 'From your college or a file', icon: 'download-outline', onPress: importSubjects },
-          { label: 'Clear all results', icon: 'refresh-outline', destructive: true, disabled: rows.length === 0, onPress: () => void clearAll() },
+          { label: 'Add a Subject', icon: 'add-outline', onPress: addSubject },
+          { label: 'Import Subjects', description: 'From your college or a file', icon: 'download-outline', onPress: importSubjects },
+          { label: 'Clear All Results', icon: 'refresh-outline', destructive: true, disabled: rows.length === 0, onPress: () => void clearAll() },
         ]}
       />
     </Screen>

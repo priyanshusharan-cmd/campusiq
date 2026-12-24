@@ -55,14 +55,14 @@ export function CgpaPlanner({ semesters, outlook, onPlan }: CgpaPlannerProps) {
       <Card style={styles.card}>
         <View style={styles.target}>
           <Text variant="bodySemiBold" style={styles.label}>
-            After this semester
+            After This Semester
           </Text>
           <Stepper label="target CGPA" value={target} onChange={setTarget} min={LOWEST_CGPA} max={10} step={0.1} format={(value) => value.toFixed(1)} />
         </View>
         <Text tone="secondary" accessibilityLiveRegion="polite">
           {describeCgpaPlan(plan, target, best)}
         </Text>
-        {plan.status === 'reachable' ? <Button label={`Plan for ${sgpaTarget.toFixed(1)} this semester`} variant="secondary" onPress={() => onPlan(sgpaTarget)} /> : null}
+        {plan.status === 'reachable' ? <Button label={`Plan for ${sgpaTarget.toFixed(1)} This Semester`} variant="secondary" onPress={() => onPlan(sgpaTarget)} /> : null}
       </Card>
     </Section>
   );

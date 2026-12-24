@@ -34,7 +34,7 @@ export function AssistantSettingsScreen() {
 
   return (
     <Screen title="AI Settings" contentStyle={styles.cards}>
-      <Section title="Who answers" footnote="The first one is asked. If it's busy or can't answer, the next one is asked.">
+      <Section title="Who Answers" footnote="The first one is asked. If it's busy or can't answer, the next one is asked.">
         <RowGroup>
           {choices.map(({ id }, index) => (
             <ProviderRow
@@ -52,14 +52,14 @@ export function AssistantSettingsScreen() {
       <RowGroup>
         <SwitchRow
           icon="calculator-outline"
-          title="Basic offline help"
+          title="Basic Offline Help"
           subtitle="Simple answers from your saved data when no AI can answer"
           value={basicOfflineHelp}
           onChange={toggleBasicOfflineHelp}
         />
       </RowGroup>
       <RowGroup>
-        <Disclosure title="What gets shared?">
+        <Disclosure title="What Gets Shared?">
           <Text tone="secondary">A question sends your words, the recent chat, a summary of your subjects, attendance and grades, and any photo you attach. It goes straight to the AI that answers: Google, Anthropic, OpenAI or your own computer.</Text>
           <Text tone="secondary">If the first one can&apos;t answer, the same goes to the next one. Turn off or remove those you don&apos;t want to use.</Text>
           <Text tone="secondary">Adding a timetable or marksheet from a photo sends only the photo and the names of your saved subjects or results.</Text>

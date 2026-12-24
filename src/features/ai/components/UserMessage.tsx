@@ -12,7 +12,7 @@ export function UserMessage({ message }: { message: ChatMessage }) {
       {message.image ? <Image source={{ uri: message.image.uri }} accessibilityLabel="The photo you sent" style={styles.photo} contentFit="cover" /> : null}
       {!message.image && message.hadPhoto ? (
         <Text variant="small" tone="secondary">
-          You sent a photo
+          You Sent a Photo
         </Text>
       ) : null}
       {message.content ? (

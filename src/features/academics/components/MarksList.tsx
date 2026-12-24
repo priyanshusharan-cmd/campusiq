@@ -31,7 +31,7 @@ function groupTests(components: readonly AssessmentComponent[]): TestGroup[] {
     } else if (singles) {
       singles.tests.push(component);
     } else {
-      singles = { key: component.id, title: groups.length > 0 ? 'Other marks' : 'Marks', tests: [component] };
+      singles = { key: component.id, title: groups.length > 0 ? 'Other Marks' : 'Marks', tests: [component] };
       groups.push(singles);
     }
   }

@@ -22,22 +22,22 @@ test('weather follows what the student can still miss', () => {
 });
 
 test('row status reads as a plain sentence in every case', () => {
-  assert.equal(describeOutlook(outlook()), 'Can miss 3 more');
-  assert.equal(describeOutlook(outlook({ canMiss: 0 })), "Can't miss the next one");
-  assert.equal(describeOutlook(outlook({ canMiss: Infinity, target: 0 })), 'No limit on misses');
-  assert.equal(describeOutlook(outlook({ percentage: 70, needToAttend: 1 })), 'Attend the next class');
-  assert.equal(describeOutlook(outlook({ percentage: 70, needToAttend: 4 })), 'Attend the next 4 classes');
-  assert.equal(describeOutlook(outlook({ percentage: 98, target: 100, needToAttend: Infinity })), "Can't get back to 100%");
-  assert.equal(describeOutlook(outlook({ totalClasses: 0 })), 'No classes yet');
+  assert.equal(describeOutlook(outlook()), 'Can Miss 3 More');
+  assert.equal(describeOutlook(outlook({ canMiss: 0 })), "Can't Miss the Next One");
+  assert.equal(describeOutlook(outlook({ canMiss: Infinity, target: 0 })), 'No Limit on Misses');
+  assert.equal(describeOutlook(outlook({ percentage: 70, needToAttend: 1 })), 'Attend the Next Class');
+  assert.equal(describeOutlook(outlook({ percentage: 70, needToAttend: 4 })), 'Attend the Next 4 Classes');
+  assert.equal(describeOutlook(outlook({ percentage: 98, target: 100, needToAttend: Infinity })), "Can't Get Back to 100%");
+  assert.equal(describeOutlook(outlook({ totalClasses: 0 })), 'No Classes Yet');
 });
 
 test('the skip answer never says yes when skipping breaks the target', () => {
-  assert.equal(answerSkip(outlook(), 81.5).title, 'You can skip this one');
+  assert.equal(answerSkip(outlook(), 81.5).title, 'You Can Skip This One');
   assert.match(answerSkip(outlook(), 81.5).detail, /from 85% to 82%\. You would have 2 misses left\./);
   assert.match(answerSkip(outlook({ canMiss: 2 }), 80).detail, /1 miss left\./);
   assert.match(answerSkip(outlook({ canMiss: 1 }), 76).detail, /your last miss\./);
-  assert.equal(answerSkip(outlook({ canMiss: 0 }), 74).title, "Don't miss this one");
-  assert.equal(answerSkip(outlook({ percentage: 70, needToAttend: 4 }), 68).title, "Don't miss this one");
+  assert.equal(answerSkip(outlook({ canMiss: 0 }), 74).title, "Don't Miss This One");
+  assert.equal(answerSkip(outlook({ percentage: 70, needToAttend: 4 }), 68).title, "Don't Miss This One");
   assert.doesNotMatch(answerSkip(outlook({ canMiss: Infinity, target: 0 }), 80).detail, /Infinity/);
   assert.doesNotMatch(answerSkip(outlook({ percentage: 98, target: 100, needToAttend: Infinity }), 95).detail, /Infinity/);
 });
@@ -56,12 +56,12 @@ const headline = (time, changes = {}) => {
 test('the headline follows the day', () => {
   assert.deepEqual(headline('08:42'), ['Data Structures in 18 minutes', '9:00, Room 201']);
   assert.deepEqual(headline('06:30'), ['Data Structures at 9:00 AM', 'In 2 h 30 min, Room 201']);
-  assert.deepEqual(headline('09:59'), ['Data Structures now', 'Ends in 1 minute, Room 201']);
+  assert.deepEqual(headline('09:59'), ['Data Structures Now', 'Ends in 1 minute, Room 201']);
   assert.deepEqual(headline('10:30'), ['Computer Networks in 30 minutes', '11:00']);
-  assert.deepEqual(headline('12:00'), ['Done for today', 'Tomorrow starts at 9:00 AM']);
-  assert.deepEqual(headline('12:00', { classes: [] }), ['No classes today', 'Tomorrow starts at 9:00 AM']);
-  assert.deepEqual(headline('12:00', { classes: [], upcoming: null }), ['No classes today', 'No more classes this week']);
-  assert.equal(headline('09:00', { event: 'holiday' })[0], "It's a holiday");
+  assert.deepEqual(headline('12:00'), ['Done for Today', 'Tomorrow starts at 9:00 AM']);
+  assert.deepEqual(headline('12:00', { classes: [] }), ['No Classes Today', 'Tomorrow starts at 9:00 AM']);
+  assert.deepEqual(headline('12:00', { classes: [], upcoming: null }), ['No Classes Today', 'No more classes this week']);
+  assert.equal(headline('09:00', { event: 'holiday' })[0], "It's a Holiday");
 });
 
 test('days are named the way people say them', () => {

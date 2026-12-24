@@ -18,7 +18,7 @@ export default function GradesScreen() {
 
   if (params.tab === 'tracker') {
     return (
-      <Screen title="All semesters" onBack={showThisSemester} width="page">
+      <Screen title="All Semesters" onBack={showThisSemester} width="page">
         <AllSemesters
           outlook={outlook}
           onPlan={(sgpa) => {
@@ -33,8 +33,8 @@ export default function GradesScreen() {
 
   const openScorecard = () => router.push({ pathname: '/semester-sgpa', params: { semNumber: String(outlook.number) } });
   const mainAction = () => {
-    if (outlook.isFinished) return <Button label="Edit results" size="sm" onPress={openScorecard} />;
-    if (outlook.projection.basis === 'final') return <Button label="Save results" size="sm" onPress={openScorecard} />;
+    if (outlook.isFinished) return <Button label="Edit Results" size="sm" onPress={openScorecard} />;
+    if (outlook.projection.basis === 'final') return <Button label="Save Results" size="sm" onPress={openScorecard} />;
     return outlook.subjects.length > 0 ? <Button label="Analytics" variant="secondary" size="sm" onPress={() => router.push('/analytics')} /> : null;
   };
 

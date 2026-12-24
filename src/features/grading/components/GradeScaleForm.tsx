@@ -32,12 +32,12 @@ export function GradeScaleForm({ rows, onChange }: GradeScaleFormProps) {
   };
 
   return (
-    <Section title="Grades" action={{ label: 'Add a grade', onPress: add }} footnote="Marks are out of 100. A mark just below a grade never rounds up into it.">
+    <Section title="Grades" action={{ label: 'Add a Grade', onPress: add }} footnote="Marks are out of 100. A mark just below a grade never rounds up into it.">
       <RowGroup>
         {rows.map((row) => (
           <ListRow
             key={row.id}
-            title={row.letter || 'New grade'}
+            title={row.letter || 'New Grade'}
             subtitle={problems[row.id] ?? `From ${row.minMarks} marks`}
             subtitleTone={problems[row.id] ? 'danger' : 'secondary'}
             value={row.points === undefined ? undefined : countOf(row.points, 'point')}
@@ -46,7 +46,7 @@ export function GradeScaleForm({ rows, onChange }: GradeScaleFormProps) {
           />
         ))}
       </RowGroup>
-      <Button label="Reset to the standard scale" variant="secondary" icon="refresh" onPress={() => onChange(toScaleRows(DEFAULT_GRADE_SCHEME))} />
+      <Button label="Reset to the Standard Scale" variant="secondary" icon="refresh" onPress={() => onChange(toScaleRows(DEFAULT_GRADE_SCHEME))} />
       <GradeSheet
         row={editing}
         onChange={(changed) => onChange(rows.map((row) => (row.id === changed.id ? changed : row)))}

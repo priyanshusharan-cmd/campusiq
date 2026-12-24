@@ -22,9 +22,9 @@ export function EditProfileScreen() {
     const confirmed =
       !switchesSemester ||
       (await confirmAction({
-        title: `Switch to semester ${values.currentSemester}?`,
+        title: `Switch to Semester ${values.currentSemester}?`,
         message: `Home, Timetable and Attendance will show semester ${values.currentSemester}. Everything from semester ${savedSemester} stays saved, and you can switch back at any time.`,
-        confirmLabel: 'Switch semester',
+        confirmLabel: 'Switch Semester',
       }));
     if (!confirmed) return;
     saveProfile(values);
@@ -32,7 +32,7 @@ export function EditProfileScreen() {
   };
 
   return (
-    <FormScreen title="Edit profile" submitLabel="Save" onSubmit={() => void save()} problem={Object.values(errors)[0]}>
+    <FormScreen title="Edit Profile" submitLabel="Save" onSubmit={() => void save()} problem={Object.values(errors)[0]}>
       <NameField {...fields} />
       <SemesterPicker value={values.currentSemester} onChange={(currentSemester) => change({ currentSemester })} error={errors.currentSemester} />
       <SemesterDateFields {...fields} />

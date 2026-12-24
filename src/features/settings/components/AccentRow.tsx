@@ -14,7 +14,7 @@ export function AccentRow() {
 
   return (
     <ChoiceRow
-      title="Accent colour"
+      title="Accent Colour"
       icon="color-palette-outline"
       value={accent}
       onChange={setAccentColor}

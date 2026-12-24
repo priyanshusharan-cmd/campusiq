@@ -10,7 +10,7 @@ export async function deleteSubject(subject: Subject, beforeDelete?: () => void)
   const confirmed = await confirmAction({
     title: `Delete ${subject.name}?`,
     message: `${linked ? `This also deletes its ${linked}. ` : ''}You cannot undo this.`,
-    confirmLabel: 'Delete subject',
+    confirmLabel: 'Delete Subject',
     destructive: true,
   });
   if (!confirmed) return;

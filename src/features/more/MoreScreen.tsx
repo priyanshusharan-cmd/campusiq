@@ -22,7 +22,7 @@ export default function MoreScreen() {
         <Text variant="h1" heading style={styles.title}>
           Menu
         </Text>
-        <IconButton icon="close" label="Close menu" variant="filled" onPress={closeDrawer} />
+        <IconButton icon="close" label="Close Menu" variant="filled" onPress={closeDrawer} />
       </View>
       <View style={styles.content}>
         <MenuContent

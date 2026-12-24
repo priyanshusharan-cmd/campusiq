@@ -9,8 +9,8 @@ import { LOWEST_TARGET, TARGET_STEP, type PlanStyle } from '../semesterPlan';
 import { GradeLine } from './GradeLine';
 
 const STYLES: readonly SegmentOption<PlanStyle>[] = [
-  { value: 'even', label: 'Spread evenly' },
-  { value: 'fewest', label: 'Easiest way' },
+  { value: 'even', label: 'Spread Evenly' },
+  { value: 'fewest', label: 'Easiest Way' },
 ];
 
 interface PlanCardProps {
@@ -26,7 +26,7 @@ export function PlanCard({ targetPlan, onOpenSubject }: PlanCardProps) {
   const onlyFinalsLeft = openSubjects.length > 0 && openSubjects.every(({ needs }) => needs.lastTest !== null);
 
   return (
-    <Section title={onlyFinalsLeft ? 'What you need in the finals' : 'What you still need'} footnote={describeLostTarget(targetPlan)}>
+    <Section title={onlyFinalsLeft ? 'What You Need in the Finals' : 'What You Still Need'} footnote={describeLostTarget(targetPlan)}>
       <RowGroup>
         <View key="target" style={styles.target}>
           <View style={styles.sgpa}>

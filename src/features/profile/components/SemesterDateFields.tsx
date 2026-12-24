@@ -19,12 +19,12 @@ export function SemesterDateFields({ values, errors, onChange }: SemesterDateFie
   return (
     <View style={width >= SIDE_BY_SIDE ? styles.row : styles.column}>
       <View style={styles.field}>
-        <DateTimeField mode="date" isNarrow label="Classes start" required value={values.semesterStartDate} onChange={(semesterStartDate) => onChange({ semesterStartDate })} error={errors.semesterStartDate} />
+        <DateTimeField mode="date" isNarrow label="Classes Start" required value={values.semesterStartDate} onChange={(semesterStartDate) => onChange({ semesterStartDate })} error={errors.semesterStartDate} />
       </View>
       <View style={styles.field}>
         <DateTimeField
           mode="date" isNarrow
-          label="Classes end"
+          label="Classes End"
           required
           value={values.semesterEndDate}
           onChange={(semesterEndDate) => onChange({ semesterEndDate })}

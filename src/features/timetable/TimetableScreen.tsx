@@ -57,10 +57,10 @@ export default function TimetableScreen() {
       <Screen title="Timetable" back={false} isTab>
         <EmptyState
           icon="book-outline"
-          title="Start with your subjects"
+          title="Start with Your Subjects"
           message="Then add their classes, and your week appears here."
           action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }}
-          others={[{ label: 'Read it from a photo', onPress: () => router.push('/timetable-photo') }, { label: "Import a classmate's timetable", onPress: importTimetable }]}
+          others={[{ label: 'Read It from a Photo', onPress: () => router.push('/timetable-photo') }, { label: "Import a Classmate's Timetable", onPress: importTimetable }]}
         />
       </Screen>
     );

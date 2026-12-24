@@ -35,7 +35,7 @@ const CLASS_TYPES: readonly Choice[] = [
 ];
 const SUBJECT_TYPES: readonly Choice[] = [
   { value: 'theory', label: 'Theory' },
-  { value: 'lab', label: 'With lab' },
+  { value: 'lab', label: 'With Lab' },
 ];
 const ATTENDANCE: readonly Choice[] = [
   { value: 'present', label: 'Attended' },
@@ -64,7 +64,7 @@ export const SECTION_FIELDS: Record<Exclude<SectionKey, 'changes'>, FieldList> =
     { key: 'end', label: 'Ends', kind: 'time' },
     { key: 'type', label: 'Type', kind: 'choice', choices: CLASS_TYPES },
     { key: 'room', label: 'Room', kind: 'text' },
-    { key: 'date', label: 'Only on one date', kind: 'date', optional: true },
+    { key: 'date', label: 'Only on One Date', kind: 'date', optional: true },
   ],
   results: [
     { key: 'subject', label: 'Subject', kind: 'text' },
@@ -73,22 +73,22 @@ export const SECTION_FIELDS: Record<Exclude<SectionKey, 'changes'>, FieldList> =
     { key: 'marks', label: 'Marks', kind: 'number', decimals: 2 },
     { key: 'maxMarks', label: 'Out of', kind: 'number', decimals: 2 },
     { key: 'grade', label: 'Grade', kind: 'text' },
-    { key: 'gradePoint', label: 'Grade point', kind: 'number', max: 10, decimals: 2 },
+    { key: 'gradePoint', label: 'Grade Point', kind: 'number', max: 10, decimals: 2 },
   ],
   attendance: [
     { key: 'subject', label: 'Subject', kind: 'subject' },
     { key: 'date', label: 'Date', kind: 'date' },
-    { key: 'start', label: 'Class starts', kind: 'time', optional: true },
-    { key: 'status', label: 'Mark as', kind: 'choice', choices: ATTENDANCE },
+    { key: 'start', label: 'Class Starts', kind: 'time', optional: true },
+    { key: 'status', label: 'Mark As', kind: 'choice', choices: ATTENDANCE },
     { key: 'note', label: 'Note', kind: 'longText' },
   ],
   attendanceRanges: [
     { key: 'subject', label: 'Subject', kind: 'subject', all: 'All subjects' },
     { key: 'from', label: 'From', kind: 'date' },
     { key: 'to', label: 'Until', kind: 'date' },
-    { key: 'day', label: 'Day', kind: 'choice', choices: [{ value: '', label: 'Every day' }, ...DAYS] },
-    { key: 'start', label: 'Only classes starting at', kind: 'time', optional: true },
-    { key: 'status', label: 'Mark as', kind: 'choice', choices: [...ATTENDANCE, { value: 'unmarked', label: 'Not marked' }] },
+    { key: 'day', label: 'Day', kind: 'choice', choices: [{ value: '', label: 'Every Day' }, ...DAYS] },
+    { key: 'start', label: 'Only Classes Starting At', kind: 'time', optional: true },
+    { key: 'status', label: 'Mark As', kind: 'choice', choices: [...ATTENDANCE, { value: 'unmarked', label: 'Not Marked' }] },
   ],
 };
 

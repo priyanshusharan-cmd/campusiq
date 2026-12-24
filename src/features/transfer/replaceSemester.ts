@@ -21,12 +21,12 @@ export function confirmReplacement(content: SemesterContent): Promise<boolean> {
   const existing = getSemesterSubjects(semester);
   const added = describeContent(content);
   if (existing.length === 0) {
-    return confirmAction({ title: `Import into semester ${semester}?`, message: `This adds ${added}.`, confirmLabel: 'Import' });
+    return confirmAction({ title: `Import Into Semester ${semester}?`, message: `This adds ${added}.`, confirmLabel: 'Import' });
   }
   const linked = describeSavedData(existing);
   const removed = `${countOf(existing.length, 'subject')}${linked ? `, along with ${linked}` : ''}`;
   return confirmAction({
-    title: `Replace semester ${semester}?`,
+    title: `Replace Semester ${semester}?`,
     message: `This adds ${added}. It first deletes what you have in semester ${semester}: ${removed}. You cannot undo this.`,
     confirmLabel: 'Replace',
     destructive: true,

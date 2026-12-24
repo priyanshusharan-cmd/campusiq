@@ -22,7 +22,7 @@ export function MenuContent({ onOpen }: { onOpen: (href: Href) => void }) {
     <View style={styles.groups}>
       {isWide ? null : (
         <RowGroup>
-          <ListRow leading={<Avatar name={profile?.name} uri={profile?.avatarUri} size={48} />} title={profile?.name || 'Your profile'} subtitle={details} onPress={() => onOpen('/profile')} />
+          <ListRow leading={<Avatar name={profile?.name} uri={profile?.avatarUri} size={48} />} title={profile?.name || 'Your Profile'} subtitle={details} onPress={() => onOpen('/profile')} />
         </RowGroup>
       )}
       {groups.map((items) => (

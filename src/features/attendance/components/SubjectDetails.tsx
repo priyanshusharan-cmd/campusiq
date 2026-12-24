@@ -17,12 +17,12 @@ export function SubjectDetails({ subject, attendance }: { subject: Subject; atte
       <RowGroup>
         <ListRow
           icon="flag-outline"
-          title="Attendance target"
+          title="Attendance Target"
           subtitle={attendanceTarget === undefined ? 'Same as your overall target' : 'Only for this subject'}
           value={`${attendance.target}%`}
           onPress={() => setEditingTarget(true)}
         />
-        <ListRow icon="school-outline" title="Marks and grade" onPress={() => router.push({ pathname: '/subject-detail', params: { id } })} />
+        <ListRow icon="school-outline" title="Marks and Grade" onPress={() => router.push({ pathname: '/subject-detail', params: { id } })} />
         <ListRow
           leading={<SubjectTile name={name} code={code} color={color} icon={icon} size={36} />}
           title={describeSubject(subject)}

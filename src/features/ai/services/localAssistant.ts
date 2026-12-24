@@ -22,9 +22,9 @@ function describeAttendance(subjects: readonly AssistantSubject[]): string {
     }))
     .sort((a, b) => a.margin - b.margin);
   const safe = outlooks.filter(({ outlook }) => outlook.totalClasses > 0 && outlook.canMiss > 0).length;
-  const lines = outlooks.map(({ name, outlook }) => `- **${name}:** ${outlook.totalClasses > 0 ? `${formatPercent(outlook.percentage, outlook.target)}, ` : ''}${describeOutlook(outlook).toLowerCase()}`);
+  const lines = outlooks.map(({ name, outlook }) => `- **${name}:** ${outlook.totalClasses > 0 ? `${formatPercent(outlook.percentage, outlook.target)}, ` : ''}${describeOutlook(outlook)}`);
   const answer = outlooks.length === 1 ? '' : safe === 0 ? "You can't skip a class in any subject right now.\n\n" : `You can skip a class in ${safe} of ${outlooks.length} subjects.\n\n`;
-  return `${answer}${lines.join('\n')}\n\nClasses you didn't mark count as attended.`;
+  return `${answer}${lines.join('\n')}\n\nNot Marked classes are counted as Attended.`;
 }
 
 /** What it takes to reach a CGPA after this semester. */

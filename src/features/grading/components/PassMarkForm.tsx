@@ -27,9 +27,9 @@ export function PassMarkForm({ passMark, scale, onChange, showProblems }: PassMa
   return (
     <Section footnote={describePassMark(passMark, scale)}>
       <Card style={styles.card}>
-        <IconButton icon="remove" label="Lower the pass mark" variant="filled" disabled={current <= 0} onPress={() => onChange(current - 1)} style={styles.button} />
+        <IconButton icon="remove" label="Lower the Pass Mark" variant="filled" disabled={current <= 0} onPress={() => onChange(current - 1)} style={styles.button} />
         <NumberField
-          label="Marks needed to pass"
+          label="Marks Needed to Pass"
           required
           suffix="of 100"
           value={passMark}
@@ -39,7 +39,7 @@ export function PassMarkForm({ passMark, scale, onChange, showProblems }: PassMa
           containerStyle={styles.field}
           error={showProblems && passMark === undefined ? 'Enter the pass mark.' : undefined}
         />
-        <IconButton icon="add" label="Raise the pass mark" variant="filled" disabled={current >= TOP_MARK} onPress={() => onChange(current + 1)} style={styles.button} />
+        <IconButton icon="add" label="Raise the Pass Mark" variant="filled" disabled={current >= TOP_MARK} onPress={() => onChange(current + 1)} style={styles.button} />
       </Card>
     </Section>
   );

@@ -25,9 +25,9 @@ export function RulesNotice({ subject, editor }: RulesNoticeProps) {
     const confirmed =
       lost.length === 0 ||
       (await confirmAction({
-        title: 'Some marks will be removed',
+        title: 'Some Marks Will Be Removed',
         message: `Your grading setup has no place for:\n\n${lost.map(describeLostMarks).join('\n')}\n\nNothing is saved until you press Save.`,
-        confirmLabel: 'Remove them',
+        confirmLabel: 'Remove Them',
         destructive: true,
       }));
     if (!confirmed) return;
@@ -39,7 +39,7 @@ export function RulesNotice({ subject, editor }: RulesNoticeProps) {
       <Text variant="small" tone="secondary">
         These tests are different from the ones in your grading setup.
       </Text>
-      <Button label="Use my grading setup" variant="secondary" size="sm" onPress={() => void applyRules()} />
+      <Button label="Use My Grading Setup" variant="secondary" size="sm" onPress={() => void applyRules()} />
     </View>
   );
 }

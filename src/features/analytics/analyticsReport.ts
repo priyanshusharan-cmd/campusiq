@@ -15,7 +15,7 @@ const percent = (value: number) => `${value.toFixed(1)}%`;
 /** CGPA, attendance and SGPA history on paper. */
 export function buildAnalyticsReport({ cgpa, overall, attendance, semesters }: AnalyticsData): Report {
   return {
-    title: 'Analytics report',
+    title: 'Analytics Report',
     subtitle: 'Attendance this semester and results so far.',
     figures: [
       { value: cgpa > 0 ? cgpa.toFixed(2) : '–', label: 'CGPA' },
@@ -24,7 +24,7 @@ export function buildAnalyticsReport({ cgpa, overall, attendance, semesters }: A
     note: overall.assumed > 0 ? `Attendance counts ${overall.assumed} unmarked ${overall.assumed === 1 ? 'class' : 'classes'} as attended.` : undefined,
     sections: [
       {
-        title: 'Attendance by subject',
+        title: 'Attendance by Subject',
         empty: 'No subjects in this semester yet.',
         columns: [{ label: 'Subject' }, { label: 'Target', align: 'right' }, { label: 'Attended', align: 'right' }, { label: 'Missed', align: 'right' }, { label: 'Attendance', align: 'right' }],
         rows: attendance.map(({ subjectName, target, present, totalClasses, absent, percentage }) => [
@@ -36,7 +36,7 @@ export function buildAnalyticsReport({ cgpa, overall, attendance, semesters }: A
         ]),
       },
       {
-        title: 'SGPA by semester',
+        title: 'SGPA by Semester',
         empty: 'No semester results yet.',
         columns: [{ label: 'Semester' }, { label: 'Credits', align: 'right' }, { label: 'SGPA', align: 'right' }],
         rows: semesters.flatMap(({ number, result }) => (result ? [[`Semester ${number}`, String(result.credits), result.sgpa.toFixed(2)]] : [])),

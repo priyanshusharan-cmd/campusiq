@@ -17,7 +17,7 @@ export function PresetReview({ courses, chosen, onToggle }: PresetReviewProps) {
   const hasOptional = courses.some((course) => course.credits === 0);
 
   return (
-    <Section title="Pick what you take" footnote={hasOptional ? 'Courses with no credits start unticked. Tick the ones you take. You can rename a course after adding it.' : undefined}>
+    <Section title="Pick What You Take" footnote={hasOptional ? 'Courses with no credits start unticked. Tick the ones you take. You can rename a course after adding it.' : undefined}>
       <RowGroup>
         {courses.map((course) => {
           const isChosen = chosen.has(course);

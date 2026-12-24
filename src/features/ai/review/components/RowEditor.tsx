@@ -26,7 +26,7 @@ function getFields(review: Review, { section, index }: OpenRow): readonly Review
   if (section !== 'changes') return SECTION_FIELDS[section];
   const change = review.draft.changes[index];
   const isKnown = change.target !== 'subject' || review.saved.subjects.some(({ id }) => id === change.id);
-  return [...(isKnown ? [] : [{ key: 'id', label: 'Which subject?', kind: 'savedSubject' } as const]), ...(change.operation === 'delete' ? [] : [getChangeField(change)])];
+  return [...(isKnown ? [] : [{ key: 'id', label: 'Which Subject?', kind: 'savedSubject' } as const]), ...(change.operation === 'delete' ? [] : [getChangeField(change)])];
 }
 
 /** The start and the end of a class belong together, so they share a line. */
@@ -73,7 +73,7 @@ export function RowEditor({ review, row, title, problem, onDone, onCancel }: Row
         <>
           <Button label="Done" block onPress={finish} />
           <Button
-            label="Don't include this"
+            label="Don't Include This"
             variant="danger"
             block
             onPress={() => {

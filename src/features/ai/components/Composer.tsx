@@ -46,10 +46,10 @@ export function Composer({ inputRef, text, onChangeText, photo, onChangePhoto, o
   };
 
   const additions: MenuAction[] = [
-    { label: 'Add a photo', icon: 'image-outline', onPress: onPickPhoto },
+    { label: 'Add a Photo', icon: 'image-outline', onPress: onPickPhoto },
     { label: PHOTO_TASKS.timetable.title, icon: PHOTO_TASKS.timetable.icon, onPress: () => onPhotoTask('timetable') },
     { label: PHOTO_TASKS.marksheet.title, icon: PHOTO_TASKS.marksheet.icon, onPress: () => onPhotoTask('marksheet') },
-    ...(canChangeData ? [] : [{ label: 'Change my data', description: 'Write what to change, then check it', icon: 'flash-outline' as const, onPress: onToggleChanges }]),
+    ...(canChangeData ? [] : [{ label: 'Change My Data', description: 'Write what to change, then check it', icon: 'flash-outline' as const, onPress: onToggleChanges }]),
   ];
 
   return (
@@ -57,11 +57,11 @@ export function Composer({ inputRef, text, onChangeText, photo, onChangePhoto, o
       {photo ? <PhotoPreview photo={photo} onRemove={() => onChangePhoto(null)} /> : null}
       {canChangeData ? (
         <View style={styles.mode}>
-          <Chip icon="close" label="Can change my data" selected onPress={onToggleChanges} />
+          <Chip icon="close" label="Can Change My Data" selected onPress={onToggleChanges} />
         </View>
       ) : null}
       <View style={styles.line}>
-        <IconButton icon="add" label="Add a photo or a change" variant="filled" onPress={() => setMenuOpen(true)} disabled={isAnswering} />
+        <IconButton icon="add" label="Add a Photo or a Change" variant="filled" onPress={() => setMenuOpen(true)} disabled={isAnswering} />
         <View style={[styles.field, { backgroundColor: colors.surfaceMuted }]}>
           <ChatPasteWrapper disabled={isAnswering} onImage={onChangePhoto} onError={onPhotoError}>
             <TextInput
@@ -91,7 +91,7 @@ export function Composer({ inputRef, text, onChangeText, photo, onChangePhoto, o
           {`Shorten this by ${length - MAX_QUESTION_LENGTH} characters to send it.`}
         </Text>
       ) : null}
-      <ActionMenu visible={menuOpen} onClose={() => setMenuOpen(false)} title="Add to this chat" actions={additions} />
+      <ActionMenu visible={menuOpen} onClose={() => setMenuOpen(false)} title="Add to This Chat" actions={additions} />
       <HideKeyboardBar />
     </View>
   );

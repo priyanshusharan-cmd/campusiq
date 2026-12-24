@@ -11,9 +11,9 @@ export function PhotoPreview({ photo, onRemove }: { photo: ChatPhoto; onRemove: 
     <View style={styles.row}>
       <Image source={{ uri: photo.uri }} accessibilityLabel="Photo to send" style={styles.photo} contentFit="cover" />
       <Text variant="small" tone="secondary" style={styles.text}>
-        Photo added
+        Photo Added
       </Text>
-      <IconButton icon="close" label="Remove photo" onPress={onRemove} />
+      <IconButton icon="close" label="Remove Photo" onPress={onRemove} />
     </View>
   );
 }

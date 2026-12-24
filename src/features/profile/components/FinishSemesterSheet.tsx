@@ -34,19 +34,19 @@ export function FinishSemesterSheet({ visible, onClose, semester }: FinishSemest
       <Sheet
         visible={visible}
         onClose={onClose}
-        title={`Add semester ${semester} results?`}
+        title={`Add Semester ${semester} Results?`}
         message={missing}
         footer={
           <>
             <Button
-              label="Add results"
+              label="Add Results"
               block
               onPress={() => {
                 onClose();
                 router.push({ pathname: '/semester-sgpa', params: { semNumber: String(semester) } });
               }}
             />
-            <Button label="They're not out yet" variant="secondary" block onPress={() => setResultsLater(true)} />
+            <Button label="They're Not Out Yet" variant="secondary" block onPress={() => setResultsLater(true)} />
           </>
         }
       >
@@ -68,9 +68,9 @@ export function FinishSemesterSheet({ visible, onClose, semester }: FinishSemest
     <Sheet
       visible={visible}
       onClose={onClose}
-      title={`Start semester ${next}`}
+      title={`Start Semester ${next}`}
       message={missing ? `Semester ${semester} stays saved. Add its results in Grades when they are out.` : `Semester ${semester} stays saved in Grades with an SGPA of ${(results?.sgpa ?? 0).toFixed(2)}.`}
-      footer={<Button label={`Start semester ${next}`} block onPress={finish} />}
+      footer={<Button label={`Start Semester ${next}`} block onPress={finish} />}
     >
       <SemesterDateFields values={dates} errors={errors} onChange={(changes) => setEdited((current) => ({ ...current, ...changes }))} />
       <Text variant="small" tone="secondary">

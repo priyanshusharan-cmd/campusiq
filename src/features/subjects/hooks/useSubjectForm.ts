@@ -38,7 +38,7 @@ export function useSubjectForm({ id, semester }: SubjectFormOptions) {
       updateSubject(editing.id, data);
     } else {
       const subject = addSubject({ ...data, semesterId });
-      showToast(`${subject.name} added`, { label: 'Add its classes', onPress: () => router.push({ pathname: '/create-class', params: { subjectId: subject.id } }) });
+      showToast(`${subject.name} added`, { label: 'Add Its Classes', onPress: () => router.push({ pathname: '/create-class', params: { subjectId: subject.id } }) });
     }
     leave();
   };

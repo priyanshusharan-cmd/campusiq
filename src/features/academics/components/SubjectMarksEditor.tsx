@@ -51,7 +51,7 @@ export function SubjectMarksEditor({ subject }: { subject: Subject }) {
   const figure = (
     <FigureSummary
       value={expected ? formatMarks(expected.percent) : null}
-      title={expected ? `${needs.open === 0 ? 'You have' : 'Heading for'} ${withArticle(expected.grade.gradeLetter)}` : 'No marks yet'}
+      title={expected ? `${needs.open === 0 ? 'You have' : 'Heading for'} ${withArticle(expected.grade.gradeLetter)}` : 'No Marks Yet'}
       detail={expected ? `out of 100, ${BASIS_WORDS[expected.basis]}` : capitalise(BASIS_WORDS.none)}
     />
   );
@@ -75,7 +75,7 @@ export function SubjectMarksEditor({ subject }: { subject: Subject }) {
           <Text variant="bodySemiBold" tabular tone={showProblems && hasProblems ? 'danger' : 'primary'} style={styles.outcome} accessibilityLiveRegion="polite">
             {showProblems && hasProblems ? 'Check the marks in red' : expected ? `${formatMarks(expected.percent)} of 100, ${withArticle(expected.grade.gradeLetter)}` : 'No marks yet'}
           </Text>
-          <Button label="Save marks" onPress={save} />
+          <Button label="Save Marks" onPress={save} />
         </View>
       }
     >

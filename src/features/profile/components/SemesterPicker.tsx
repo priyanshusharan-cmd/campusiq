@@ -22,7 +22,7 @@ export function SemesterPicker({ value, onChange, error }: SemesterPickerProps) 
   const rows = Array.from({ length: Math.ceil(count / PER_ROW) }, (_, row) => semesters.slice(row * PER_ROW, (row + 1) * PER_ROW));
 
   return (
-    <FieldFrame label="Which semester are you in?" required error={error}>
+    <FieldFrame label="Which Semester Are You In?" required error={error}>
       <View role="radiogroup" accessibilityLabel="Semester" style={styles.rows}>
         {rows.map((row) => (
           <View key={row[0]} style={styles.row}>

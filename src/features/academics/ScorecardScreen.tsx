@@ -24,7 +24,7 @@ export default function ScorecardScreen() {
       <Screen title="Scorecard">
         <EmptyState
           icon="school-outline"
-          title="There is no such semester"
+          title="There Is No Such Semester"
           message="Pick one of your semesters on the Grades screen."
           action={{ label: 'Open Grades', onPress: () => router.navigate('/gpa?tab=tracker') }}
         />

@@ -19,8 +19,8 @@ const WEEK_STARTS = [
 ] as const;
 
 const LAYOUTS: readonly { value: WebLayoutMode; label: string }[] = [
-  { value: 'auto', label: 'Desktop layout' },
-  { value: 'phone', label: 'Phone view' },
+  { value: 'auto', label: 'Desktop Layout' },
+  { value: 'phone', label: 'Phone View' },
 ];
 
 export function AppearanceCard() {
@@ -37,7 +37,7 @@ export function AppearanceCard() {
       <ChoiceRow title="Theme" icon="moon-outline" options={THEMES} value={theme} onChange={setTheme} />
       <AccentRow />
       <ChoiceRow
-        title="Week starts on"
+        title="Week Starts On"
         icon="calendar-outline"
         options={WEEK_STARTS}
         value={weekStartsOn === 1 ? 'sunday' : 'monday'}

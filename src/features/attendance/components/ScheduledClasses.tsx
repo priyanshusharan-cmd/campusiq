@@ -17,8 +17,8 @@ export function ScheduledClasses({ subject }: { subject: Subject }) {
   const [{ classes }] = groupClassesBySubject([subject], entries);
 
   const getActions = (id: string): MenuAction[] => [
-    { label: 'Edit class', icon: 'create-outline', onPress: () => router.push({ pathname: '/create-class', params: { editId: id } }) },
-    { label: 'Delete class', icon: 'trash-outline', destructive: true, onPress: () => deleteClass(id) },
+    { label: 'Edit Class', icon: 'create-outline', onPress: () => router.push({ pathname: '/create-class', params: { editId: id } }) },
+    { label: 'Delete Class', icon: 'trash-outline', destructive: true, onPress: () => deleteClass(id) },
   ];
   const addClass = () => router.push({ pathname: '/create-class', params: { subjectId: subject.id } });
 
@@ -40,7 +40,7 @@ export function ScheduledClasses({ subject }: { subject: Subject }) {
       ) : (
         <Card style={styles.empty}>
           <Text tone="secondary">Say when this subject takes place, and its attendance is counted for you.</Text>
-          <Button label="Add a class" block onPress={addClass} />
+          <Button label="Add a Class" block onPress={addClass} />
         </Card>
       )}
       {selected.item ? (

@@ -9,9 +9,9 @@ import { InfoSections } from './components/InfoSections';
 import { LinkRow } from './components/LinkRow';
 
 const PROMISES = [
-  { icon: 'phone-portrait-outline', title: 'Works on your device', subtitle: 'No sign-up, and no CampusIQ server' },
-  { icon: 'shield-checkmark-outline', title: 'You approve every AI change', subtitle: 'Nothing is saved before you check it' },
-  { icon: 'key-outline', title: 'Your own AI', subtitle: 'Gemma, Claude or ChatGPT with your key, or your computer' },
+  { icon: 'phone-portrait-outline', title: 'Works on Your Device', subtitle: 'No sign-up, and no CampusIQ server' },
+  { icon: 'shield-checkmark-outline', title: 'You Approve Every AI Change', subtitle: 'Nothing is saved before you check it' },
+  { icon: 'key-outline', title: 'Your Own AI', subtitle: 'Gemma, Claude or ChatGPT with your key, or your computer' },
 ] as const;
 
 export function AboutScreen() {
@@ -34,14 +34,14 @@ export function AboutScreen() {
         <ListRow title="Award" value="3rd, Hacktoberfest 2026" />
         <ListRow title="Licence" value="MIT, open source" />
       </RowGroup>
-      <InfoSections title="More about it" sections={ABOUT_SECTIONS} />
+      <InfoSections title="More About It" sections={ABOUT_SECTIONS} />
       <Section footnote="CampusIQ is not an official college system.">
         <RowGroup>
           <ListRow title="Privacy" onPress={() => router.push('/privacy-policy')} />
-          <LinkRow title="User manual" url={`${REPOSITORY}/blob/main/docs/USER_MANUAL.md`} />
-          <LinkRow title="Report a problem or idea" url={`${REPOSITORY}/issues`} />
-          <LinkRow title="Latest Android, iOS and web release" url={`${REPOSITORY}/releases/latest`} />
-          <LinkRow title="Source code" url={REPOSITORY} />
+          <LinkRow title="User Manual" url={`${REPOSITORY}/blob/main/docs/USER_MANUAL.md`} />
+          <LinkRow title="Report a Problem or Idea" url={`${REPOSITORY}/issues`} />
+          <LinkRow title="Latest Android, iOS and Web Release" url={`${REPOSITORY}/releases/latest`} />
+          <LinkRow title="Source Code" url={REPOSITORY} />
         </RowGroup>
       </Section>
     </Screen>

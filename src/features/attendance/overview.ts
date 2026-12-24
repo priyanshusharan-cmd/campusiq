@@ -30,9 +30,9 @@ export function comparePercent(percentage: number, target: number): 'above' | 'b
 
 /** The two lines beside the overall percentage. */
 export function describeOverall({ present, total, percentage, target }: Pick<OverallAttendance, 'present' | 'total' | 'percentage' | 'target'>): Answer {
-  if (total === 0) return { title: 'No classes counted yet', detail: 'It starts after your first class' };
+  if (total === 0) return { title: 'No Classes Counted Yet', detail: 'It starts after your first class' };
   return {
-    title: `${capitalise(comparePercent(percentage, target))} your ${target}% target`,
+    title: `${capitalise(comparePercent(percentage, target))} Your ${target}% Target`,
     detail: `${present} of ${total} ${total === 1 ? 'class' : 'classes'} attended`,
   };
 }

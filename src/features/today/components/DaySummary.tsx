@@ -28,14 +28,14 @@ export function DaySummary({ statuses, overall, onMark }: DaySummaryProps) {
     return (
       <View style={styles.summary}>
         <Text variant="h2" heading>
-          {unmarked === 1 ? '1 class to mark' : `${unmarked} classes to mark`}
+          {unmarked === 1 ? '1 Class to Mark' : `${unmarked} Classes to Mark`}
         </Text>
-        <Text tone="secondary">Classes you don&apos;t mark count as attended.</Text>
-        <Button label="Mark today" onPress={onMark} style={styles.mark} />
+        <Text tone="secondary">Not Marked classes are counted as Attended.</Text>
+        <Button label="Mark Today" onPress={onMark} style={styles.mark} />
       </View>
     );
   }
-  const title = held.length === 0 ? 'No classes were held today' : attended === held.length ? 'You went to every class' : `You went to ${attended} of ${held.length} classes`;
+  const title = held.length === 0 ? 'No Classes Were Held Today' : attended === held.length ? 'You Went to Every Class' : `You Went to ${attended} of ${held.length} Classes`;
 
   return (
     <View style={styles.summary}>

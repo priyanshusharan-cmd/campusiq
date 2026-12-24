@@ -20,10 +20,10 @@ interface NextClassAnswerProps {
 }
 
 const MARKED: Record<AttendanceStatus, string> = {
-  present: "You're going",
-  absent: "You're skipping this one",
-  cancelled: 'This class is cancelled',
-  holiday: 'This class is off for a holiday',
+  present: "You're Going",
+  absent: "You're Skipping This One",
+  cancelled: 'This Class Is Cancelled',
+  holiday: 'This Class Is Off for a Holiday',
 };
 
 /** Answers "can I skip it?" for the class that is next or running, and records the decision. */
@@ -49,8 +49,8 @@ export function NextClassAnswer({ entry, attendance, inProgress, status, onMark,
         <Button label="Change" variant="secondary" block onPress={() => setSheetOpen(true)} />
       ) : (
         <View style={styles.buttons}>
-          <Button label={inProgress ? "I'm here" : "I'm going"} onPress={() => onMark('present')} style={styles.button} />
-          <Button label={inProgress ? "I'm not there" : "I'll skip it"} variant="secondary" onPress={() => onMark('absent')} style={styles.button} />
+          <Button label={inProgress ? "I'm Here" : "I'm Going"} onPress={() => onMark('present')} style={styles.button} />
+          <Button label={inProgress ? "I'm Not There" : "I'll Skip It"} variant="secondary" onPress={() => onMark('absent')} style={styles.button} />
         </View>
       )}
       <AttendanceStatusSheet

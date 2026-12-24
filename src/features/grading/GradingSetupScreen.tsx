@@ -60,7 +60,7 @@ export default function GradingSetupScreen() {
 
   return (
     <Screen
-      title="Grading setup"
+      title="Grading Setup"
       subtitle={INTRO[section]}
       footer={
         <>

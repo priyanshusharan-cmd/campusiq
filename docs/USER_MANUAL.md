@@ -116,7 +116,7 @@ Setup takes two short steps:
    - **Type it in.** One subject at a time.
    - **Skip for now.** You can add everything later.
 
-On the web, **Try sample data** fills the app with an example semester so you can look around first.
+On the web, **Try Sample Data** fills the app with an example semester so you can look around first.
 
 [↑ Back to contents](#top)
 
@@ -136,7 +136,7 @@ On the web, **Try sample data** fills the app with an example semester so you ca
 
 ### The menu
 
-Tap your **profile picture** on Home, or swipe in from the left edge. The menu has your profile, *Subjects*, *Classes* and *Analytics*, then how your college works (*Attendance target*, *College timings*, *Grading setup*), then *Settings* and *About*, which also has the privacy policy.
+Tap your **profile picture** on Home, or swipe in from the left edge. The menu has your profile, *Subjects*, *Classes* and *Analytics*, then how your college works (*Attendance Target*, *College Timings*, *Grading Setup*), then *Settings* and *About*, which also has the privacy policy.
 
 On a laptop these places are always visible on the left. **More** opens the rest.
 
@@ -169,7 +169,7 @@ Open **Subjects** from the menu and tap **Add**.
 | **Name** | The full course title, such as *Computer Networks* |
 | **Code** | Helps imports match the right course |
 | **Credits** | Used for your SGPA. Use 0 for a course that doesn't count |
-| **Type** | *Theory*, *With lab* or *Elective*. A lab gets its own attendance |
+| **Type** | *Theory*, *With Lab* or *Elective*. A lab gets its own attendance |
 | **Teacher, description** | Optional |
 | **Colour and icon** | Picked for you. Change them if you like |
 
@@ -179,7 +179,7 @@ Open a subject and tap **Edit**. Deleting a subject lists everything that goes w
 
 ### Importing and sharing
 
-**Import subjects** in the menu takes a ready-made college list or a file. In **Subjects**, the import and export button also saves your own list as a file for classmates.
+**Import Subjects** in the menu takes a ready-made college list or a file. In **Subjects**, the import and export button also saves your own list as a file for classmates.
 
 [↑ Back to contents](#top)
 
@@ -195,14 +195,14 @@ Open a subject and tap **Edit**. Deleting a subject lists everything that goes w
 
 ### Adding a class
 
-Tap **+**, then **Add a class**, and choose:
+Tap **+**, then **Add a Class**, and choose:
 
 - **Weekly class:** repeats on the same day until your semester ends.
 - **Extra class:** happens on one date only, and counts like any other class.
 
-Then pick the subject, day or date, start and end time, *Lecture* or *Lab*, and the room if you want it. You can also tap an empty time in the day view. **Save and add another** keeps the form open for the next class.
+Then pick the subject, day or date, start and end time, *Lecture* or *Lab*, and the room if you want it. You can also tap an empty time in the day view. **Save and Add Another** keeps the form open for the next class.
 
-Once the semester has begun, **Counts from** decides what happens to the past. *Today* leaves your attendance so far as it is. *Semester start* also counts the weeks before, as attended until you mark the ones you missed. Moving a class to another day works the same way, so your old marks stay right.
+Once the semester has begun, **Counts From** decides what happens to the past. *Today* leaves your attendance so far as it is. *Semester Start* also counts the weeks before, as attended until you mark the ones you missed. Moving a class to another day works the same way, so your old marks stay right.
 
 ### All classes by subject
 
@@ -210,7 +210,7 @@ Once the semester has begun, **Counts from** decides what happens to the past. *
 
 ### Sharing a timetable
 
-In **Timetable**, tap **+**, then **Share my timetable**. It makes a file of your subjects and classes, without your attendance or marks. A classmate can bring it in with **+**, then **Import a classmate's timetable**. Importing shows what it adds and what it replaces before anything changes.
+In **Timetable**, tap **+**, then **Share My Timetable**. It makes a file of your subjects and classes, without your attendance or marks. A classmate can bring it in with **+**, then **Import a Classmate's Timetable**. Importing shows what it adds and what it replaces before anything changes.
 
 ### Marking a whole day
 
@@ -224,7 +224,7 @@ Tap the selected day again in the day view, or tap a date in the month view. The
 
 ### Marking a class
 
-You can mark a class from Home, the timetable, **Mark today** in Attendance, or the calendar on a subject's page.
+You can mark a class from Home, the timetable, **Mark Today** in Attendance, or the calendar on a subject's page.
 
 | Mark | Counts as |
 | :--- | :--- |
@@ -244,14 +244,14 @@ Tap a subject in **Attendance** to see:
 - whether you can miss the next class, and what your percentage becomes if you do
 - how each class you go to brings you back, when you are below your target
 - a calendar of every class, where you press a day to mark it
-- **What if**, to try missing or attending the next few classes
+- **What If**, to try missing or attending the next few classes
 - your past classes and the trend month by month
 
 A subject with a lab shows theory and lab separately, because most colleges want the target in each.
 
 ### Your target
 
-Set it under **Attendance target** in the menu. Each subject can also have its own.
+Set it under **Attendance Target** in the menu. Each subject can also have its own.
 
 **Worked example:** 21 of 30 classes is 70%. With a 75% target you need ⌈(75 × 30 − 100 × 21) ÷ (100 − 75)⌉ = **6** classes in a row to get back.
 
@@ -266,7 +266,7 @@ Set it under **Attendance target** in the menu. Each subject can also have its o
 
 ### Check your grading setup first
 
-Open **Grading setup** from the menu. It has four parts:
+Open **Grading Setup** from the menu. It has four parts:
 
 - **Theory** and **Lab:** how many tests count, and the marks for tests, assignments and the final exam
 - **Grades:** which marks earn which grade and points
@@ -282,7 +282,7 @@ Tap a subject and type the marks you have. **Analytics** at the top compares all
 
 ### Earlier semesters
 
-Tap the **CGPA** row to open **All semesters**. For each one, either type the SGPA and credits from your marksheet or fill in the result of every subject.
+Tap the **CGPA** row to open **All Semesters**. For each one, either type the SGPA and credits from your marksheet or fill in the result of every subject.
 
 | Metric | Formula |
 | :--- | :--- |
@@ -304,14 +304,14 @@ Open your profile and tap **Finish semester**. You can add the results then, or 
 
 ### The SGPA you want
 
-Under **What you need in the finals** in Grades, set your **Target SGPA** with − and +. CampusIQ shows the marks each subject needs:
+Under **What You Need in the Finals** in Grades, set your **Target SGPA** with − and +. CampusIQ shows the marks each subject needs:
 
-- **Spread evenly** asks for about the same share of the remaining marks in every subject.
-- **Easiest way** finds the smallest number of extra marks that gets you there.
+- **Spread Evenly** asks for about the same share of the remaining marks in every subject.
+- **Easiest Way** finds the smallest number of extra marks that gets you there.
 
 ### The CGPA you want
 
-In **All semesters**, set your **Target CGPA** after this semester. You see the SGPA it takes and the best still possible, and one tap makes it this semester's plan.
+In **All Semesters**, set your **Target CGPA** after this semester. You see the SGPA it takes and the best still possible, and one tap makes it this semester's plan.
 
 `required SGPA = (target × credits after this semester − current CGPA × completed credits) ÷ this semester's credits`
 
@@ -328,7 +328,7 @@ A subject's marks page shows the final exam marks each grade needs, and how much
 
 ## 10. Reminders
 
-In the Android and iOS app, turn on *Class reminders* and the *Weekly digest* in Settings. Both are off until you do. You are only reminded about classes that take place: not on a holiday, not for a class you marked as cancelled or missed ahead of time, and not outside the semester. Up to 60 reminders are planned at a time, and the plan is renewed whenever you open the app.
+In the Android and iOS app, turn on *Class Reminders* in Settings. They are off until you do. You are only reminded about classes that take place: not on a holiday, not for a class you marked as cancelled or missed ahead of time, and not outside the semester. Up to 60 reminders are planned at a time, and the plan is renewed whenever you open the app.
 
 [↑ Back to contents](#top)
 
@@ -338,7 +338,7 @@ In the Android and iOS app, turn on *Class reminders* and the *Weekly digest* in
 
 - **Analytics** compares your marks, grades and attendance across subjects and semesters.
 - **Save as PDF** in Analytics puts your marks, grades and attendance in one report. It is made on your device, with no internet needed.
-- **Export all data** in Settings saves everything as one file. **Restore a backup** brings that file back, also on another phone or in another browser.
+- **Export All Data** in Settings saves everything as one file. **Restore a Backup** brings that file back, also on another phone or in another browser.
 - Once you share a file, the app or person you sent it to controls that copy.
 
 [↑ Back to contents](#top)
@@ -358,9 +358,9 @@ Open **Settings → AI Settings** and tap a provider:
 | **Gemma** | A key from Google AI Studio | Free, with a daily limit |
 | **Claude** | An Anthropic key with credit | Paid by the answer |
 | **ChatGPT** | An OpenAI key with credit | Paid by the answer |
-| **Your computer** | Ollama with Gemma, on the same Wi-Fi | Free |
+| **Your Computer** | Ollama with Gemma, on the same Wi-Fi | Free |
 
-Tap **Get a key**, paste it and tap **Save and test**. On iPhone and Android, keys stay in the system's secure storage. On the web they stay in memory and are gone when you reload the page. **No key ever comes with the app.**
+Tap **Get a Key**, paste it and tap **Save and Test**. On iPhone and Android, keys stay in the system's secure storage. On the web they stay in memory and are gone when you reload the page. **No key ever comes with the app.**
 
 ### Decide who is asked first
 
@@ -388,9 +388,9 @@ The clock at the top opens your last 50 chats. Tap one to continue it, or delete
 
 ## 13. Adding a timetable or marksheet from a photo
 
-1. For a timetable, open **Timetable**, tap **+** and choose **Read it from a photo**. Your photos open right away, and saving brings you back. You can also open **Ask**, tap **+** next to the message and choose **Add my timetable from a photo** or **Add my results from a marksheet**. You can also attach, paste or, on the web, drop a photo. JPEG, PNG and WebP photos work, and large ones are made smaller first.
-2. To ask for other changes in your own words, tap **+** and choose **Change my data** first. Without it, the chat only answers questions.
-3. **Check the review.** Everything it read is on one screen, and rows that need a look come first. Tap a row to fix it. **Good to know** lists what was left out or could not be named.
+1. For a timetable, open **Timetable**, tap **+** and choose **Read It from a Photo**. Your photos open right away, and saving brings you back. You can also open **Ask**, tap **+** next to the message and choose **Add My Timetable from a Photo** or **Add My Results from a Marksheet**. You can also attach, paste or, on the web, drop a photo. JPEG, PNG and WebP photos work, and large ones are made smaller first.
+2. To ask for other changes in your own words, tap **+** and choose **Change My Data** first. Without it, the chat only answers questions.
+3. **Check the review.** Everything it read is on one screen, and rows that need a look come first. Tap a row to fix it. **Good to Know** lists what was left out or could not be named.
 4. **Say which batch you are in** if labs for different batches run at the same time. You can also write it with the photo: “add my timetable, I'm in batch B2”.
 5. **Choose what gets replaced** when it is a timetable: only weekly classes, or extra classes too. It only touches the semester you pick. If you already have a timetable that clashes, one button replaces it.
 6. **Save.** Everything is saved together or not at all, and you can undo it right after.
@@ -420,7 +420,7 @@ The clock at the top opens your last 50 chats. Tap one to continue it, or delete
 | Week starts on | Settings | Monday or Sunday |
 | Layout | Settings (web, on a laptop) | Desktop layout, or the phone view |
 | AI Settings | Settings | Your keys, your computer and the order in which they are asked |
-| Class reminders, weekly digest | Settings (Android, iOS) | When to remind you |
+| Class Reminders | Settings (Android, iOS) | When to remind you |
 | Vibration | Settings (Android, iOS) | A small tap when you press things |
 | App lock | Settings (Android, iOS) | Face, fingerprint or passcode to open the app |
 | Export all data, delete all data | Settings | See [§15](#15-your-data-storage-backups-and-deletion) |
@@ -436,9 +436,9 @@ The clock at the top opens your last 50 chats. Tap one to continue it, or delete
 ## 15. Your data: storage, backups and deletion
 
 - **Where it lives:** in the app on your phone, or in your browser on the web. There is **no CampusIQ server**, so nobody else, including the developer, can see your records.
-- **Automatic backups:** on a phone, CampusIQ keeps a copy of each day for a week. It never asks or reminds you. *Restore a backup* in Settings lists them. They are on the same phone, so they are gone when you delete the app.
-- **Your own copy:** *Export all data* saves a backup file you can keep anywhere, and *Restore a backup* in Settings or on the welcome screen brings it back. It replaces what is there, after asking, and you can undo it right away. AI keys aren't in the file. Without an exported file, uninstalling the app or clearing your browser's data deletes your records for good.
-- **Deleting everything:** *Delete all data* in Settings lists what goes, asks once more, then returns to setup. It doesn't cancel your keys with their providers or delete files you exported.
+- **Automatic backups:** on a phone, CampusIQ keeps a copy of each day for a week. It never asks or reminds you. *Restore a Backup* in Settings lists them. They are on the same phone, so they are gone when you delete the app.
+- **Your own copy:** *Export All Data* saves a backup file you can keep anywhere, and *Restore a Backup* in Settings or on the welcome screen brings it back. It replaces what is there, after asking, and you can undo it right away. AI keys aren't in the file. Without an exported file, uninstalling the app or clearing your browser's data deletes your records for good.
+- **Deleting everything:** *Delete All Data* in Settings lists what goes, asks once more, then returns to setup. It doesn't cancel your keys with their providers or delete files you exported.
 - **What AI sends:** only when you use it, and only to the providers you set up: your message, the recent chat, a summary of your subjects, timetable, attendance and grades, and any photo you attached. Reading a timetable photo sends just the photo and your message.
 
 Read the full **[Privacy Policy](PRIVACY_POLICY.md)** for details.
@@ -520,7 +520,7 @@ Apps sideloaded with a free Apple ID expire after 7 days. Refresh it in AltStore
 | **CGPA** | Cumulative GPA across all completed semesters |
 | **CIE / internals** | Continuous internal evaluation marks from tests and assignments |
 | **SEE / externals** | Semester-end examination marks |
-| **Grade point** | The number (e.g. 10, 9, 8…) your grade maps to |
+| **Grade Point** | The number (e.g. 10, 9, 8…) your grade maps to |
 | **Credits** | The weight of a course in GPA calculations |
 | **Review** | The changes AI prepared, waiting for you to check and save |
 | **Ollama** | Free software that runs AI models like Gemma on your own computer |

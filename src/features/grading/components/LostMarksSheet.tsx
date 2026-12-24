@@ -17,12 +17,12 @@ export function LostMarksSheet({ visible, losses, onConfirm, onClose }: LostMark
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Some marks don't fit"
+      title="Some Marks Don't Fit"
       message="Saving these rules removes the marks below. All your other marks stay."
       footer={
         <>
-          <Button label="Go back and change the rules" block onPress={onClose} />
-          <Button label="Save and remove these marks" variant="danger" block onPress={onConfirm} />
+          <Button label="Go Back and Change the Rules" block onPress={onClose} />
+          <Button label="Save and Remove These Marks" variant="danger" block onPress={onConfirm} />
         </>
       }
     >

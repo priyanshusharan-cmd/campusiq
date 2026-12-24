@@ -16,13 +16,13 @@ import { WeekdayField } from './components/WeekdayField';
 import { useClassForm } from './hooks/useClassForm';
 
 const REPEATS: readonly { value: Repeat; label: string }[] = [
-  { value: 'weekly', label: 'Weekly class' },
-  { value: 'once', label: 'Extra class' },
+  { value: 'weekly', label: 'Weekly Class' },
+  { value: 'once', label: 'Extra Class' },
 ];
 
 const COUNTS_FROM: readonly { value: CountsFrom; label: string; hint: string }[] = [
   { value: 'today', label: 'Today', hint: 'Your attendance so far stays as it is.' },
-  { value: 'semesterStart', label: 'Semester start', hint: 'Past weeks count as attended until you mark the ones you missed.' },
+  { value: 'semesterStart', label: 'Semester Start', hint: 'Past weeks count as attended until you mark the ones you missed.' },
 ];
 
 const TYPES: readonly { value: ClassType; label: string }[] = [
@@ -47,28 +47,28 @@ export function ClassFormScreen({ route, params }: ClassFormScreenProps) {
 
   if (mode === 'missing') {
     return (
-      <Screen title="Edit class">
-        <EmptyState icon="calendar-outline" title="This class isn't in your timetable" message="It may have been deleted or replaced by an import." action={{ label: 'Open timetable', onPress: () => router.replace('/schedule') }} />
+      <Screen title="Edit Class">
+        <EmptyState icon="calendar-outline" title="This Class Isn't in Your Timetable" message="It may have been deleted or replaced by an import." action={{ label: 'Open Timetable', onPress: () => router.replace('/schedule') }} />
       </Screen>
     );
   }
   if (subjects.length === 0) {
     return (
-      <Screen title="Add a class">
-        <EmptyState icon="book-outline" title="Add a subject first" message="Every class belongs to a subject. Once it's there, you can add its classes." action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }} />
+      <Screen title="Add a Class">
+        <EmptyState icon="book-outline" title="Add a Subject First" message="Every class belongs to a subject. Once it's there, you can add its classes." action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }} />
       </Screen>
     );
   }
 
   return (
     <FormScreen
-      title={isEditing ? 'Edit class' : 'Add a class'}
+      title={isEditing ? 'Edit Class' : 'Add a Class'}
       subtitle={isEditing ? (draft.repeat === 'weekly' ? 'Repeats every week' : 'Extra class, only once') : undefined}
-      submitLabel={isEditing ? 'Save class' : 'Add class'}
+      submitLabel={isEditing ? 'Save Class' : 'Add Class'}
       onSubmit={save}
-      another={isEditing ? undefined : { label: 'Save and add another', onPress: saveAndAddAnother }}
+      another={isEditing ? undefined : { label: 'Save and Add Another', onPress: saveAndAddAnother }}
       problem={Object.values(errors)[0]}
-      remove={isEditing ? { label: 'Delete class', onPress: remove } : undefined}
+      remove={isEditing ? { label: 'Delete Class', onPress: remove } : undefined}
     >
       {isEditing ? null : <SegmentedControl accessibilityLabel="How often it takes place" options={REPEATS} value={draft.repeat} onChange={(repeat) => change({ repeat })} />}
       <SubjectField subjects={choices.length > 0 ? choices : subjects} value={draft.subjectId} onChange={changeSubject} error={errors.subjectId} />
@@ -90,14 +90,14 @@ export function ClassFormScreen({ route, params }: ClassFormScreenProps) {
           {errors.overlap}
         </Text>
       ) : null}
-      {cancelClash ? <Button label={`Cancel ${cancelClash.name} that day`} variant="secondary" size="sm" onPress={cancelClash.onPress} /> : null}
-      {outsideCollegeHours ? <Button label="Change college timings" variant="secondary" size="sm" onPress={() => router.push('/college-timings')} /> : null}
+      {cancelClash ? <Button label={`Cancel ${cancelClash.name} That Day`} variant="secondary" size="sm" onPress={cancelClash.onPress} /> : null}
+      {outsideCollegeHours ? <Button label="Change College Timings" variant="secondary" size="sm" onPress={() => router.push('/college-timings')} /> : null}
       {asksCountsFrom ? (
-        <SegmentedControl label="Counts from" options={COUNTS_FROM} value={draft.countsFrom} onChange={(countsFrom) => change({ countsFrom })} hint={COUNTS_FROM.find(({ value }) => value === draft.countsFrom)?.hint} />
+        <SegmentedControl label="Counts From" options={COUNTS_FROM} value={draft.countsFrom} onChange={(countsFrom) => change({ countsFrom })} hint={COUNTS_FROM.find(({ value }) => value === draft.countsFrom)?.hint} />
       ) : null}
       <SegmentedControl label="Type" options={TYPES} value={draft.type} onChange={(type) => change({ type })} />
       <TextInput
-        label={isLab ? 'Lab and batch' : 'Room'}
+        label={isLab ? 'Lab and Batch' : 'Room'}
         placeholder={isLab ? 'Enter lab and batch' : 'Enter room number'}
         value={draft.room}
         onChangeText={(room) => change({ room })}
@@ -106,7 +106,7 @@ export function ClassFormScreen({ route, params }: ClassFormScreenProps) {
       {subject ? (
         <>
           <TextInput label="Teacher" placeholder="Enter teacher name" hint={`Saved for all ${subject.name} classes.`} value={draft.faculty} onChangeText={(faculty) => change({ faculty })} autoCapitalize="words" />
-          <ColorPicker label="Colour in the timetable" value={draft.color || subject.color} onChange={(color) => change({ color })} />
+          <ColorPicker label="Colour in the Timetable" value={draft.color || subject.color} onChange={(color) => change({ color })} />
         </>
       ) : null}
     </FormScreen>

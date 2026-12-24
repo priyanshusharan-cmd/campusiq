@@ -12,10 +12,10 @@ export function ProposalCard({ draft, onReview }: { draft: AcademicActionDraft; 
       <View>
         <Text variant="bodySemiBold">{describeContents(draft)}</Text>
         <Text variant="small" tone="secondary">
-          Not saved yet
+          Not Saved Yet
         </Text>
       </View>
-      <Button label="Check the changes" block onPress={onReview} />
+      <Button label="Check the Changes" block onPress={onReview} />
     </Card>
   );
 }

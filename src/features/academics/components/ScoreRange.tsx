@@ -12,9 +12,9 @@ const describePoint = (label: string, percent: number, grade: GradeBoundary) => 
 /** From the marks already safe to the highest total still possible, with the grade at each point. */
 export function ScoreRange({ needs: { expected, secured, possible, options } }: { needs: SubjectNeeds }) {
   const points = [
-    describePoint('Safe now', secured, options[0].grade),
-    expected ? describePoint('Heading for', expected.percent, expected.grade) : { label: 'Heading for', marks: '–', grade: '' },
-    describePoint('At best', possible, options[options.length - 1].grade),
+    describePoint('Safe Now', secured, options[0].grade),
+    expected ? describePoint('Heading For', expected.percent, expected.grade) : { label: 'Heading For', marks: '–', grade: '' },
+    describePoint('At Best', possible, options[options.length - 1].grade),
   ];
 
   return (
@@ -22,7 +22,7 @@ export function ScoreRange({ needs: { expected, secured, possible, options } }: 
       <RangeBar expected={expected?.percent ?? null} possible={possible} accessibilityLabel="Expected marks out of 100" />
       <View style={styles.points}>
         {points.map(({ label, marks, grade }) => (
-          <View key={label} accessible accessibilityLabel={`${label}: ${marks === '–' ? 'no marks yet' : `${marks}, grade ${grade}`}`} style={styles.point}>
+          <View key={label} accessible accessibilityLabel={`${label}: ${marks === '–' ? 'No Marks Yet' : `${marks}, grade ${grade}`}`} style={styles.point}>
             <Text variant="stat" tabular>
               {[marks, grade].filter(Boolean).join(' ')}
             </Text>

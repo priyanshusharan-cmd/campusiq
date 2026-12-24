@@ -21,7 +21,7 @@ export function GradeSheet({ row, onChange, onRemove, onClose }: GradeSheetProps
     <Sheet
       visible={row !== null}
       onClose={onClose}
-      title={row?.letter ? `Grade ${row.letter}` : 'New grade'}
+      title={row?.letter ? `Grade ${row.letter}` : 'New Grade'}
       footer={
         <View style={styles.buttons}>
           {onRemove ? <Button label="Remove" variant="danger" onPress={onRemove} style={styles.button} /> : null}
@@ -32,8 +32,8 @@ export function GradeSheet({ row, onChange, onRemove, onClose }: GradeSheetProps
       {row ? (
         <View style={styles.fields}>
           <TextInput label="Grade" required placeholder="Enter grade" value={row.letter} onChangeText={(letter) => onChange({ ...row, letter })} maxLength={LONGEST_GRADE} autoCapitalize="characters" autoCorrect={false} />
-          <NumberField label="Grade points" required value={row.points} onChange={(points) => onChange({ ...row, points })} max={MAX_POINTS} decimals={1} />
-          <NumberField label="Starts at" required suffix="marks" hint="Out of 100." value={row.minMarks} onChange={(minMarks) => onChange({ ...row, minMarks })} max={100} decimals={2} />
+          <NumberField label="Grade Points" required value={row.points} onChange={(points) => onChange({ ...row, points })} max={MAX_POINTS} decimals={1} />
+          <NumberField label="Starts At" required suffix="marks" hint="Out of 100." value={row.minMarks} onChange={(minMarks) => onChange({ ...row, minMarks })} max={100} decimals={2} />
         </View>
       ) : null}
     </Sheet>

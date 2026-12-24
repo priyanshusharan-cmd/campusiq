@@ -13,6 +13,7 @@ export function setupNotificationListeners(): () => void {
     // The profile holds the semester and its dates.
     useProfileStore.subscribe((state, previous) => state.profile !== previous.profile && update()),
   ];
-  update();
+  // At launch even when they are off, which clears what an earlier version had planned.
+  void scheduleClassReminders();
   return () => unsubscribe.forEach((stop) => stop());
 }

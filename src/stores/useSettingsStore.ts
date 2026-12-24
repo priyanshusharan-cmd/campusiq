@@ -54,7 +54,6 @@ interface SettingsState {
   hapticFeedback: boolean;
   classReminders: boolean;
   reminderMinutesBefore: number;
-  weeklyDigest: boolean;
 
   // App state
   onboardingCompleted: boolean;
@@ -112,7 +111,6 @@ interface SettingsState {
   setOnboardingCompleted: (completed: boolean) => void;
   toggleHapticFeedback: () => void;
   toggleClassReminders: () => void;
-  toggleWeeklyDigest: () => void;
   toggleAppLock: () => void;
   updateStreak: (todayStr: string) => void;
   setReminderMinutes: (minutes: number) => void;
@@ -142,7 +140,6 @@ const initialState = {
   hapticFeedback: true,
   classReminders: false,
   reminderMinutesBefore: DEFAULTS.reminderMinutesBefore,
-  weeklyDigest: false,
   onboardingCompleted: false,
   hasSeenWelcome: false,
   streakCount: 0,
@@ -207,7 +204,6 @@ export const useSettingsStore = create<SettingsState>()(
 
       toggleClassReminders: () => set((s) => ({ classReminders: !s.classReminders })),
 
-      toggleWeeklyDigest: () => set((s) => ({ weeklyDigest: !s.weeklyDigest })),
       
       toggleAppLock: () => set((s) => ({ appLockEnabled: !s.appLockEnabled })),
 

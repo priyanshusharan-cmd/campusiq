@@ -22,7 +22,7 @@ const SEGMENTS = 3;
 /** A value the assistant wrote that matches no choice stays visible until it is replaced. */
 const withCurrent = (options: readonly Choice[], value: string) => (value === '' || options.some((option) => option.value === value) ? options : [{ value, label: value }, ...options]);
 
-const NO_SUBJECTS = { title: 'No subjects yet', message: 'Close this and add the missing subject first.' };
+const NO_SUBJECTS = { title: 'No Subjects Yet', message: 'Close this and add the missing subject first.' };
 
 /** The right control for one value of a proposed change. */
 export function FieldEditor({ field, value, onChange, subjects, savedSubjects }: FieldEditorProps) {

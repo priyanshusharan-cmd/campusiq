@@ -37,8 +37,8 @@ export function MonthCalendar({ getStatus, onPressDay, weekStartsOn, initialMont
         <Text variant="h3" accessibilityLiveRegion="polite" style={styles.month}>
           {format(month, isSameYear(month, now) ? 'MMMM' : 'MMMM yyyy')}
         </Text>
-        <IconButton icon="chevron-back" label="Previous month" color={colors.textSecondary} onPress={() => setMonth((current) => addMonths(current, -1))} />
-        <IconButton icon="chevron-forward" label="Next month" color={colors.textSecondary} onPress={() => setMonth((current) => addMonths(current, 1))} style={styles.next} />
+        <IconButton icon="chevron-back" label="Previous Month" color={colors.textSecondary} onPress={() => setMonth((current) => addMonths(current, -1))} />
+        <IconButton icon="chevron-forward" label="Next Month" color={colors.textSecondary} onPress={() => setMonth((current) => addMonths(current, 1))} style={styles.next} />
       </View>
       <View style={styles.week} aria-hidden>
         {weeks[0].map((day) => (

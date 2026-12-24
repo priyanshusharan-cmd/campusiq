@@ -25,7 +25,7 @@ export function DayWithoutClasses({ day, onAddClass, onChangeDay }: DayWithoutCl
         icon="sunny-outline"
         title="Holiday"
         message="Regular classes are off and don't count towards your attendance."
-        action={{ label: 'Change this day', onPress: onChangeDay }}
+        action={{ label: 'Change This Day', onPress: onChangeDay }}
       />
     );
   }
@@ -34,9 +34,9 @@ export function DayWithoutClasses({ day, onAddClass, onChangeDay }: DayWithoutCl
     return (
       <EmptyState
         icon="calendar-outline"
-        title={isBefore ? 'Before your semester' : 'After your semester'}
+        title={isBefore ? 'Before Your Semester' : 'After Your Semester'}
         message={isBefore ? `It starts on ${formatDay(semesterStart)}.` : `It ends on ${semesterEnd ? formatDay(semesterEnd) : 'an earlier day'}.`}
-        action={{ label: 'Change semester dates', onPress: () => router.push({ pathname: '/profile', params: { edit: '1' } }) }}
+        action={{ label: 'Change Semester Dates', onPress: () => router.push({ pathname: '/profile', params: { edit: '1' } }) }}
       />
     );
   }
@@ -45,7 +45,7 @@ export function DayWithoutClasses({ day, onAddClass, onChangeDay }: DayWithoutCl
       icon="calendar-outline"
       title={`No classes on ${format(parseISO(day.date), 'EEEE')}`}
       message="Add one that repeats every week, or an extra class for just this day."
-      action={{ label: 'Add class', onPress: onAddClass }}
+      action={{ label: 'Add Class', onPress: onAddClass }}
     />
   );
 }

@@ -36,6 +36,6 @@ export const describeClass = (entry: TimetableEntry): string =>
 
 /** "CS401, Prof. Rao, 6 classes". */
 export function describeSubject({ subject, classes }: SubjectClasses): string {
-  const text = [subject.code, subject.faculty, classes.length > 0 ? countClasses(classes.length) : 'no classes yet'].filter(Boolean).join(', ');
+  const text = [subject.code, subject.faculty, classes.length > 0 ? countClasses(classes.length) : 'No Classes Yet'].filter(Boolean).join(', ');
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

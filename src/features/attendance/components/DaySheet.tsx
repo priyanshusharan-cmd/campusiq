@@ -48,7 +48,7 @@ export function DaySheet({ subject, visible, onClose, date }: DaySheetProps) {
                 key={entry.id}
                 title={formatTime(entry.startTime)}
                 subtitle={describeClass(entry)}
-                value={status ? statusLooks[status].label : 'Not marked'}
+                value={status ? statusLooks[status].label : 'Not Marked'}
                 onPress={() => choice.open(toItem(entry))}
               />
             );
@@ -77,9 +77,9 @@ function EmptyDay({ subject, visible, onClose, date, title }: Omit<DaySheetProps
       title={title}
       footer={
         isOutside ? (
-          <Button label="Change semester dates" variant="secondary" block onPress={go(() => router.push({ pathname: '/profile', params: { edit: '1' } }))} />
+          <Button label="Change Semester Dates" variant="secondary" block onPress={go(() => router.push({ pathname: '/profile', params: { edit: '1' } }))} />
         ) : (
-          <Button label="Add an extra class" block onPress={go(() => router.push({ pathname: '/create-extra-class', params: { subjectId: subject.id, date } }))} />
+          <Button label="Add an Extra Class" block onPress={go(() => router.push({ pathname: '/create-extra-class', params: { subjectId: subject.id, date } }))} />
         )
       }
     >

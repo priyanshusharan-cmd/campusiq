@@ -6,9 +6,9 @@ import { requestNotificationPermissions, scheduleClassReminders } from '@/utils/
 async function ensurePermission(): Promise<boolean> {
   if (await requestNotificationPermissions()) return true;
   const openSettings = await confirmAction({
-    title: 'Allow notifications first',
+    title: 'Allow Notifications First',
     message: "CampusIQ can't remind you until you allow notifications in your phone's settings.",
-    confirmLabel: 'Open settings',
+    confirmLabel: 'Open Settings',
   });
   if (openSettings) await Linking.openSettings();
   return false;
@@ -17,24 +17,20 @@ async function ensurePermission(): Promise<boolean> {
 /** Changes a reminder setting and keeps the phone's scheduled notifications in line with it. */
 export function useReminderSettings() {
   const classReminders = useSettingsStore((s) => s.classReminders);
-  const weeklyDigest = useSettingsStore((s) => s.weeklyDigest);
   const minutesBefore = useSettingsStore((s) => s.reminderMinutesBefore);
   const toggleClassReminders = useSettingsStore((s) => s.toggleClassReminders);
-  const toggleWeeklyDigest = useSettingsStore((s) => s.toggleWeeklyDigest);
   const setReminderMinutes = useSettingsStore((s) => s.setReminderMinutes);
 
-  const change = async (turnsOn: boolean, toggle: () => void) => {
-    if (turnsOn && !(await ensurePermission())) return;
-    toggle();
+  const setClassReminders = async (on: boolean) => {
+    if (on && !(await ensurePermission())) return;
+    toggleClassReminders();
     await scheduleClassReminders();
   };
 
   return {
     classReminders,
-    weeklyDigest,
     minutesBefore,
-    setClassReminders: (on: boolean) => void change(on, toggleClassReminders),
-    setWeeklyDigest: (on: boolean) => void change(on, toggleWeeklyDigest),
+    setClassReminders: (on: boolean) => void setClassReminders(on),
     setMinutesBefore: (minutes: number) => {
       setReminderMinutes(minutes);
       void scheduleClassReminders();

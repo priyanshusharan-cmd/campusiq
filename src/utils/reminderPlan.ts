@@ -2,7 +2,7 @@ import { addDays, subMinutes } from 'date-fns';
 import { getClassesOnDate, timeToMinutes, toDateString } from '@/lib/schedule';
 import type { AttendanceRecord, ClassType, DayEvents, SemesterBounds, Subject, TimetableEntry } from '@/types';
 
-/** iPhones keep at most 64 planned notifications. A few stay free for the weekly digest. */
+/** iPhones keep at most 64 planned notifications. */
 export const MAX_REMINDERS = 60;
 /** How far ahead to look when there are few classes. The plan moves on each time the app opens. */
 const DAYS_AHEAD = 56;

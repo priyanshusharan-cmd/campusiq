@@ -19,7 +19,7 @@ export function GradeNeeds({ needs: { options, open, lastTest }, scheme }: Grade
   const rows = [...outOfReach, ...withinReach].filter(({ grade }) => grade.gradePoints > 0).sort((a, b) => b.grade.gradePoints - a.grade.gradePoints);
 
   return (
-    <Section title="What each grade needs" footnote={lastTest ? `Marks in ${lastTest}.` : 'Marks in everything that is left, together.'}>
+    <Section title="What Each Grade Needs" footnote={lastTest ? `Marks in ${lastTest}.` : 'Marks in everything that is left, together.'}>
       <RowGroup>
         {rows.map(({ grade, text }) => (
           <View key={grade.id} accessible style={styles.row}>

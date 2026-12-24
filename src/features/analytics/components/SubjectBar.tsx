@@ -21,7 +21,7 @@ export function SubjectBar({ name, value, note, isProblem, percentage, target, o
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[name, value === '–' ? 'no classes yet' : value, note, `target ${target}%`].filter(Boolean).join(', ')}
+      accessibilityLabel={[name, value === '–' ? 'No Classes Yet' : value, note, `target ${target}%`].filter(Boolean).join(', ')}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed ? { backgroundColor: colors.surfacePressed } : null]}
     >

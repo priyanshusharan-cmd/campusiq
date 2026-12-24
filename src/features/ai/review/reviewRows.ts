@@ -26,12 +26,12 @@ const getFieldText = (section: Exclude<SectionKey, 'changes'>, key: string, valu
 };
 
 const describeClass = ({ subject, start, end, room, type }: ActionClass): RowText => ({
-  title: subject || 'Class without a subject',
+  title: subject || 'Class Without a Subject',
   note: join([showTimes(start, end), type === 'lab' && 'lab', room]),
 });
 
 const describeRange = ({ subject, status, from, to, day, start }: AttendanceRange): RowText => ({
-  title: subject || 'All subjects',
+  title: subject || 'All Subjects',
   note: join([
     getFieldText('attendanceRanges', 'status', status),
     from === to ? showDate(from) : `${showDate(from)} to ${showDate(to)}`,
@@ -81,7 +81,7 @@ export function describeRow(draft: AcademicActionDraft, section: SectionKey, ind
     case 'subjects': {
       const { id, name, code, credits, type, faculty } = draft.subjects[index];
       return {
-        title: name || 'Subject without a name',
+        title: name || 'Subject Without a Name',
         note: join([id ? 'Update' : 'New', code, credits !== null && `${credits} ${credits === 1 ? 'credit' : 'credits'}`, type && getFieldText('subjects', 'type', type).toLowerCase(), faculty]),
       };
     }
@@ -90,13 +90,13 @@ export function describeRow(draft: AcademicActionDraft, section: SectionKey, ind
     case 'results': {
       const { subject, credits, marks, maxMarks, grade, gradePoint } = draft.results[index];
       return {
-        title: subject || 'Result without a subject',
+        title: subject || 'Result Without a Subject',
         note: join([credits !== null && `${credits} credits`, marks !== null && `${marks} of ${maxMarks ?? '?'}`, grade && `grade ${grade}`, gradePoint !== null && `${gradePoint} points`]) || 'Nothing read yet',
       };
     }
     case 'attendance': {
       const { subject, status, date, start } = draft.attendance[index];
-      return { title: subject || 'No subject', note: join([getFieldText('attendance', 'status', status), showDate(date), start && showTime(start)]) };
+      return { title: subject || 'No Subject', note: join([getFieldText('attendance', 'status', status), showDate(date), start && showTime(start)]) };
     }
     case 'attendanceRanges':
       return describeRange(draft.attendanceRanges[index]);

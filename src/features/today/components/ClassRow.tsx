@@ -19,9 +19,9 @@ interface ClassRowProps {
   onPress: () => void;
 }
 
-/** "Room 203, don't miss it" from whatever is known about the class. */
+/** "Room 203, Don't Miss It" from whatever is known about the class. */
 function describeClass({ entry, attendance, status, started }: Pick<ClassRowProps, 'entry' | 'attendance' | 'status' | 'started'>): string {
-  const state = status ? statusLooks[status].label.toLowerCase() : started ? 'not marked' : attendance ? describeOutlookBriefly(attendance) : '';
+  const state = status ? statusLooks[status].label : started ? 'Not Marked' : attendance ? describeOutlookBriefly(attendance) : '';
   return capitalise([entry.room.trim() || entry.faculty.trim(), state].filter(Boolean).join(', '));
 }
 

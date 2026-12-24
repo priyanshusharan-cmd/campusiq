@@ -27,9 +27,9 @@ export function OverviewTab({ analytics }: { analytics: Analytics }) {
       ]}
     />
   );
-  const trend = results.length < 2 ? <TabNote title="SGPA by semester" text="Add the results of two semesters to see how your SGPA changes." /> : <SgpaTrend semesters={semesters} />;
+  const trend = results.length < 2 ? <TabNote title="SGPA by Semester" text="Add the results of two semesters to see how your SGPA changes." /> : <SgpaTrend semesters={semesters} />;
   const bars = (
-    <Section title="Attendance by subject" footnote={describeTargetLine(attendance)}>
+    <Section title="Attendance by Subject" footnote={describeTargetLine(attendance)}>
       <AttendanceBars attendance={attendance} />
     </Section>
   );

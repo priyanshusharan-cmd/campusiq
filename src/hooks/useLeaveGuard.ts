@@ -31,7 +31,7 @@ export function useLeaveGuard({ hasChanges, save, asks = true, fallback }: Leave
   useUnloadWarning(isUnsaved);
 
   usePreventRemove(isUnsaved && asks, async ({ data }) => {
-    const confirmed = await confirmAction({ title: 'Leave without saving?', message: 'Your changes on this screen will be lost.', confirmLabel: 'Leave', destructive: true });
+    const confirmed = await confirmAction({ title: 'Leave Without Saving?', message: 'Your changes on this screen will be lost.', confirmLabel: 'Leave', destructive: true });
     if (confirmed) setConfirmedAction(data.action);
   });
 

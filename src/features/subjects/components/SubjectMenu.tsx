@@ -16,13 +16,13 @@ export function SubjectMenu({ subject, visible, onClose }: SubjectMenuProps) {
   const router = useRouter();
   const { id: subjectId, name, type } = subject;
 
-  const labAction: MenuAction = { label: 'Add a lab class', icon: 'flask-outline', onPress: () => router.push({ pathname: '/create-class', params: { subjectId, isLab: 'true' } }) };
+  const labAction: MenuAction = { label: 'Add a Lab Class', icon: 'flask-outline', onPress: () => router.push({ pathname: '/create-class', params: { subjectId, isLab: 'true' } }) };
   const actions: MenuAction[] = [
-    { label: 'Add a weekly class', icon: 'calendar-outline', onPress: () => router.push({ pathname: '/create-class', params: { subjectId } }) },
+    { label: 'Add a Weekly Class', icon: 'calendar-outline', onPress: () => router.push({ pathname: '/create-class', params: { subjectId } }) },
     ...(type === 'theory' ? [] : [labAction]),
-    { label: 'Add an extra class', description: 'Happens on one date only', icon: 'add-circle-outline', onPress: () => router.push({ pathname: '/create-extra-class', params: { subjectId, date: getTodayString() } }) },
-    { label: 'Edit subject', icon: 'create-outline', onPress: () => router.push({ pathname: '/create-subject', params: { id: subjectId } }) },
-    { label: 'Delete subject', icon: 'trash-outline', destructive: true, onPress: () => deleteSubject(subject) },
+    { label: 'Add an Extra Class', description: 'Happens on one date only', icon: 'add-circle-outline', onPress: () => router.push({ pathname: '/create-extra-class', params: { subjectId, date: getTodayString() } }) },
+    { label: 'Edit Subject', icon: 'create-outline', onPress: () => router.push({ pathname: '/create-subject', params: { id: subjectId } }) },
+    { label: 'Delete Subject', icon: 'trash-outline', destructive: true, onPress: () => deleteSubject(subject) },
   ];
   return <ActionMenu visible={visible} onClose={onClose} title={name} actions={actions} />;
 }

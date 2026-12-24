@@ -8,7 +8,7 @@ import { MIN_TOUCH, spacing, useTheme } from '@/theme';
 export function TargetLegend({ target }: { target?: number }) {
   const { colors } = useTheme();
   const router = useRouter();
-  const label = target === undefined ? "Each subject's target" : `Your target, ${target}%`;
+  const label = target === undefined ? "Each Subject's Target" : `Your Target, ${target}%`;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${label}. Change`} onPress={() => router.push('/academics/attendance-goals')} style={({ pressed }) => [styles.legend, pressed ? styles.pressed : null]}>
       <View aria-hidden style={[styles.tick, { backgroundColor: colors.textPrimary }]} />

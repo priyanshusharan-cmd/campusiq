@@ -23,7 +23,7 @@ export function LabMatchCard({ match: { label, subject, count }, onConfirm, onCo
       </View>
       <View style={styles.buttons}>
         <Button label="Yes" variant="secondary" size="sm" onPress={onConfirm} />
-        <Button label="No, choose another" variant="secondary" size="sm" onPress={onCorrect} />
+        <Button label="No, Choose Another" variant="secondary" size="sm" onPress={onCorrect} />
       </View>
     </Card>
   );

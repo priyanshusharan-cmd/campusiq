@@ -38,12 +38,12 @@ export function SubjectTargetSheet({ subject, attendance, visible, onClose }: Su
     <Sheet
       visible={visible}
       onClose={close}
-      title="Attendance target"
+      title="Attendance Target"
       message={subject.name}
       footer={
         <>
-          <Button label="Save target" block onPress={() => save(target)} />
-          {subject.attendanceTarget !== undefined ? <Button label={`Use the overall target, ${overallTarget}%`} variant="secondary" block onPress={() => save(undefined)} /> : null}
+          <Button label="Save Target" block onPress={() => save(target)} />
+          {subject.attendanceTarget !== undefined ? <Button label={`Use the Overall Target, ${overallTarget}%`} variant="secondary" block onPress={() => save(undefined)} /> : null}
         </>
       }
     >

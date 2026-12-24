@@ -34,10 +34,10 @@ export function ReviewOptionsCard({ review }: { review: Review }) {
     <RowGroup>
       <ListRow title="Semester" subtitle={isElsewhere ? `You are in semester ${currentSemester}, so you won't see these classes and subjects yet` : undefined} subtitleTone="danger" trailing={<Stepper label="semester" min={1} max={MAX_SEMESTER} value={options.semester} onChange={changeSemester} />} />
       {draft.classes.length > 0 && hasOldClasses ? (
-        <SwitchRow title="Replace my timetable" subtitle={options.replaceWeekly ? 'Your old weekly classes are removed' : addingNote} value={options.replaceWeekly} onChange={setReplaceWeekly} />
+        <SwitchRow title="Replace My Timetable" subtitle={options.replaceWeekly ? 'Your old weekly classes are removed' : addingNote} value={options.replaceWeekly} onChange={setReplaceWeekly} />
       ) : null}
       {draft.classes.length > 0 && hasOldClasses && options.replaceWeekly ? (
-        <SwitchRow title="Replace extra classes too" subtitle="The ones on a single date" value={options.replaceDated} onChange={setReplaceDated} />
+        <SwitchRow title="Replace Extra Classes Too" subtitle="The ones on a single date" value={options.replaceDated} onChange={setReplaceDated} />
       ) : null}
       {hasReportedTotal ? (
         <View style={styles.totals}>

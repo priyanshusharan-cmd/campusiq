@@ -27,7 +27,7 @@ export default function ClassListScreen() {
   if (groups.length === 0) {
     return (
       <Screen title="Classes">
-        <EmptyState icon="book-outline" title="Add your subjects first" message="Then add the classes of each one, or import a whole timetable." action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }} />
+        <EmptyState icon="book-outline" title="Add Your Subjects First" message="Then add the classes of each one, or import a whole timetable." action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }} />
       </Screen>
     );
   }
@@ -37,7 +37,7 @@ export default function ClassListScreen() {
       title="Classes"
       subtitle={`${countClasses(total)} in ${countSubjects(groups.length)}`}
       width="page"
-      actions={<AddButton label="Add a class" onPress={addClass} />}
+      actions={<AddButton label="Add a Class" onPress={addClass} />}
     >
       <View style={styles.columns}>
         {columns.map((column, index) => (

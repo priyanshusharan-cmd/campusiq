@@ -20,7 +20,7 @@ const FILTERS: readonly { value: HistoryFilter; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'present', label: 'Attended' },
   { value: 'absent', label: 'Missed' },
-  { value: 'assumed', label: 'Not marked' },
+  { value: 'assumed', label: 'Not Marked' },
   { value: 'cancelled', label: 'Cancelled' },
   { value: 'holiday', label: 'Holiday' },
 ];
@@ -55,7 +55,7 @@ export function PastClasses({ subject, classes, hasBothTypes }: PastClassesProps
 
   if (classes.length === 0) return null;
   return (
-    <Section title="Past classes" action={classes.length > RECENT ? { label: showsAll ? 'Show fewer' : `Show all ${classes.length}`, onPress: toggleAll } : undefined}>
+    <Section title="Past Classes" action={classes.length > RECENT ? { label: showsAll ? 'Show Fewer' : `Show All ${classes.length}`, onPress: toggleAll } : undefined}>
       {showsAll ? (
         <View style={styles.filters}>
           {hasBothTypes ? <SegmentedControl accessibilityLabel="Class type" options={TYPES} value={type} onChange={setType} /> : null}

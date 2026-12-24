@@ -38,10 +38,10 @@ export function AnswererButton({ choices, setChoices, isSetUp, ready }: ReturnTy
       <Sheet
         visible={open}
         onClose={() => setOpen(false)}
-        title="Who answers first?"
+        title="Who Answers First?"
         footer={
           <Button
-            label={options.length > 0 ? 'AI Settings' : 'Add an AI key'}
+            label={options.length > 0 ? 'AI Settings' : 'Add an AI Key'}
             variant="secondary"
             block
             onPress={() => {
@@ -51,7 +51,7 @@ export function AnswererButton({ choices, setChoices, isSetUp, ready }: ReturnTy
           />
         }
       >
-        <RadioRows<Answerer> label="Who answers first" options={[...options, WITHOUT_AI]} value={first ?? 'none'} onChange={choose} />
+        <RadioRows<Answerer> label="Who Answers First" options={[...options, WITHOUT_AI]} value={first ?? 'none'} onChange={choose} />
       </Sheet>
     </>
   );

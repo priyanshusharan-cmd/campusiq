@@ -69,7 +69,7 @@ export function ReviewScreen({ draft: initial, onChangeDraft, onClose, onSaved }
 
   return (
     <Screen
-      title="Check changes"
+      title="Check Changes"
       onBack={onClose}
       contentStyle={styles.content}
       footer={
@@ -84,11 +84,11 @@ export function ReviewScreen({ draft: initial, onChangeDraft, onClose, onSaved }
               Choose your batch above. Then you can save.
             </Text>
           ) : canReplaceOld ? (
-            <Button label="Replace my old timetable" size="lg" block onPress={() => review.setReplaceWeekly(true)} />
+            <Button label="Replace My Old Timetable" size="lg" block onPress={() => review.setReplaceWeekly(true)} />
           ) : problems.length > 0 ? (
-            <Button label={`Fix ${countOf(problems.length, 'problem')} first`} size="lg" block onPress={() => setOpen({ section: problems[0].section, index: problems[0].index })} />
+            <Button label={`Fix ${countOf(problems.length, 'problem')} First`} size="lg" block onPress={() => setOpen({ section: problems[0].section, index: problems[0].index })} />
           ) : (
-            <Button label={total === 1 ? 'Save this change' : `Save all ${total}`} size="lg" block disabled={total === 0} onPress={save} />
+            <Button label={total === 1 ? 'Save This Change' : `Save All ${total}`} size="lg" block disabled={total === 0} onPress={save} />
           )}
         </>
       }
@@ -105,7 +105,7 @@ export function ReviewScreen({ draft: initial, onChangeDraft, onClose, onSaved }
         <LabMatchCard key={`${match.label}-${match.subject}`} match={match} onConfirm={() => review.update(confirmLabMatch(draft, match))} onCorrect={() => editMatch(match)} />
       ))}
       {problems.length > 0 ? (
-        <Section title="Needs a look" action={{ label: onlyProblems ? 'Show all' : 'Only these', onPress: () => setOnlyProblems(!onlyProblems) }}>
+        <Section title="Needs a Look" action={{ label: onlyProblems ? 'Show All' : 'Only These', onPress: () => setOnlyProblems(!onlyProblems) }}>
           <RowGroup>{problems.map((problem) => renderRow(problem, problem))}</RowGroup>
         </Section>
       ) : null}
@@ -120,13 +120,13 @@ export function ReviewScreen({ draft: initial, onChangeDraft, onClose, onSaved }
             ) : null;
           })}
       <View style={styles.add}>
-        <Button label="Add a subject" icon="add" variant="secondary" size="sm" onPress={() => add('subjects')} />
-        {draft.classes.length > 0 ? <Button label="Add a class" icon="add" variant="secondary" size="sm" onPress={() => add('classes')} /> : null}
+        <Button label="Add a Subject" icon="add" variant="secondary" size="sm" onPress={() => add('subjects')} />
+        {draft.classes.length > 0 ? <Button label="Add a Class" icon="add" variant="secondary" size="sm" onPress={() => add('classes')} /> : null}
       </View>
       {summary.length > 0 || draft.message ? (
         <RowGroup>
           {summary.length > 0 ? (
-            <Disclosure title="Exactly what will change">
+            <Disclosure title="Exactly What Will Change">
               {summary.map((line, index) => (
                 <Text key={index} variant="small" tone="secondary">
                   {line}
@@ -135,7 +135,7 @@ export function ReviewScreen({ draft: initial, onChangeDraft, onClose, onSaved }
             </Disclosure>
           ) : null}
           {draft.message ? (
-            <Disclosure title="Note from the assistant">
+            <Disclosure title="Note from the Assistant">
               <Text tone="secondary">{draft.message}</Text>
             </Disclosure>
           ) : null}

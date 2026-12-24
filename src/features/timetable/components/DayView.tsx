@@ -61,7 +61,7 @@ export function DayView({ week, day, collegeHours, now, onSelect, onPressClass, 
         </Card>
         {hasClasses ? (
           <View style={styles.side}>
-            <Section title="Attendance in these subjects">
+            <Section title="Attendance in These Subjects">
               <Card padding={0}>
                 {listAttendance(day.classes).map((item, index) => (
                   <View key={item.subjectId} style={index > 0 ? [styles.divided, { borderTopColor: colors.divider }] : null}>

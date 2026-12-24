@@ -21,9 +21,9 @@ export const semesterGroup: readonly MenuItem[] = secondaryDestinations.map(({ l
 export function getSettingsGroups({ attendanceTarget, version }: MenuValues): readonly (readonly MenuItem[])[] {
   return [
     [
-      { title: 'Attendance target', icon: 'flag-outline', href: '/academics/attendance-goals', value: `${attendanceTarget}%` },
-      { title: 'College timings', icon: 'time-outline', href: '/college-timings' },
-      { title: 'Grading setup', icon: 'calculator-outline', href: '/grading-setup' },
+      { title: 'Attendance Target', icon: 'flag-outline', href: '/academics/attendance-goals', value: `${attendanceTarget}%` },
+      { title: 'College Timings', icon: 'time-outline', href: '/college-timings' },
+      { title: 'Grading Setup', icon: 'calculator-outline', href: '/grading-setup' },
     ],
     [
       { title: 'Settings', icon: 'settings-outline', href: '/settings' },

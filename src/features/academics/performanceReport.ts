@@ -35,7 +35,7 @@ function buildSubjectsSection({ needs }: PerformanceData): ReportSection {
   return {
     title: 'Subjects',
     empty: 'No subjects in this semester yet.',
-    columns: [...COURSE_COLUMNS, { label: 'Marks so far', align: 'right' }, { label: 'Expected grade', align: 'right' }, { label: 'Points', align: 'right' }],
+    columns: [...COURSE_COLUMNS, { label: 'Marks So Far', align: 'right' }, { label: 'Expected Grade', align: 'right' }, { label: 'Points', align: 'right' }],
     rows: needs.map(({ subject, secured, expected }) => [
       subject.code || '–',
       subject.name,
@@ -53,7 +53,7 @@ export function buildPerformanceReport(data: PerformanceData): Report {
   const credits = results ? results.reduce((sum, row) => sum + (Number(row.credits) || 0), 0) : needs.reduce((sum, { subject }) => sum + subject.credits, 0);
   const label = results ? 'SGPA' : 'Expected SGPA';
   return {
-    title: 'Performance report',
+    title: 'Performance Report',
     subtitle: `Semester ${semesterNumber}. Grade scale: ${scheme.name}.`,
     figures: [
       { value: formatProjectedSgpa(projection), label },

@@ -5,7 +5,7 @@ import type { ProfileFieldProps } from '../profileForm';
 export function NameField({ values, onChange }: ProfileFieldProps) {
   return (
     <TextInput
-      label="Full name"
+      label="Full Name"
       placeholder="Enter your full name"
       value={values.name}
       onChangeText={(name) => onChange({ name })}
@@ -30,7 +30,7 @@ export function DetailFields({ values, errors, onChange }: ProfileFieldProps) {
         autoCapitalize="words"
       />
       <TextInput label="Section" placeholder="Enter your section" value={values.section} onChangeText={(section) => onChange({ section })} autoCapitalize="characters" autoCorrect={false} />
-      <TextInput label="Roll number" placeholder="Enter your roll number" value={values.enrollmentNumber} onChangeText={(enrollmentNumber) => onChange({ enrollmentNumber })} autoCapitalize="characters" autoCorrect={false} />
+      <TextInput label="Roll Number" placeholder="Enter your roll number" value={values.enrollmentNumber} onChangeText={(enrollmentNumber) => onChange({ enrollmentNumber })} autoCapitalize="characters" autoCorrect={false} />
       <TextInput
         label="Email" placeholder="Enter your email address"
         value={values.email}
@@ -42,7 +42,7 @@ export function DetailFields({ values, errors, onChange }: ProfileFieldProps) {
         autoCapitalize="none"
         autoCorrect={false}
       />
-      <DateTimeField mode="date" label="Date of birth" value={values.dob} onChange={(dob) => onChange({ dob })} error={errors.dob} />
+      <DateTimeField mode="date" label="Date of Birth" value={values.dob} onChange={(dob) => onChange({ dob })} error={errors.dob} />
     </>
   );
 }

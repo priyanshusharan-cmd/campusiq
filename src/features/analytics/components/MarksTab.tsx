@@ -37,7 +37,7 @@ export function MarksTab({ analytics: { outlook } }: { analytics: Analytics }) {
     return (
       <EmptyState
         icon="school-outline"
-        title="No marks yet"
+        title="No Marks Yet"
         message="Open a subject in Grades and add its first marks."
         action={{ label: 'Grades', onPress: () => router.navigate('/gpa?tab=goals') }}
       />

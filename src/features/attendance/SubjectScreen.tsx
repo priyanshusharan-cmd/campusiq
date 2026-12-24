@@ -36,9 +36,9 @@ export function SubjectScreen({ subjectId }: { subjectId: string }) {
     <Screen title="Subject">
       <EmptyState
         icon="book-outline"
-        title="This subject isn't here any more"
+        title="This Subject Isn't Here Any More"
         message="It may have been deleted."
-        action={{ label: 'See your subjects', onPress: () => router.replace('/academics/subjects') }}
+        action={{ label: 'See Your Subjects', onPress: () => router.replace('/academics/subjects') }}
       />
     </Screen>
   );

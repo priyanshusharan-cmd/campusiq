@@ -15,7 +15,7 @@ export function TrendSection({ target }: { target: number }) {
   const points = useMemo(() => getMonthlyTrend(subjects, target, sources), [subjects, target, sources]);
 
   return (
-    <Section title="Month by month" footnote={points.length < 2 ? undefined : `The dashed line is your ${target}% target.`}>
+    <Section title="Month by Month" footnote={points.length < 2 ? undefined : `The dashed line is your ${target}% target.`}>
       <Card>
         {points.length < 2 ? (
           <Text tone="secondary">The trend starts once you have classes in two different months.</Text>

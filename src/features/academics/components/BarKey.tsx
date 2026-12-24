@@ -17,7 +17,7 @@ export function BarKey({ needs }: { needs: readonly SubjectNeeds[] }) {
         <View style={styles.item}>
           <BarMarker />
           <Text variant="small" tone="secondary">
-            {hasGain ? 'Heading for' : 'Your total'}
+            {hasGain ? 'Heading For' : 'Your Total'}
           </Text>
         </View>
       ) : null}
@@ -25,7 +25,7 @@ export function BarKey({ needs }: { needs: readonly SubjectNeeds[] }) {
         <View style={styles.item}>
           <View style={[styles.swatch, { backgroundColor: getGainColor(colors) }]} />
           <Text variant="small" tone="secondary">
-            Still to gain
+            Still to Gain
           </Text>
         </View>
       ) : null}

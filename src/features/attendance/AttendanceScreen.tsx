@@ -13,8 +13,7 @@ import { TrendSection } from './components/TrendSection';
 import { sortByUrgency } from './overview';
 
 function describeUnmarked(count: number): string | undefined {
-  if (count === 0) return undefined;
-  return count === 1 ? '1 class was never marked, so it counts as attended.' : `${count} classes were never marked, so they count as attended.`;
+  return count === 0 ? undefined : 'Not Marked classes are counted as Attended.';
 }
 
 export default function AttendanceScreen() {
@@ -32,14 +31,14 @@ export default function AttendanceScreen() {
     subjects.length === 0 ? (
       <EmptyState
         icon="book-outline"
-        title="Add your subjects first"
+        title="Add Your Subjects First"
         message="Then this screen shows how many classes you can miss in each one."
         action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }}
       />
     ) : overall.total === 0 && !hasTimetable ? (
       <EmptyState
         icon="calendar-outline"
-        title="Add your weekly classes"
+        title="Add Your Weekly Classes"
         message="Then this screen shows how many you can miss in each subject."
         action={{ label: 'Classes', onPress: () => router.push('/academics/classes') }}
       />
@@ -70,7 +69,7 @@ export default function AttendanceScreen() {
           stats={[
             { label: 'Attended', value: String(overall.present) },
             { label: 'Missed', value: String(overall.absent) },
-            { label: 'Not marked', value: String(overall.assumed) },
+            { label: 'Not Marked', value: String(overall.assumed) },
           ]}
         />
       </Section>
@@ -79,7 +78,7 @@ export default function AttendanceScreen() {
   ) : null;
 
   return (
-    <Screen title="Attendance" back={false} width="page" contentStyle={styles.content} actions={<Button label="Mark today" size="sm" onPress={() => setMarking(true)} style={styles.mark} />}>
+    <Screen title="Attendance" back={false} width="page" contentStyle={styles.content} actions={<Button label="Mark Today" size="sm" onPress={() => setMarking(true)} style={styles.mark} />}>
       <OverallAnswer overall={overall} />
       {isWide ? (
         <View style={styles.columns}>

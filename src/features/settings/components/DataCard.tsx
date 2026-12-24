@@ -36,9 +36,9 @@ export function DataCard() {
   return (
     <Section footnote={FOOTNOTE}>
       <RowGroup>
-        <ListRow icon="download-outline" title="Export all data" onPress={() => void exportAll()} />
-        <ListRow icon="refresh-outline" title="Restore a backup" onPress={() => (HAS_BACKUP_FOLDER ? setRestoring(true) : void restore.fromFile())} />
-        <ListRow icon="trash-outline" title="Delete all data" destructive onPress={() => setDeleting(true)} />
+        <ListRow icon="download-outline" title="Export All Data" onPress={() => void exportAll()} />
+        <ListRow icon="refresh-outline" title="Restore a Backup" onPress={() => (HAS_BACKUP_FOLDER ? setRestoring(true) : void restore.fromFile())} />
+        <ListRow icon="trash-outline" title="Delete All Data" destructive onPress={() => setDeleting(true)} />
       </RowGroup>
       <RestoreSheet visible={restoring} onClose={() => setRestoring(false)} />
       <DeleteDataSheet visible={deleting} onClose={() => setDeleting(false)} onExport={() => void exportAll()} onDeleted={openWelcome} />

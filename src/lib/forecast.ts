@@ -25,24 +25,24 @@ export function getWeather({ totalClasses, percentage, target, canMiss }: Attend
 
 const plural = (count: number, one: string, many = `${one}s`) => (count === 1 ? one : many);
 
-/** Row-length status, such as "Can miss 3 more" or "Attend the next 4 classes". */
+/** Row-length status, such as "Can Miss 3 More" or "Attend the Next 4 Classes". */
 export function describeOutlook(outlook: AttendanceOutlook): string {
   const { totalClasses, percentage, target, canMiss, needToAttend } = outlook;
-  if (totalClasses === 0) return 'No classes yet';
+  if (totalClasses === 0) return 'No Classes Yet';
   if (percentage < target) {
-    if (!Number.isFinite(needToAttend)) return `Can't get back to ${target}%`;
-    return needToAttend === 1 ? 'Attend the next class' : `Attend the next ${needToAttend} classes`;
+    if (!Number.isFinite(needToAttend)) return `Can't Get Back to ${target}%`;
+    return needToAttend === 1 ? 'Attend the Next Class' : `Attend the Next ${needToAttend} Classes`;
   }
-  if (!Number.isFinite(canMiss)) return 'No limit on misses';
-  return canMiss === 0 ? "Can't miss the next one" : `Can miss ${canMiss} more`;
+  if (!Number.isFinite(canMiss)) return 'No Limit on Misses';
+  return canMiss === 0 ? "Can't Miss the Next One" : `Can Miss ${canMiss} More`;
 }
 
-/** The same status in a few words, to follow a room: "Room 202, can miss 3". */
+/** The same status in a few words, to follow a room: "Room 202, Can Miss 3". */
 export function describeOutlookBriefly(outlook: AttendanceOutlook): string {
   const { totalClasses, percentage, target, canMiss } = outlook;
-  if (totalClasses === 0) return 'no classes yet';
-  if (percentage < target || canMiss === 0) return "don't miss it";
-  return Number.isFinite(canMiss) ? `can miss ${canMiss}` : 'no limit on misses';
+  if (totalClasses === 0) return 'No Classes Yet';
+  if (percentage < target || canMiss === 0) return "Don't Miss It";
+  return Number.isFinite(canMiss) ? `Can Miss ${canMiss}` : 'No Limit on Misses';
 }
 
 export interface SkipAnswer {
@@ -57,19 +57,19 @@ export function answerSkip(outlook: AttendanceOutlook, percentageIfSkipped: numb
   const after = formatPercent(percentageIfSkipped, target);
 
   if (totalClasses === 0) {
-    return { title: 'Go to this one', detail: 'It is your first class in this subject, so it sets your attendance.' };
+    return { title: 'Go to This One', detail: 'It is your first class in this subject, so it sets your attendance.' };
   }
   if (percentage < target) {
     const recovery = Number.isFinite(needToAttend)
       ? `Attend ${needToAttend === 1 ? 'it' : `the next ${needToAttend}`} to get back to ${target}%.`
       : `You can no longer reach ${target}%, so every class counts.`;
-    return { title: "Don't miss this one", detail: `You are at ${now}. ${recovery}` };
+    return { title: "Don't Miss This One", detail: `You are at ${now}. ${recovery}` };
   }
   if (canMiss === 0) {
-    return { title: "Don't miss this one", detail: `Skipping it takes you from ${now} to ${after}, below your ${target}% target.` };
+    return { title: "Don't Miss This One", detail: `Skipping it takes you from ${now} to ${after}, below your ${target}% target.` };
   }
-  if (!Number.isFinite(canMiss)) return { title: 'You can skip this one', detail: `It takes you from ${now} to ${after}.` };
+  if (!Number.isFinite(canMiss)) return { title: 'You Can Skip This One', detail: `It takes you from ${now} to ${after}.` };
   const left = canMiss - 1;
   const leftText = left === 0 ? 'That would be your last miss.' : `You would have ${left} ${plural(left, 'miss', 'misses')} left.`;
-  return { title: 'You can skip this one', detail: `It takes you from ${now} to ${after}. ${leftText}` };
+  return { title: 'You Can Skip This One', detail: `It takes you from ${now} to ${after}. ${leftText}` };
 }

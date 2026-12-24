@@ -44,17 +44,17 @@ export function ComputerSheet({ visible, onClose, enabled, onChangeEnabled }: Co
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Your computer"
+      title="Your Computer"
       message="Gemma runs on a computer at home, so your questions stay on your own network."
       footer={
         <>
-          <Button label="Save and test" block loading={check.status === 'checking'} onPress={submit} />
+          <Button label="Save and Test" block loading={check.status === 'checking'} onPress={submit} />
           {address ? <Button label="Disconnect" variant="secondary" block onPress={disconnect} /> : null}
         </>
       }
     >
       <TextInput
-        label="Wi-Fi address"
+        label="Wi-Fi Address"
         required
         placeholder="Enter IP address, such as 192.168.1.52"
         value={draft}
@@ -67,9 +67,9 @@ export function ComputerSheet({ visible, onClose, enabled, onChangeEnabled }: Co
         autoCapitalize="none"
         autoCorrect={false}
       />
-      {address ? <SwitchRow title="Let your computer answer" subtitle="Turn it off to keep the address without using it" value={enabled} onChange={onChangeEnabled} /> : null}
+      {address ? <SwitchRow title="Let Your Computer Answer" subtitle="Turn it off to keep the address without using it" value={enabled} onChange={onChangeEnabled} /> : null}
       <CheckResult check={check} />
-      <Disclosure title="How to connect">
+      <Disclosure title="How to Connect">
         <LocalModelHelp />
       </Disclosure>
     </Sheet>

@@ -30,8 +30,8 @@ export function ViewBar({ view, onChange, onPreviousWeek, onNextWeek }: ViewBarP
       <View style={styles.arrows}>
         {view === 'month' ? null : (
           <>
-            <IconButton icon="chevron-back" label="Previous week" onPress={onPreviousWeek} style={styles.arrow} />
-            <IconButton icon="chevron-forward" label="Next week" onPress={onNextWeek} style={styles.arrow} />
+            <IconButton icon="chevron-back" label="Previous Week" onPress={onPreviousWeek} style={styles.arrow} />
+            <IconButton icon="chevron-forward" label="Next Week" onPress={onNextWeek} style={styles.arrow} />
           </>
         )}
       </View>

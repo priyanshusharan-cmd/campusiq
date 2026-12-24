@@ -29,7 +29,7 @@ export function SubjectField({ subjects, value, onChange, error }: SubjectFieldP
         leading: <SubjectTile name={name} code={code} color={color} icon={icon} size={32} />,
       }))}
       empty={{
-        title: 'No subjects to choose from',
+        title: 'No Subjects to Choose From',
         message: 'Add the subject first, then come back here.',
         action: { label: 'Subjects', onPress: () => router.push('/academics/subjects') },
       }}

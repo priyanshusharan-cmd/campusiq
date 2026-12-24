@@ -20,7 +20,7 @@ export function RestoreOffer() {
 
   return (
     <View style={[styles.offer, { backgroundColor: colors.surface }]}>
-      <Text variant="h3" heading>Backup found</Text>
+      <Text variant="h3" heading>Backup Found</Text>
       <Text tone="secondary">{`From ${formatDate(latest.date)}, with ${describeRecords(latest.backup)}.`}</Text>
       <View style={styles.actions}>
         <Button label="Restore" onPress={() => void restore.fromCopy(latest.backup)} />

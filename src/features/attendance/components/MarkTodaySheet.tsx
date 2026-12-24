@@ -27,7 +27,7 @@ export function MarkTodaySheet({ visible, onClose }: MarkTodaySheetProps) {
   const minute = now.getHours() * 60 + now.getMinutes();
 
   return (
-    <Sheet visible={visible} onClose={onClose} title="Mark today" message={format(now, 'EEEE d MMMM')}>
+    <Sheet visible={visible} onClose={onClose} title="Mark Today" message={format(now, 'EEEE d MMMM')}>
       {classes.length === 0 ? <NoClassesToday now={now} onClose={onClose} /> : null}
       {classes.map((entry, index) => {
         const item = { subjectId: entry.subjectId, date, entryId: entry.id };
@@ -39,7 +39,7 @@ export function MarkTodaySheet({ visible, onClose }: MarkTodaySheetProps) {
       })}
       {classes.length > 0 ? (
         <Text variant="small" tone="secondary">
-          {"Classes you don't mark count as attended once they are over."}
+          Not Marked classes are counted as Attended once they are over.
         </Text>
       ) : null}
     </Sheet>
@@ -52,7 +52,7 @@ function NoClassesToday({ now, onClose }: { now: Date; onClose: () => void }) {
   const today = toDateString(now);
   const event = useTimetableStore((s) => s.events[today]);
   const upcoming = useUpcomingDay(today);
-  const title = event ? 'Today is a holiday' : 'No classes today';
+  const title = event ? 'Today Is a Holiday' : 'No Classes Today';
 
   if (!upcoming) {
     const openClasses = () => {

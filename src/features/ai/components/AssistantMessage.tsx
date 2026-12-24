@@ -36,11 +36,11 @@ export function AssistantMessage({ message, onRetry, onReview }: AssistantMessag
         ) : null}
       </View>
       {proposal && !proposal.isSaved ? <ProposalCard draft={proposal.draft} onReview={onReview} /> : null}
-      {!failed && notice && provider === 'calculations' ? <Button label="Set up AI" variant="secondary" size="sm" onPress={setUp} style={styles.setUp} /> : null}
+      {!failed && notice && provider === 'calculations' ? <Button label="Set Up AI" variant="secondary" size="sm" onPress={setUp} style={styles.setUp} /> : null}
       {failed && onRetry ? (
         <View style={styles.buttons}>
-          <Button label="Try again" icon="refresh-outline" variant="secondary" size="sm" onPress={onRetry} />
-          <Button label="Set up AI" variant="secondary" size="sm" onPress={setUp} />
+          <Button label="Try Again" icon="refresh-outline" variant="secondary" size="sm" onPress={onRetry} />
+          <Button label="Set Up AI" variant="secondary" size="sm" onPress={setUp} />
         </View>
       ) : null}
     </View>

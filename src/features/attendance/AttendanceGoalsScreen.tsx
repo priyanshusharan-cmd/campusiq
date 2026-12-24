@@ -31,15 +31,15 @@ export default function AttendanceGoalsScreen() {
   const counted = attendance.filter((item) => item.totalClasses > 0);
 
   return (
-    <Screen title="Attendance target" subtitle="Most colleges ask for 75% or 85%.">
+    <Screen title="Attendance Target" subtitle="Most colleges ask for 75% or 85%.">
       <Section footnote="Used for every subject without its own target.">
         <Card style={styles.card}>
-          <Slider label="Overall target" value={target} onChange={setTarget} min={Math.min(LOWEST_TARGET, target)} max={100} format={(value) => `${value}%`} />
+          <Slider label="Overall Target" value={target} onChange={setTarget} min={Math.min(LOWEST_TARGET, target)} max={100} format={(value) => `${value}%`} />
           {counted.length > 0 ? <Text tone="secondary">{describeResult(counted.filter((item) => getWeather(item) === 'rain').length, counted.length)}</Text> : null}
         </Card>
       </Section>
       {subjects.length > 0 ? (
-        <Section title="Each subject">
+        <Section title="Each Subject">
           <RowGroup>
             {subjects.map(({ id, name, code, color, icon, attendanceTarget }) => (
               <ListRow
@@ -54,7 +54,7 @@ export default function AttendanceGoalsScreen() {
           </RowGroup>
         </Section>
       ) : (
-        <EmptyState icon="book-outline" title="No subjects yet" message="Once you add subjects, each can have its own target." action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }} />
+        <EmptyState icon="book-outline" title="No Subjects Yet" message="Once you add subjects, each can have its own target." action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }} />
       )}
       {editingSubject && editingAttendance ? (
         <SubjectTargetSheet key={editingSubject.id} subject={editingSubject} attendance={editingAttendance} visible={editing.isOpen} onClose={editing.close} />

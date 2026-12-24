@@ -22,12 +22,12 @@ export function RestoreSheet({ visible, onClose }: RestoreSheetProps) {
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose} title="Restore a backup" message="You can check what is in it before anything is replaced.">
+    <Sheet visible={visible} onClose={onClose} title="Restore a Backup" message="You can check what is in it before anything is replaced.">
       <RowGroup>
         {(copies ?? []).map(({ name, date, backup }) => (
           <ListRow key={name} icon="time-outline" title={date === getTodayString() ? 'Today' : formatDate(date)} subtitle={describeRecords(backup)} onPress={() => void choose(() => restore.fromCopy(backup))} />
         ))}
-        <ListRow icon="document-text-outline" title="Choose a file" subtitle="A backup you exported" onPress={() => void choose(restore.fromFile)} />
+        <ListRow icon="document-text-outline" title="Choose a File" subtitle="A backup you exported" onPress={() => void choose(restore.fromFile)} />
       </RowGroup>
       {copies?.length === 0 ? (
         <Text variant="small" tone="secondary">

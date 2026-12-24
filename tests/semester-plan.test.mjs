@@ -92,15 +92,15 @@ test('an impossible target falls back to the best grades', () => {
 test('says when a pass is out of reach', () => {
   const needs = needsOf(subject('a', [single('internal', 70, 5), single('exam', 30)]));
   const { goals: [{ goal }] } = planSemester([needs], 4, 'fewest');
-  assert.deepEqual(words.describeGoal(needs, goal), { text: "can't pass any more", letter: 'F', isProblem: true });
+  assert.deepEqual(words.describeGoal(needs, goal), { text: "Can't Pass Any More", letter: 'F', isProblem: true });
 });
 
 test('describes goals in plain words', () => {
   const needs = needsOf(withInternal('a', 43));
   assert.deepEqual(words.describeGoal(needs, needs.options[4]), { text: '37 of 50 for', letter: 'A', isProblem: false });
-  assert.equal(words.describeGoal(needs, needs.options[0]).text, 'already safe');
-  assert.deepEqual(words.describeExpected(needs), { text: 'heading for 86', letter: 'A', isProblem: false });
-  assert.deepEqual(words.describeExpected(needsOf(subject('b', [single('exam', 100)]))), { text: 'no marks yet', letter: '–', isProblem: false });
+  assert.equal(words.describeGoal(needs, needs.options[0]).text, 'Already Safe');
+  assert.deepEqual(words.describeExpected(needs), { text: 'Heading for 86', letter: 'A', isProblem: false });
+  assert.deepEqual(words.describeExpected(needsOf(subject('b', [single('exam', 100)]))), { text: 'No Marks Yet', letter: '–', isProblem: false });
   assert.deepEqual(['A+', 'B', 'S', 'O', 'P', 'F', 'D'].map(words.withArticle), ['an A+', 'a B', 'an S', 'an O', 'a P', 'an F', 'a D']);
 });
 

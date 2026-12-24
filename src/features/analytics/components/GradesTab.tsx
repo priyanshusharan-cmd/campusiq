@@ -21,9 +21,9 @@ export function GradesTab({ analytics: { semesters } }: { analytics: Analytics }
     return (
       <EmptyState
         icon="school-outline"
-        title="No semester results yet"
+        title="No Semester Results Yet"
         message="Add the result of a semester and its grades show up here."
-        action={{ label: 'Add a result', onPress: () => router.push('/gpa?tab=tracker') }}
+        action={{ label: 'Add a Result', onPress: () => router.push('/gpa?tab=tracker') }}
       />
     );
   }

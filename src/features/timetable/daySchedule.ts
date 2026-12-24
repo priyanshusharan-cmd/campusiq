@@ -65,21 +65,21 @@ export function getDaySchedule(date: string, { entries, records, events, semeste
 /** What matters about a class right now, in a few words. */
 export function describeClassState({ status, moment, attendance }: ScheduledClass, isToday: boolean): string {
   if (status) return statusLooks[status].label;
-  if (moment === 'now') return 'Happening now';
-  if (moment === 'past') return isToday ? 'Not marked yet' : 'Counted as attended';
+  if (moment === 'now') return 'Happening Now';
+  if (moment === 'past') return isToday ? 'Not Marked Yet' : 'Counted as Attended';
   return attendance ? describeOutlook(attendance) : '';
 }
 
 /** The same in two or three words, to follow the room. */
 function describeBriefly({ status, moment, attendance }: ScheduledClass, isToday: boolean): string {
-  if (status) return statusLooks[status].label.toLowerCase();
-  if (moment === 'past') return isToday ? 'not marked' : 'counted as attended';
+  if (status) return statusLooks[status].label;
+  if (moment === 'past') return isToday ? 'Not Marked' : 'Counted as Attended';
   return attendance ? describeOutlookBriefly(attendance) : '';
 }
 
 const isOnTheHour = ({ startTime, endTime }: TimetableEntry): boolean => [startTime, endTime].every((time) => timeToMinutes(time) % 60 === 0);
 
-/** The one line under a class: "Room 202, can miss 3". Says the time too when the hours beside it are not exact. */
+/** The one line under a class: "Room 202, Can Miss 3". Says the time too when the hours beside it are not exact. */
 export function describeClassNote(item: ScheduledClass, isToday: boolean): string {
   const { entry } = item;
   const time = isOnTheHour(entry) ? '' : formatShortTimeRange(entry);

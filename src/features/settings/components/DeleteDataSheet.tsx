@@ -24,7 +24,7 @@ export function DeleteDataSheet({ visible, onClose, onExport, onDeleted }: Delet
     onClose();
     await afterSheetCloses();
     const confirmed = await confirmAction({
-      title: 'Delete everything?',
+      title: 'Delete Everything?',
       message: "This can't be undone.",
       confirmLabel: 'Delete',
       destructive: true,
@@ -39,12 +39,12 @@ export function DeleteDataSheet({ visible, onClose, onExport, onDeleted }: Delet
     <Sheet
       visible={visible}
       onClose={onClose}
-      title="Delete all data"
+      title="Delete All Data"
       message={`This removes everything CampusIQ has saved ${STORAGE_PLACE}:`}
       footer={
         <>
-          <Button label="Export a copy first" variant="secondary" block onPress={onExport} />
-          <Button label="Delete everything" variant="danger" block onPress={() => void confirmDelete()} />
+          <Button label="Export a Copy First" variant="secondary" block onPress={onExport} />
+          <Button label="Delete Everything" variant="danger" block onPress={() => void confirmDelete()} />
         </>
       }
     >

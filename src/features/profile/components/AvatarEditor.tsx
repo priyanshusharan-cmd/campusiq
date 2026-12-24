@@ -27,10 +27,10 @@ export function AvatarEditor({ name, uri }: AvatarEditorProps) {
       <ActionMenu
         visible={menuOpen}
         onClose={() => setMenuOpen(false)}
-        title="Profile photo"
+        title="Profile Photo"
         actions={[
-          { label: uri ? 'Choose another photo' : 'Choose a photo', icon: 'image-outline', onPress: () => void choose() },
-          ...(uri ? [{ label: 'Remove photo', icon: 'trash-outline' as const, destructive: true, onPress: removeAvatar }] : []),
+          { label: uri ? 'Choose Another Photo' : 'Choose a Photo', icon: 'image-outline', onPress: () => void choose() },
+          ...(uri ? [{ label: 'Remove Photo', icon: 'trash-outline' as const, destructive: true, onPress: removeAvatar }] : []),
         ]}
       />
     </>

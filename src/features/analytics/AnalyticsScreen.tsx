@@ -48,7 +48,7 @@ export default function AnalyticsScreen() {
       {needsSubjects ? (
         <EmptyState
           icon="trending-up-outline"
-          title="Nothing to show yet"
+          title="Nothing to Show Yet"
           message="Add this semester's subjects. Their marks and attendance appear here as charts."
           action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }}
         />

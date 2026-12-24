@@ -31,9 +31,9 @@ export function ProfileScreen() {
   const details = [
     { title: 'College', value: values.college },
     { title: 'Section', value: values.section },
-    { title: 'Roll number', value: values.enrollmentNumber },
+    { title: 'Roll Number', value: values.enrollmentNumber },
     { title: 'Email', value: values.email },
-    { title: 'Date of birth', value: showDate(values.dob) },
+    { title: 'Date of Birth', value: showDate(values.dob) },
   ];
 
   const missing = details.filter(({ value }) => !value).map(({ title }) => title.toLowerCase());
@@ -56,12 +56,12 @@ export function ProfileScreen() {
           onPress={() => router.push('/gpa?tab=goals')}
         />
         <FigureRow title="CGPA" note={cgpa > 0 ? capitalise(getGPALabel(cgpa).toLowerCase()) : 'Appears with your first results'} figure={cgpa > 0 ? cgpa.toFixed(2) : '–'} onPress={() => router.push('/gpa?tab=tracker')} />
-        <FigureRow title="Credits earned" note={describeCredits(credits)} figure={credits.registered > 0 ? String(credits.completed) : '–'} />
+        <FigureRow title="Credits Earned" note={describeCredits(credits)} figure={credits.registered > 0 ? String(credits.completed) : '–'} />
       </RowGroup>
       <RowGroup>
-        <ListRow title="Classes start" value={showDate(values.semesterStartDate) || 'Not added'} />
-        <ListRow title="Classes end" value={showDate(values.semesterEndDate) || 'Not added'} />
-        <ListRow title={`Finish semester ${semester}`} onPress={() => setFinishing(true)} />
+        <ListRow title="Classes Start" value={showDate(values.semesterStartDate) || 'Not added'} />
+        <ListRow title="Classes End" value={showDate(values.semesterEndDate) || 'Not added'} />
+        <ListRow title={`Finish Semester ${semester}`} onPress={() => setFinishing(true)} />
       </RowGroup>
       <RowGroup>
         {details

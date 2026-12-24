@@ -13,7 +13,7 @@ const CHOICES: readonly Choice[] = [
   { title: 'Subjects', icon: 'book-outline', href: '/academics/subjects' },
   { title: 'Classes', icon: 'calendar-outline', href: '/academics/classes' },
   { title: 'Marks', icon: 'school-outline', href: '/gpa?tab=tracker' },
-  { title: 'Timetable from a photo', subtitle: 'You check every class before it is saved', icon: 'camera-outline', href: '/timetable-photo' },
+  { title: 'Timetable from a Photo', subtitle: 'You check every class before it is saved', icon: 'camera-outline', href: '/timetable-photo' },
 ];
 
 /** Everything a student can add, in one list. */
@@ -28,7 +28,7 @@ export default function CreateHubScreen() {
   };
 
   return (
-    <Screen title="Add something">
+    <Screen title="Add Something">
       <RowGroup>
         {CHOICES.map(({ href, ...row }) => (
           <ListRow key={row.title} {...row} onPress={() => open(href)} />

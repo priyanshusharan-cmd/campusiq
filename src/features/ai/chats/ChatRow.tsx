@@ -17,7 +17,7 @@ export function ChatRow({ chat, onOpen }: { chat: SavedChat; onOpen: () => void 
       <View style={styles.main}>
         <ListRow title={chat.title} subtitle={describeChatTime(chat.updatedAt)} trailing={<View />} accessibilityHint="Continues this chat" onPress={onOpen} />
       </View>
-      <IconButton icon="trash-outline" label={`Delete the chat ${chat.title}`} onPress={remove} />
+      <IconButton icon="trash-outline" label={`Delete the Chat ${chat.title}`} onPress={remove} />
     </View>
   );
 }

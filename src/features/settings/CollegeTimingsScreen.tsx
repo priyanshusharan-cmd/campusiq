@@ -32,13 +32,13 @@ export function CollegeTimingsScreen() {
   };
 
   return (
-    <FormScreen title="College timings" submitLabel="Save" onSubmit={save} problem={Object.values(errors)[0]}>
+    <FormScreen title="College Timings" submitLabel="Save" onSubmit={save} problem={Object.values(errors)[0]}>
       <View style={styles.times}>
         <View style={styles.time}>
-          <DateTimeField mode="time" label="Day starts" value={timings.startTime} onChange={(startTime) => change({ startTime })} error={errors.startTime} />
+          <DateTimeField mode="time" label="Day Starts" value={timings.startTime} onChange={(startTime) => change({ startTime })} error={errors.startTime} />
         </View>
         <View style={styles.time}>
-          <DateTimeField mode="time" label="Day ends" value={timings.endTime} onChange={(endTime) => change({ endTime })} error={errors.endTime} />
+          <DateTimeField mode="time" label="Day Ends" value={timings.endTime} onChange={(endTime) => change({ endTime })} error={errors.endTime} />
         </View>
       </View>
       <Text tone="secondary">{runsPastMidnight(timings) ? 'This day ends the next morning, as in evening colleges.' : 'Your timetable shows these hours. New classes must fit inside them.'}</Text>

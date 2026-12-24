@@ -7,7 +7,7 @@ import { layout } from '@/theme';
 export function DeviceCards() {
   return (
     <Text variant="small" tone="secondary" style={styles.note}>
-      Class reminders, the weekly digest, vibration and App lock are in the Android and iOS app.
+      Class reminders, vibration and App Lock are in the Android and iOS app.
     </Text>
   );
 }

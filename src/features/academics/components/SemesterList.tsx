@@ -22,9 +22,9 @@ async function deleteSemester({ number, semester, result }: SemesterSummary) {
   const rows = Math.max(semester.sgpaSubjects?.length ?? 0, entries.length);
   const lost = [result ? `its SGPA of ${result.sgpa.toFixed(2)}` : null, rows > 0 ? `${countOf(rows, 'subject result')}` : null].filter(Boolean).join(' and ');
   const confirmed = await confirmAction({
-    title: `Delete the semester ${number} result?`,
+    title: `Delete the Semester ${number} Result?`,
     message: `This deletes ${lost} and changes your CGPA. Your subjects, classes and attendance stay.`,
-    confirmLabel: 'Delete result',
+    confirmLabel: 'Delete Result',
     destructive: true,
   });
   if (!confirmed) return;
@@ -57,8 +57,8 @@ export function SemesterList({ semesters }: { semesters: readonly SemesterSummar
         actions={
           managing
             ? [
-                { label: 'Open scorecard', icon: 'create-outline', onPress: () => open(managing.number) },
-                { label: 'Delete result', icon: 'trash-outline', destructive: true, onPress: () => void deleteSemester(managing) },
+                { label: 'Open Scorecard', icon: 'create-outline', onPress: () => open(managing.number) },
+                { label: 'Delete Result', icon: 'trash-outline', destructive: true, onPress: () => void deleteSemester(managing) },
               ]
             : []
         }

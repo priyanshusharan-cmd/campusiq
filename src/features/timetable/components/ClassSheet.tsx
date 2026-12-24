@@ -53,9 +53,9 @@ export function ClassSheet({ item, today, visible, onClose }: ClassSheetProps) {
     <Sheet visible={visible} onClose={onClose} title={subjectName} message={state ? `${details}. ${state}.` : details}>
       <StatusChoices choices={choices} current={status} onSelect={change} />
       <View style={styles.actions}>
-        <ListRow title="Open subject" icon="book-outline" onPress={closeAnd(() => router.push({ pathname: '/attendance/[id]', params: { id: subjectId, tab: 'overview' } }))} />
-        <ListRow title="Edit class" icon="create-outline" onPress={closeAnd(() => router.push({ pathname: '/create-class', params: { editId: id } }))} />
-        <ListRow title="Delete class" subtitle={entry.date ? undefined : `Removes it from every ${weekday}`} icon="trash-outline" destructive onPress={closeAnd(() => deleteClass(id))} />
+        <ListRow title="Open Subject" icon="book-outline" onPress={closeAnd(() => router.push({ pathname: '/attendance/[id]', params: { id: subjectId, tab: 'overview' } }))} />
+        <ListRow title="Edit Class" icon="create-outline" onPress={closeAnd(() => router.push({ pathname: '/create-class', params: { editId: id } }))} />
+        <ListRow title="Delete Class" subtitle={entry.date ? undefined : `Removes it from every ${weekday}`} icon="trash-outline" destructive onPress={closeAnd(() => deleteClass(id))} />
       </View>
     </Sheet>
   );

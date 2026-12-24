@@ -45,12 +45,12 @@ export function DayMenu({ date, sources, visible, onClose, onOpenDay }: DayMenuP
 
   return (
     <Sheet visible={visible} onClose={onClose} title={format(parseISO(date), 'EEEE d MMMM')} message={describeDay(summary, date < today)}>
-      <StatusChoices label="The whole day" choices={choices} current={current} onSelect={change} />
-      {summary.records.length > 0 && !current ? <Button label="Clear all marks" variant="secondary" size="sm" onPress={() => change(undefined)} style={styles.clear} /> : null}
+      <StatusChoices label="The Whole Day" choices={choices} current={current} onSelect={change} />
+      {summary.records.length > 0 && !current ? <Button label="Clear All Marks" variant="secondary" size="sm" onPress={() => change(undefined)} style={styles.clear} /> : null}
       <View style={styles.actions}>
-        {onOpenDay && summary.classes > 0 ? <ListRow title="Open this day" icon="calendar-outline" onPress={closeAnd(() => onOpenDay(date))} /> : null}
+        {onOpenDay && summary.classes > 0 ? <ListRow title="Open This Day" icon="calendar-outline" onPress={closeAnd(() => onOpenDay(date))} /> : null}
         {!summary.event && isInSemester(date, sources.semester ?? {}) ? (
-          <ListRow title="Add an extra class" icon="add-outline" onPress={closeAnd(() => router.push({ pathname: '/create-extra-class', params: { date } }))} />
+          <ListRow title="Add an Extra Class" icon="add-outline" onPress={closeAnd(() => router.push({ pathname: '/create-extra-class', params: { date } }))} />
         ) : null}
       </View>
     </Sheet>

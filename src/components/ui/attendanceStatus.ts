@@ -15,19 +15,19 @@ interface StatusLook {
 /** One look per status, so a colour never means two things. Icon and label carry it without colour. */
 export const statusLooks: Record<DayMark, StatusLook> = {
   present: { label: 'Attended', icon: 'checkmark', background: 'successSoft', color: 'success' },
-  assumed: { label: 'Not marked, counted as attended', icon: 'checkmark', background: 'surfaceMuted', color: 'textSecondary' },
+  assumed: { label: 'Not Marked, Counted as Attended', icon: 'checkmark', background: 'surfaceMuted', color: 'textSecondary' },
   absent: { label: 'Missed', icon: 'close', background: 'dangerSoft', color: 'danger' },
   cancelled: { label: 'Cancelled', icon: 'remove', background: 'warningSoft', color: 'warning' },
   holiday: { label: 'Holiday', icon: 'sunny', background: 'primarySoft', color: 'onPrimarySoft' },
-  mixed: { label: 'Some attended, some missed', icon: 'contrast', background: 'warningSoft', color: 'warning' },
+  mixed: { label: 'Some Attended, Some Missed', icon: 'contrast', background: 'warningSoft', color: 'warning' },
 };
 
 /** The same marks in the two words a calendar legend has room for. */
 export const legendLabels: Record<DayMark, string> = {
   present: 'Attended',
   absent: 'Missed',
-  mixed: 'Some missed',
-  assumed: 'Not marked',
+  mixed: 'Some Missed',
+  assumed: 'Not Marked',
   cancelled: 'Cancelled',
   holiday: 'Holiday',
 };

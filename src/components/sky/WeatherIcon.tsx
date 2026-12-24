@@ -25,7 +25,7 @@ const LABELS: Record<Weather, string> = {
   clear: 'Clear: safe to miss a class',
   cloudy: 'Cloudy: few misses left',
   rain: 'Rain: below target',
-  unknown: 'No classes yet',
+  unknown: 'No Classes Yet',
 };
 
 interface WeatherIconProps {

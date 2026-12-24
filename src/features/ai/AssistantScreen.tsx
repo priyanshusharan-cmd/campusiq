@@ -147,8 +147,8 @@ export function AssistantScreen({ photoTask, openChatId, onChatOpened }: Assista
         actions={
           photoTask ? null : <>
             {hasModel ? <AnswererButton {...providers} /> : null}
-            <IconButton icon="time-outline" label="Past chats" onPress={() => router.push('/chats')} />
-            {isEmpty ? null : <IconButton icon="create-outline" label="New chat" onPress={chat.startNew} />}
+            <IconButton icon="time-outline" label="Past Chats" onPress={() => router.push('/chats')} />
+            {isEmpty ? null : <IconButton icon="create-outline" label="New Chat" onPress={chat.startNew} />}
           </>
         }
         scroll={false}

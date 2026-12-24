@@ -26,7 +26,7 @@ const WIDE_SCENE_HEIGHT = 120;
 const TYPICAL_CONTENT = 158;
 
 function describeStanding({ totalClasses, percentage, target }: SubjectAttendance): string {
-  if (totalClasses === 0) return `No classes yet, target ${target}%`;
+  if (totalClasses === 0) return `No Classes Yet, Target ${target}%`;
   return `${formatPercent(percentage, target)}, ${comparePercent(percentage, target)} your ${target}% target`;
 }
 

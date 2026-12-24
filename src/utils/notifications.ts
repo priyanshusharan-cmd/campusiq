@@ -9,10 +9,6 @@ import { lightColors } from '@/theme/colors';
 import { planClassReminders, type ClassReminder } from './reminderPlan';
 
 const CLASS_CHANNEL = 'classes';
-const DIGEST_CHANNEL = 'digest';
-
-/** Expo counts weekdays from Sunday = 1. */
-const EXPO_SUNDAY = 1;
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldPlaySound: true, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }),
@@ -29,11 +25,6 @@ export async function requestNotificationPermissions(): Promise<boolean> {
       name: 'Class reminders',
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: lightColors.primary,
-    });
-    await Notifications.setNotificationChannelAsync(DIGEST_CHANNEL, {
-      name: 'Weekly digest',
-      importance: Notifications.AndroidImportance.DEFAULT,
       lightColor: lightColors.primary,
     });
   }
@@ -55,17 +46,9 @@ function scheduleReminder({ entryId, subjectName, type, room, at }: ClassReminde
   });
 }
 
-function scheduleWeeklyDigest() {
-  return Notifications.scheduleNotificationAsync({
-    content: { title: 'Your week in CampusIQ', body: 'See your attendance and what is coming up next week.' },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, channelId: DIGEST_CHANNEL, weekday: EXPO_SUNDAY, hour: 18, minute: 0 },
-  });
-}
-
 async function rebuildReminders(): Promise<void> {
   await cancelAllReminders();
-  const { classReminders, weeklyDigest, reminderMinutesBefore } = useSettingsStore.getState();
-  if (weeklyDigest) await scheduleWeeklyDigest();
+  const { classReminders, reminderMinutesBefore } = useSettingsStore.getState();
   if (!classReminders) return;
   const { entries, events } = useTimetableStore.getState();
   const reminders = planClassReminders({

@@ -13,7 +13,7 @@ export function CgpaRow({ onPress }: { onPress: () => void }) {
   const gradeEntries = useAcademicStore((s) => s.gradeEntries);
   const cgpa = useAcademicStore((s) => s.getCGPA());
   const count = useMemo(() => semesters.filter((semester) => getSemesterResult(semester, gradeEntries)).length, [gradeEntries, semesters]);
-  const title = count > 0 ? `CGPA after ${countOf(count, 'semester')}` : 'Add earlier semesters';
+  const title = count > 0 ? `CGPA After ${countOf(count, 'semester')}` : 'Add Earlier Semesters';
 
   return (
     <Card onPress={onPress} padding={0} accessibilityLabel={count > 0 ? `${title}, ${cgpa.toFixed(2)}` : title}>

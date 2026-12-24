@@ -123,7 +123,7 @@ test('demo assistant uses the saved attendance target and never calls a provider
   });
   const answer = await service.askLocalAssistant('How many Mathematics classes can I skip?');
   assert.equal(answer.isFallback, true);
-  assert.match(answer.reply, /\*\*Mathematics:\*\* 90%, can miss 4 more/);
+  assert.match(answer.reply, /\*\*Mathematics:\*\* 90%, Can Miss 4 More/);
   assert.ok(!answer.reply.includes('Offline calculations ·'));
   const unknown = await service.askLocalAssistant('Write my essay');
   assert.match(unknown.reply, /Open questions need AI/);

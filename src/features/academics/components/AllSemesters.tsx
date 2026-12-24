@@ -30,7 +30,7 @@ export function AllSemesters({ outlook, onPlan }: AllSemestersProps) {
   const semesters = useMemo(() => listSemesters(saved, gradeEntries, outlook.number), [gradeEntries, outlook.number, saved]);
   const results = semesters.filter(({ result }) => result !== null).length;
 
-  const figure = <FigureSummary value={results > 0 ? cgpa.toFixed(2) : null} title={results > 0 ? `CGPA after ${countOf(results, 'semester')}` : 'No CGPA yet'} detail={describeCgpa(cgpa, results)} />;
+  const figure = <FigureSummary value={results > 0 ? cgpa.toFixed(2) : null} title={results > 0 ? `CGPA After ${countOf(results, 'semester')}` : 'No CGPA Yet'} detail={describeCgpa(cgpa, results)} />;
   const planner = <CgpaPlanner semesters={semesters} outlook={outlook} onPlan={onPlan} />;
 
   if (isWide) {

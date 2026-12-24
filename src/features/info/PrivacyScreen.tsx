@@ -8,11 +8,11 @@ import { LinkRow } from './components/LinkRow';
 import { PRIVACY_SECTIONS } from './privacyContent';
 
 const SUMMARY = [
-  { icon: 'phone-portrait-outline', title: 'Your data stays on your device', subtitle: 'Timetable, attendance, grades and settings' },
-  { icon: 'calculator-outline', title: 'Calculations run there too', subtitle: 'Attendance and GPA never need the internet' },
-  { icon: 'send-outline', title: 'AI is your choice', subtitle: 'Only then your message and photo are sent' },
-  { icon: 'key-outline', title: 'Your key, your control', subtitle: 'Secure on phones, never stored on the web' },
-  { icon: 'shield-checkmark-outline', title: 'No ads and no trackers', subtitle: 'And no CampusIQ servers' },
+  { icon: 'phone-portrait-outline', title: 'Your Data Stays on Your Device', subtitle: 'Timetable, attendance, grades and settings' },
+  { icon: 'calculator-outline', title: 'Calculations Run There Too', subtitle: 'Attendance and GPA never need the internet' },
+  { icon: 'send-outline', title: 'AI Is Your Choice', subtitle: 'Only then your message and photo are sent' },
+  { icon: 'key-outline', title: 'Your Key, Your Control', subtitle: 'Secure on phones, never stored on the web' },
+  { icon: 'shield-checkmark-outline', title: 'No Ads and No Trackers', subtitle: 'And no CampusIQ servers' },
 ] as const;
 
 export function PrivacyScreen() {
@@ -26,15 +26,15 @@ export function PrivacyScreen() {
           <ListRow key={point.title} {...point} />
         ))}
       </RowGroup>
-      <InfoSections title="Full privacy policy" sections={PRIVACY_SECTIONS} />
+      <InfoSections title="Full Privacy Policy" sections={PRIVACY_SECTIONS} />
       <Section footnote="Last updated 15 November 2026. CampusIQ is a student planning tool, not an official college record system.">
         <RowGroup>
-          <LinkRow title="Google privacy policy" url="https://policies.google.com/privacy" />
-          <LinkRow title="Google AI terms and data use" url="https://ai.google.dev/gemini-api/terms" />
-          <LinkRow title="Anthropic privacy policy" url="https://www.anthropic.com/legal/privacy" />
-          <LinkRow title="OpenAI privacy policy" url="https://openai.com/policies/privacy-policy" />
-          <LinkRow title="Ask a privacy question" url={`${REPOSITORY}/issues`} />
-          <LinkRow title="This policy on GitHub" url={`${REPOSITORY}/blob/main/docs/PRIVACY_POLICY.md`} />
+          <LinkRow title="Google Privacy Policy" url="https://policies.google.com/privacy" />
+          <LinkRow title="Google AI Terms and Data Use" url="https://ai.google.dev/gemini-api/terms" />
+          <LinkRow title="Anthropic Privacy Policy" url="https://www.anthropic.com/legal/privacy" />
+          <LinkRow title="OpenAI Privacy Policy" url="https://openai.com/policies/privacy-policy" />
+          <LinkRow title="Ask a Privacy Question" url={`${REPOSITORY}/issues`} />
+          <LinkRow title="This Policy on GitHub" url={`${REPOSITORY}/blob/main/docs/PRIVACY_POLICY.md`} />
         </RowGroup>
       </Section>
     </Screen>

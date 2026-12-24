@@ -25,16 +25,16 @@ export default function SubjectsScreen() {
   const addSubject = () => router.push('/create-subject');
 
   const addActions: MenuAction[] = [
-    { label: 'Add a subject', icon: 'add-outline', onPress: addSubject },
-    { label: 'Import subjects', description: 'From your college list or a file', icon: 'download-outline', onPress: () => router.push('/import-subjects') },
-    { label: 'Export subjects', description: 'As a file your classmates can import', icon: 'share-outline', onPress: shareSubjects },
+    { label: 'Add a Subject', icon: 'add-outline', onPress: addSubject },
+    { label: 'Import Subjects', description: 'From your college list or a file', icon: 'download-outline', onPress: () => router.push('/import-subjects') },
+    { label: 'Export Subjects', description: 'As a file your classmates can import', icon: 'share-outline', onPress: shareSubjects },
   ];
 
   return (
     <Screen
       title="Subjects"
       subtitle={subjects.length > 0 ? `Semester ${semester}, ${countOf(credits, 'credit')}` : `Semester ${semester}`}
-      actions={subjects.length > 0 ? <AddButton label="Add subjects" onPress={() => setMenuOpen(true)} /> : undefined}
+      actions={subjects.length > 0 ? <AddButton label="Add Subjects" onPress={() => setMenuOpen(true)} /> : undefined}
     >
       {subjects.length > 0 ? (
         <RowGroup>
@@ -50,13 +50,13 @@ export default function SubjectsScreen() {
       ) : (
         <EmptyState
           icon="book-outline"
-          title="Add your subjects"
+          title="Add Your Subjects"
           message="Your timetable, attendance and grades are all built on them."
-          action={{ label: 'Add a subject', onPress: addSubject }}
-          others={[{ label: 'Import a ready-made list', onPress: () => router.push('/import-subjects') }]}
+          action={{ label: 'Add a Subject', onPress: addSubject }}
+          others={[{ label: 'Import a Ready-made List', onPress: () => router.push('/import-subjects') }]}
         />
       )}
-      <ActionMenu visible={menuOpen} onClose={() => setMenuOpen(false)} title="Your subjects" actions={addActions} />
+      <ActionMenu visible={menuOpen} onClose={() => setMenuOpen(false)} title="Your Subjects" actions={addActions} />
       {selectedSubject ? <SubjectMenu subject={selectedSubject} visible={selected.isOpen} onClose={selected.close} /> : null}
     </Screen>
   );

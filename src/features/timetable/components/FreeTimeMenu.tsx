@@ -35,13 +35,13 @@ export function FreeTimeMenu({ slot, visible, onClose }: FreeTimeMenuProps) {
       message={`Add a class on ${format(day, 'EEEE d MMMM')}?`}
       actions={[
         {
-          label: 'Weekly class',
+          label: 'Weekly Class',
           description: `Every ${format(day, 'EEEE')}, ${formatTimeRange({ startTime, endTime })}`,
           icon: 'repeat-outline',
           onPress: () => router.push({ pathname: '/create-class', params: { ...times, initialDay: format(day, 'EEEE') } }),
         },
         {
-          label: 'Extra class',
+          label: 'Extra Class',
           description: `Only on ${format(day, 'EEEE d MMMM')}`,
           icon: 'add-circle-outline',
           onPress: () => router.push({ pathname: '/create-extra-class', params: times }),

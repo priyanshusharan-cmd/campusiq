@@ -49,9 +49,9 @@ export function getHeadline(context: DayContext): Headline {
   const { status, totalToday, event } = context;
   const { current, next, minutesLeft, minutesToNext } = status;
 
-  if (event === 'holiday') return { title: "It's a holiday", detail: describeUpcoming(context) };
+  if (event === 'holiday') return { title: "It's a Holiday", detail: describeUpcoming(context) };
   if (current && minutesLeft !== null) {
-    return { title: `${current.subjectName} now`, detail: `Ends in ${formatMinutes(minutesLeft)}${inRoom(current.room)}` };
+    return { title: `${current.subjectName} Now`, detail: `Ends in ${formatMinutes(minutesLeft)}${inRoom(current.room)}` };
   }
   if (next && minutesToNext !== null) {
     const startsAt = formatTime(next.startTime);
@@ -59,7 +59,7 @@ export function getHeadline(context: DayContext): Headline {
       ? { title: `${next.subjectName} in\u00a0${formatMinutes(minutesToNext)}`, detail: `${formatShortTime(next.startTime)}${inRoom(next.room)}` }
       : { title: `${next.subjectName} at ${startsAt}`, detail: `In ${formatMinutes(minutesToNext)}${inRoom(next.room)}` };
   }
-  return { title: totalToday > 0 ? 'Done for today' : 'No classes today', detail: describeUpcoming(context) };
+  return { title: totalToday > 0 ? 'Done for Today' : 'No Classes Today', detail: describeUpcoming(context) };
 }
 
 export function getSkyMode(now: Date): SkyMode {

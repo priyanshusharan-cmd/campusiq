@@ -35,7 +35,7 @@ export function ThisSemester({ outlook, targetPlan, onShowAll }: ThisSemesterPro
       <>
         <EmptyState
           icon="school-outline"
-          title="No subjects yet"
+          title="No Subjects Yet"
           message={`Add your semester ${number} subjects and their marks to see what you need in the finals.`}
           action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }}
         />

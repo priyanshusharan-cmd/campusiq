@@ -41,14 +41,14 @@ function CrashMessage({ isRepeated, onRetry }: { isRepeated: boolean; onRetry: (
     <View style={[styles.screen, { backgroundColor: colors.bg }]}>
       <View style={styles.content}>
         <Text variant="h1" align="center" accessibilityRole="header">
-          Something went wrong
+          Something Went Wrong
         </Text>
         <Text tone="secondary" align="center">
           {isRepeated ? 'It happened again. Your data is still safe on this device. Close CampusIQ and open it again.' : 'Your data is safe on this device.'}
         </Text>
         <View style={styles.buttons}>
-          <Button label="Try again" size="lg" block onPress={onRetry} />
-          {isRepeated ? <Button label="Save a backup" variant="secondary" block onPress={() => void save()} /> : null}
+          <Button label="Try Again" size="lg" block onPress={onRetry} />
+          {isRepeated ? <Button label="Save a Backup" variant="secondary" block onPress={() => void save()} /> : null}
         </View>
         {problem ? (
           <Text variant="small" tone="danger" align="center" accessibilityLiveRegion="polite">

@@ -44,10 +44,10 @@ test('subjects below target come first and subjects without classes last', () =>
 
 test('the overall lines compare with the target and give the count', () => {
   const overall = (present, absent, target = 75) => ({ ...count(present, absent, target), total: present + absent });
-  assert.equal(describeOverall(overall(0, 0)).title, 'No classes counted yet');
-  assert.deepEqual(describeOverall(overall(7, 3)), { title: 'Below your 75% target', detail: '7 of 10 classes attended' });
-  assert.equal(describeOverall(overall(9, 1)).title, 'Above your 75% target');
-  assert.equal(describeOverall(overall(3, 1)).title, 'Right on your 75% target');
+  assert.equal(describeOverall(overall(0, 0)).title, 'No Classes Counted Yet');
+  assert.deepEqual(describeOverall(overall(7, 3)), { title: 'Below Your 75% Target', detail: '7 of 10 classes attended' });
+  assert.equal(describeOverall(overall(9, 1)).title, 'Above Your 75% Target');
+  assert.equal(describeOverall(overall(3, 1)).title, 'Right on Your 75% Target');
   assert.equal(describeOverall(overall(1, 0)).detail, '1 of 1 class attended');
 });
 
@@ -85,7 +85,7 @@ test('the recovery forecast ends on the class that reaches the target', () => {
     ['2026-12-28', 72.73, 'rain'],
     ['2027-01-04', 75, 'cloudy'],
   ]);
-  assert.deepEqual(answerSubject(attendance, recovery), { title: 'Attend the next 2 to be safe', detail: 'What happens if you go to each one:' });
+  assert.deepEqual(answerSubject(attendance, recovery), { title: 'Attend the Next 2 to Be Safe', detail: 'What happens if you go to each one:' });
 });
 
 test('the answer is honest when the target is out of reach', () => {
@@ -93,24 +93,24 @@ test('the answer is honest when the target is out of reach', () => {
   const recovery = forecastRecovery(attendance, sources({ entries: [weekly('w', 0)] }));
   assert.equal(recovery.reachesTarget, false);
   // Mondays left: 28 December, then 4, 11, 18 and 25 January.
-  assert.deepEqual(answerSubject(attendance, recovery), { title: "You can't get back to 75%", detail: 'Going to all 5 classes left gets you to 47%:' });
+  assert.deepEqual(answerSubject(attendance, recovery), { title: "You Can't Get Back to 75%", detail: 'Going to all 5 classes left gets you to 47%:' });
   assert.equal(forecastRecovery(count(9, 1, 100), sources({})), null);
-  assert.equal(answerSubject(count(9, 1, 100), null).title, "You can't get back to 100%");
+  assert.equal(answerSubject(count(9, 1, 100), null).title, "You Can't Get Back to 100%");
   assert.equal(answerSubject(count(7, 3), forecastRecovery(count(7, 3), sources({}))).detail, 'That gets you back to 75%.');
 });
 
 test('the answer covers subjects that are safe, on the edge, new or without a target', () => {
   assert.equal(forecastRecovery(count(9, 1), sources({})), null);
-  assert.deepEqual(answerSubject(count(9, 1), null), { title: 'You can miss 2 more', detail: 'Missing the next one takes you from 90% to 82%.' });
-  assert.equal(answerSubject(count(4, 0), null).title, 'You can miss one more');
-  assert.deepEqual(answerSubject(count(3, 1), null), { title: "Don't miss the next one", detail: 'Missing the next one takes you from 75% to 60%, below your 75% target.' });
-  assert.equal(answerSubject(count(0, 0), null).title, 'No classes counted yet');
-  assert.equal(answerSubject(count(1, 1, 0), null).title, 'You can miss any class');
+  assert.deepEqual(answerSubject(count(9, 1), null), { title: 'You Can Miss 2 More', detail: 'Missing the next one takes you from 90% to 82%.' });
+  assert.equal(answerSubject(count(4, 0), null).title, 'You Can Miss One More');
+  assert.deepEqual(answerSubject(count(3, 1), null), { title: "Don't Miss the Next One", detail: 'Missing the next one takes you from 75% to 60%, below your 75% target.' });
+  assert.equal(answerSubject(count(0, 0), null).title, 'No Classes Counted Yet');
+  assert.equal(answerSubject(count(1, 1, 0), null).title, 'You Can Miss Any Class');
 });
 
 test('what if: missing and attending show the new percentage and what follows', () => {
   assert.deepEqual(describeWhatIf(count(9, 1), 'miss', 3), {
-    weather: 'rain', title: 'You would be at 69%', detail: 'Below your 75% target. You would have to attend the next 3 classes after that.',
+    weather: 'rain', title: 'You Would Be at 69%', detail: 'Below your 75% target. You would have to attend the next 3 classes after that.',
   });
   assert.equal(describeWhatIf(count(9, 1), 'miss', 2).detail, 'That meets your 75% target. You could not miss another one.');
   assert.equal(describeWhatIf(count(9, 1), 'attend', 6).detail, 'That meets your 75% target. You could still miss 4 more.');

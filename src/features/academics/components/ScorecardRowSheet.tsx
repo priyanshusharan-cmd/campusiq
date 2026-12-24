@@ -37,9 +37,9 @@ export function ScorecardRowSheet({ row, scheme, onChange, onRemove, onDeleteSub
               ))}
             </View>
           </FieldFrame>
-          <TextInput label="Subject name" placeholder="Enter subject name" value={row.name} onChangeText={(name) => onChange({ name })} />
+          <TextInput label="Subject Name" placeholder="Enter subject name" value={row.name} onChangeText={(name) => onChange({ name })} />
           <View style={styles.pair}>
-            <TextInput label="Subject code" placeholder="Enter subject code" value={row.code} onChangeText={(code) => onChange({ code })} autoCapitalize="characters" autoCorrect={false} containerStyle={styles.half} />
+            <TextInput label="Subject Code" placeholder="Enter subject code" value={row.code} onChangeText={(code) => onChange({ code })} autoCapitalize="characters" autoCorrect={false} containerStyle={styles.half} />
             <NumberField
               label="Credits"
               value={row.credits === '' ? undefined : Number(row.credits)}
@@ -50,8 +50,8 @@ export function ScorecardRowSheet({ row, scheme, onChange, onRemove, onDeleteSub
             />
           </View>
           <View style={styles.remove}>
-            <Button label="Take off this scorecard" icon="remove-circle-outline" variant="secondary" block onPress={onRemove} />
-            {onDeleteSubject ? <Button label="Delete the subject everywhere" icon="trash-outline" variant="danger" block onPress={onDeleteSubject} /> : null}
+            <Button label="Take Off This Scorecard" icon="remove-circle-outline" variant="secondary" block onPress={onRemove} />
+            {onDeleteSubject ? <Button label="Delete the Subject Everywhere" icon="trash-outline" variant="danger" block onPress={onDeleteSubject} /> : null}
           </View>
         </View>
       ) : null}

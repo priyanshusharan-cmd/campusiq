@@ -25,10 +25,10 @@ function replaceRecords({ profile, subjects, timetable, events, attendance, assi
 
 /** Reads the settings like those of an earlier version. What asks this device for permission stays as it is here. */
 function restoreSettings(saved: Backup['settings']) {
-  const { appLockEnabled, classReminders, weeklyDigest, webLayout } = useSettingsStore.getState();
+  const { appLockEnabled, classReminders, webLayout } = useSettingsStore.getState();
   const { migrate } = useSettingsStore.persist.getOptions();
   const settings = migrate?.(saved, 0) as Partial<SavedData['settings']> | undefined;
-  useSettingsStore.setState({ ...settings, appLockEnabled, classReminders, weeklyDigest, webLayout, onboardingCompleted: true });
+  useSettingsStore.setState({ ...settings, appLockEnabled, classReminders, webLayout, onboardingCompleted: true });
 }
 
 /** Such as "11 subjects, 18 classes and 40 attendance marks". */
@@ -39,7 +39,7 @@ function confirmRestore(backup: Backup, current: SavedData): Promise<boolean> {
   const from = backup.exportedOn ? `The backup from ${formatDate(backup.exportedOn).replace(/^(Today|Yesterday)$/, (day) => day.toLowerCase())}` : 'The backup';
   const hasData = hasRecords(current);
   return confirmAction({
-    title: hasData ? 'Replace everything with this backup?' : 'Restore this backup?',
+    title: hasData ? 'Replace Everything with This Backup?' : 'Restore This Backup?',
     message: `${from} has ${describeRecords(backup)}.${hasData ? ` It replaces what you have now: ${describeRecords(current)}.` : ''} AI keys aren't part of a backup, and reminders stay as they are on this device.`,
     confirmLabel: hasData ? 'Replace' : 'Restore',
     destructive: hasData,

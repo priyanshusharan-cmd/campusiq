@@ -75,7 +75,7 @@ test('sharing prints one PDF, and fails loudly where files cannot be shared', as
   const report = buildPerformanceReport(performance());
   await shareReport(report);
   assert.equal(printed.length, 1);
-  assert.deepEqual(shared, [{ uri: 'file://CampusIQ_Report_today.pdf', UTI: '.pdf', mimeType: 'application/pdf', dialogTitle: 'CampusIQ Performance report' }]);
+  assert.deepEqual(shared, [{ uri: 'file://CampusIQ_Report_today.pdf', UTI: '.pdf', mimeType: 'application/pdf', dialogTitle: 'CampusIQ Performance Report' }]);
   canShare = false;
   await assert.rejects(shareReport(report), /cannot share/);
 });
@@ -83,6 +83,6 @@ test('sharing prints one PDF, and fails loudly where files cannot be shared', as
 test('one PDF holds the marks of each subject, attendance and earlier results', () => {
   const analytics = buildAnalyticsReport({ cgpa: 8.6, overall: { total: 25, percentage: 80, assumed: 0 }, attendance: [], semesters: [] });
   const { figures, sections } = combineReports(buildPerformanceReport(performance()), analytics);
-  assert.deepEqual(sections.map(({ title }) => title), ['Subjects', 'Attendance by subject', 'SGPA by semester']);
+  assert.deepEqual(sections.map(({ title }) => title), ['Subjects', 'Attendance by Subject', 'SGPA by Semester']);
   assert.deepEqual(figures.map(({ label }) => label), ['Expected SGPA', 'Credits', 'CGPA', 'Attendance']);
 });

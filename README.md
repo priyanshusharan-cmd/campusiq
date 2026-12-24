@@ -25,7 +25,7 @@
 
 <br />
 
-[**Download**](#-download) · [**Why**](#-why-campusiq) · [**Screenshots**](#-screenshots) · [**Features**](#-built-around-your-semester) · [**User manual**](docs/USER_MANUAL.md) · [**Privacy**](docs/PRIVACY_POLICY.md) · [**Terms**](docs/TERMS_AND_CONDITIONS.md)
+[**Download**](#-download) · [**Why**](#-why-campusiq) · [**Screenshots**](#-screenshots) · [**Features**](#-built-around-your-semester) · [**User Manual**](docs/USER_MANUAL.md) · [**Privacy**](docs/PRIVACY_POLICY.md) · [**Terms**](docs/TERMS_AND_CONDITIONS.md)
 
 <br />
 
@@ -204,7 +204,7 @@ CampusIQ's academic engine lives in [`src/lib`](src/lib) as small, pure, testabl
 <summary><strong>🎯 What the finals need</strong> — <code>src/features/academics/semesterPlan.ts</code></summary>
 <br />
 
-Every subject starts at the lowest grade it can still get. **Easiest way** then raises one grade at a time, always where a grade point costs the fewest marks, until the credit-weighted average reaches the SGPA you want. **Spread evenly** finds the smallest share of the remaining marks that, scored in every subject, gets there. Marks you already have are never asked for again, and a target that is out of reach is said plainly.
+Every subject starts at the lowest grade it can still get. **Easiest Way** then raises one grade at a time, always where a grade point costs the fewest marks, until the credit-weighted average reaches the SGPA you want. **Spread Evenly** finds the smallest share of the remaining marks that, scored in every subject, gets there. Marks you already have are never asked for again, and a target that is out of reach is said plainly.
 
 </details>
 
@@ -221,7 +221,7 @@ Add any of these under **Settings → AI Settings** and put them in the order yo
 | ☁️ **Gemma** | A Google AI Studio key | Free, with a daily limit |
 | ☁️ **Claude** | An Anthropic API key with credit | Paid by the answer, you pick the model |
 | ☁️ **ChatGPT** | An OpenAI API key with credit | Paid by the answer, you pick the model |
-| 💻 **Your computer** | Ollama with `gemma4:e4b-it-qat`, on the same Wi-Fi | Free |
+| 💻 **Your Computer** | Ollama with `gemma4:e4b-it-qat`, on the same Wi-Fi | Free |
 | 📴 **Without AI** | Nothing | Simple answers from your saved data. It can't read photos |
 
 Requests go straight from your device to the provider that answers, and every answer says who gave it. A model on your computer is **not** a model on your phone. Usage charges can still apply after you stop an answer.
@@ -265,7 +265,7 @@ Native builds need the usual platform toolchain and device/simulator setup. Nati
 
 ### 3 · Configure optional AI
 
-Open **Settings → AI Settings**, choose a provider, add your key and tap **Save and test**.
+Open **Settings → AI Settings**, choose a provider, add your key and tap **Save and Test**.
 
 For Gemma on your own computer:
 
@@ -451,7 +451,7 @@ Your records stay in app or browser storage. Data leaves the device only when yo
 <details>
 <summary><strong>Can I use it with my college's grading scheme?</strong></summary>
 <br />
-Yes. **Grading setup** covers how many tests count, the marks for tests, assignments, labs and the final exam, and which marks earn which grade. All GPA maths follows it.
+Yes. **Grading Setup** covers how many tests count, the marks for tests, assignments, labs and the final exam, and which marks earn which grade. All GPA maths follows it.
 </details>
 
 <img src="assets/readme/divider.svg" width="100%" alt="" />

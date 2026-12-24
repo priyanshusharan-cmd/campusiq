@@ -8,8 +8,8 @@ import type { SubjectAttendance } from '@/types';
 import { describeWhatIf, type WhatIfPlan } from '../subjectAnswer';
 
 const PLANS: readonly SegmentOption<WhatIfPlan>[] = [
-  { value: 'miss', label: 'I miss' },
-  { value: 'attend', label: 'I attend' },
+  { value: 'miss', label: 'I Miss' },
+  { value: 'attend', label: 'I Attend' },
 ];
 
 const MAX_CLASSES = 40;
@@ -21,7 +21,7 @@ export function WhatIfSection({ attendance }: { attendance: SubjectAttendance })
   const { weather, title, detail } = describeWhatIf(attendance, plan, count);
 
   return (
-    <Section title="What if">
+    <Section title="What If">
       <Card style={styles.card}>
         <SegmentedControl accessibilityLabel="What if" options={PLANS} value={plan} onChange={setPlan} />
         <View style={styles.count}>

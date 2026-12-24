@@ -97,8 +97,8 @@ const getDay = (date, changes = {}) =>
 const states = (day) => day.classes.map((item) => schedule.describeClassState(item, day.isToday));
 
 test('each class says where it is in the day, or what was marked', () => {
-  assert.deepEqual(states(getDay(TODAY)), ['Not marked yet', 'Happening now', 'Can miss 2 more']);
-  assert.deepEqual(states(getDay('2026-12-15')), ['Counted as attended', 'Counted as attended', 'Counted as attended']);
+  assert.deepEqual(states(getDay(TODAY)), ['Not Marked Yet', 'Happening Now', 'Can Miss 2 More']);
+  assert.deepEqual(states(getDay('2026-12-15')), ['Counted as Attended', 'Counted as Attended', 'Counted as Attended']);
   assert.deepEqual(states(getDay(TODAY, { records: [record('a', TODAY, 'absent')] }))[0], 'Missed');
 });
 
@@ -114,8 +114,8 @@ test('an overnight college stays on the same day until it closes', () => {
 
 test('the note joins the room and the outlook, and gives odd times in full', () => {
   const note = (date, changes) => getDay(date, changes).classes.map((item) => schedule.describeClassNote(item, date === TODAY));
-  assert.deepEqual(note(TODAY, { entries: [entry('a', '09:00', '10:00', { room: 'Room 201' }), entry('c', '11:10', '12:00', { room: 'Room 202' })] }), ['Room 201, not marked', '11:10 – 12:00, Room 202, can miss 2']);
-  assert.deepEqual(note('2026-12-29', { entries: [entry('a', '09:00', '10:00', { type: 'lab' })] }), ['Lab, can miss 2']);
+  assert.deepEqual(note(TODAY, { entries: [entry('a', '09:00', '10:00', { room: 'Room 201' }), entry('c', '11:10', '12:00', { room: 'Room 202' })] }), ['Room 201, Not Marked', '11:10 – 12:00, Room 202, Can Miss 2']);
+  assert.deepEqual(note('2026-12-29', { entries: [entry('a', '09:00', '10:00', { type: 'lab' })] }), ['Lab, Can Miss 2']);
 });
 
 test('holidays and dates outside the semester have no classes, and say why', () => {
@@ -164,6 +164,6 @@ test('a day has a mark of its own only when all its classes share it', () => {
 
 test('a day says what is saved', () => {
   const summary = marks.summarizeDay(TODAY, sources({ records: [record('a', TODAY, 'present')] }));
-  assert.equal(marks.describeDay(summary, false), '1 attended, 1 not marked');
-  assert.equal(marks.describeDay(marks.summarizeDay('2026-12-23', sources()), false), 'No classes on this day');
+  assert.equal(marks.describeDay(summary, false), '1 Attended, 1 Not Marked');
+  assert.equal(marks.describeDay(marks.summarizeDay('2026-12-23', sources()), false), 'No Classes on This Day');
 });

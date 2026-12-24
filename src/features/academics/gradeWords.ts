@@ -26,7 +26,7 @@ export function describeProjection({ best, basis, includedSubjects, totalSubject
 }
 
 export interface GradeText {
-  /** Reads into the grade letter next to it, such as "heading for 86". */
+  /** Reads into the grade letter next to it, such as "Heading for 86". */
   text: string;
   letter: string;
   isProblem: boolean;
@@ -34,9 +34,9 @@ export interface GradeText {
 
 /** Where a subject is heading. */
 export function describeExpected({ expected, open }: SubjectNeeds): GradeText {
-  if (!expected) return { text: 'no marks yet', letter: '–', isProblem: false };
+  if (!expected) return { text: 'No Marks Yet', letter: '–', isProblem: false };
   return {
-    text: `${open > 0 ? 'heading for' : 'you have'} ${formatWholeMarks(expected.percent)}`,
+    text: `${open > 0 ? 'Heading for' : 'You Have'} ${formatWholeMarks(expected.percent)}`,
     letter: expected.grade.gradeLetter,
     isProblem: false,
   };
@@ -45,8 +45,8 @@ export function describeExpected({ expected, open }: SubjectNeeds): GradeText {
 /** What to score in one subject: "42 of 50 for" an "A". */
 export function describeGoal({ open }: SubjectNeeds, { grade, needed }: GradeOption): GradeText {
   const letter = grade.gradeLetter;
-  if (grade.gradePoints === 0) return { text: open > 0 ? "can't pass any more" : 'not passed', letter, isProblem: true };
-  if (needed === 0) return { text: open > 0 ? 'already safe' : 'all marks in', letter, isProblem: false };
+  if (grade.gradePoints === 0) return { text: open > 0 ? "Can't Pass Any More" : 'Not Passed', letter, isProblem: true };
+  if (needed === 0) return { text: open > 0 ? 'Already Safe' : 'All Marks In', letter, isProblem: false };
   return { text: `${formatMarks(needed)} of ${formatMarks(open)} for`, letter, isProblem: false };
 }
 

@@ -14,7 +14,7 @@ export default function SubjectMarksScreen() {
       <Screen title="Marks">
         <EmptyState
           icon="school-outline"
-          title="This subject isn't here"
+          title="This Subject Isn't Here"
           message="It may have been deleted. Your other subjects are on the Grades screen."
           action={{ label: 'Open Grades', onPress: () => router.navigate('/gpa') }}
         />

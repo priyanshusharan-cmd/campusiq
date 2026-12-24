@@ -73,14 +73,14 @@ export default function HomeScreen() {
   const setup = !hasSemester ? (
     <EmptyState
       icon="calendar-outline"
-      title="Add your semester dates"
+      title="Add Your Semester Dates"
       message="CampusIQ counts your classes between the first and last day of the semester."
-      action={{ label: 'Add dates', onPress: () => router.push({ pathname: '/profile', params: { edit: '1' } }) }}
+      action={{ label: 'Add Dates', onPress: () => router.push({ pathname: '/profile', params: { edit: '1' } }) }}
     />
   ) : !hasSubjects ? (
     <EmptyState
       icon="book-outline"
-      title="Start with your subjects"
+      title="Start with Your Subjects"
       message="Then add their classes, and Home will tell you what's next and whether you can skip it."
       action={{ label: 'Subjects', onPress: () => router.push('/academics/subjects') }}
     />
@@ -111,7 +111,7 @@ export default function HomeScreen() {
         </DayClasses>
       ) : null}
       {!focus && !upcoming && todayClasses.length === 0 ? (
-        <EmptyState icon="calendar-outline" title="Add your weekly classes" message="Then Home tells you what's next and whether you can skip it." action={{ label: 'Classes', onPress: () => router.push('/academics/classes') }} />
+        <EmptyState icon="calendar-outline" title="Add Your Weekly Classes" message="Then Home tells you what's next and whether you can skip it." action={{ label: 'Classes', onPress: () => router.push('/academics/classes') }} />
       ) : null}
     </>
   );

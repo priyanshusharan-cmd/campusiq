@@ -19,8 +19,8 @@ interface MarkRowProps {
 const STEP = 0.5;
 
 function describeState({ isDone, marks }: TestDraft): string {
-  if (isDone) return 'I have this mark';
-  return marks === undefined ? 'No mark yet' : "I'm aiming for this";
+  if (isDone) return 'I Have This Mark';
+  return marks === undefined ? 'No Mark Yet' : "I'm Aiming for This";
 }
 
 /** One test: its mark by typing or dragging, and a tick once the student has it. */

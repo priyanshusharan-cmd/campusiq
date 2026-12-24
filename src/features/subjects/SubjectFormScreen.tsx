@@ -11,7 +11,7 @@ import { MAX_SUBJECT_CREDITS } from './subjectForm';
 
 const TYPES: readonly SegmentOption<SubjectType>[] = [
   { value: 'theory', label: 'Theory' },
-  { value: 'lab', label: 'With lab' },
+  { value: 'lab', label: 'With Lab' },
   { value: 'elective', label: 'Elective' },
 ];
 
@@ -28,24 +28,24 @@ export function SubjectFormScreen({ id, semester }: SubjectFormScreenProps) {
 
   if (id && !editing) {
     return (
-      <Screen title="Edit subject">
-        <EmptyState icon="book-outline" title="This subject isn't here any more" message="It may have been deleted." action={{ label: 'See your subjects', onPress: () => router.replace('/academics/subjects') }} />
+      <Screen title="Edit Subject">
+        <EmptyState icon="book-outline" title="This Subject Isn't Here Any More" message="It may have been deleted." action={{ label: 'See Your Subjects', onPress: () => router.replace('/academics/subjects') }} />
       </Screen>
     );
   }
 
   return (
     <FormScreen
-      title={editing ? 'Edit subject' : 'Add a subject'}
+      title={editing ? 'Edit Subject' : 'Add a Subject'}
       subtitle={`Semester ${editing?.semesterId ?? semester}`}
-      submitLabel={editing ? 'Save subject' : 'Add subject'}
+      submitLabel={editing ? 'Save Subject' : 'Add Subject'}
       onSubmit={save}
       problem={Object.values(errors)[0]}
-      remove={remove && { label: 'Delete subject', onPress: remove }}
+      remove={remove && { label: 'Delete Subject', onPress: remove }}
     >
       <SubjectPreview draft={draft} />
-      <TextInput label="Subject name" required placeholder="Enter subject name" autoCapitalize="words" value={draft.name} onChangeText={(name) => change({ name })} error={errors.name} />
-      <TextInput label="Subject code" placeholder="Enter subject code" autoCapitalize="characters" autoCorrect={false} value={draft.code} onChangeText={(code) => change({ code })} />
+      <TextInput label="Subject Name" required placeholder="Enter subject name" autoCapitalize="words" value={draft.name} onChangeText={(name) => change({ name })} error={errors.name} />
+      <TextInput label="Subject Code" placeholder="Enter subject code" autoCapitalize="characters" autoCorrect={false} value={draft.code} onChangeText={(code) => change({ code })} />
       <FieldFrame label="Credits" hint="Use 0 for a course that does not count towards your SGPA." error={errors.credits}>
         <Stepper label="credits" value={draft.credits} onChange={(credits) => change({ credits })} min={0} max={Math.max(MAX_SUBJECT_CREDITS, draft.credits)} />
       </FieldFrame>

@@ -51,7 +51,7 @@ function createNotifications(settings) {
     'react-native': { Platform: { OS: 'ios' } },
     'expo-notifications': {
       setNotificationHandler() {},
-      SchedulableTriggerInputTypes: { WEEKLY: 'weekly', DATE: 'date' },
+      SchedulableTriggerInputTypes: { DATE: 'date' },
       cancelAllScheduledNotificationsAsync: async () => { calls.length = 0; },
       scheduleNotificationAsync: async ({ content, trigger }) => { calls.push({ title: content.title, trigger }); },
     },
@@ -65,15 +65,16 @@ function createNotifications(settings) {
 }
 
 test('many timetable changes in a row leave each reminder scheduled once', async () => {
-  const app = createNotifications({ classReminders: true, weeklyDigest: true, reminderMinutesBefore: 15 });
+  const app = createNotifications({ classReminders: true, reminderMinutesBefore: 15 });
   await Promise.all(Array.from({ length: 20 }, () => app.scheduleClassReminders()));
-  const dates = app.calls.slice(1).map(({ trigger }) => trigger.date.getTime());
+  const dates = app.calls.map(({ trigger }) => trigger.date.getTime());
   assert.equal(dates.length, 8);
   assert.equal(new Set(dates).size, 8);
 });
 
-test('turning class reminders off keeps the weekly digest', async () => {
-  const app = createNotifications({ classReminders: false, weeklyDigest: true, reminderMinutesBefore: 15 });
+test('turning class reminders off clears whatever was planned', async () => {
+  const app = createNotifications({ classReminders: false, reminderMinutesBefore: 15 });
+  app.calls.push({ title: 'Your week in CampusIQ' });
   await app.scheduleClassReminders();
-  assert.deepEqual(app.calls.map(({ title }) => title), ['Your week in CampusIQ']);
+  assert.deepEqual(app.calls, []);
 });

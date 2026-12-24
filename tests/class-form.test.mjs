@@ -168,8 +168,8 @@ test('classes are listed by subject, weekly first, then by date', () => {
   assert.equal(list.describeClassDay(entries[0]), 'Extra class, Tue 22 Dec');
   assert.equal(list.describeClass(weekly('x', 0, '09:00', '10:00', { type: 'lab', room: 'Lab 2' })), '9:00 – 10:00 AM, lab, Lab 2');
   assert.equal(list.describeSubject(second), '4 classes');
-  assert.equal(list.describeSubject(first), 'MA401, Prof. Rao, no classes yet');
-  assert.equal(list.describeSubject({ subject: physics, classes: [] }), 'No classes yet');
+  assert.equal(list.describeSubject(first), 'MA401, Prof. Rao, No Classes Yet');
+  assert.equal(list.describeSubject({ subject: physics, classes: [] }), 'No Classes Yet');
 });
 
 test('a class that moves to another day keeps the weeks before as they were', () => {

@@ -11,7 +11,7 @@ export function HideKeyboardBar() {
   return (
     <InputAccessoryView nativeID={KEYBOARD_BAR_ID} backgroundColor={colors.surface}>
       <View style={styles.bar}>
-        <IconButton icon="chevron-down" label="Hide keyboard" onPress={Keyboard.dismiss} />
+        <IconButton icon="chevron-down" label="Hide Keyboard" onPress={Keyboard.dismiss} />
       </View>
     </InputAccessoryView>
   );

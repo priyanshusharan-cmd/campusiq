@@ -14,7 +14,7 @@ const describeList = ({ courses }: PresetList) =>
 /** Fills a semester with subjects from a college's list or a file. */
 export function ImportSubjectsScreen({ semester }: { semester: number }) {
   const { college, branch, list, lists, chosen, problem, profileBranch, ownBranch, pickCollege, pickBranch, pickList, toggle, goBack, importChosen, importFile, addByHand } = useSubjectImport(semester);
-  const frame = { title: 'Import subjects', onBack: goBack };
+  const frame = { title: 'Import Subjects', onBack: goBack };
 
   if (!college) {
     return (
@@ -29,7 +29,7 @@ export function ImportSubjectsScreen({ semester }: { semester: number }) {
     const branches = [...college.branches].sort((a, b) => Number(b === ownBranch) - Number(a === ownBranch));
     return (
       <Screen {...frame} subtitle={college.name}>
-        <Section title="Your branch" footnote={`You will see the list for semester ${semester}.`}>
+        <Section title="Your Branch" footnote={`You will see the list for semester ${semester}.`}>
           <RowGroup>
             {branches.map((item) => (
               <ListRow key={item.name} title={item.name} subtitle={item === ownBranch ? 'Matches your profile' : undefined} onPress={() => pickBranch(item)} />
@@ -44,7 +44,7 @@ export function ImportSubjectsScreen({ semester }: { semester: number }) {
     return (
       <Screen {...frame} subtitle={`${college.name}, ${branch.name}`}>
         {lists.length > 0 ? (
-          <Section title="Your list">
+          <Section title="Your List">
             <RowGroup>
               {lists.map((item) => (
                 <ListRow key={item.name} title={item.name} subtitle={describeList(item)} onPress={() => pickList(item)} />
@@ -52,7 +52,7 @@ export function ImportSubjectsScreen({ semester }: { semester: number }) {
             </RowGroup>
           </Section>
         ) : (
-          <EmptyState icon="list-outline" title={`No list for semester ${semester}`} message="Your college has no ready-made list for it." action={{ label: 'Add them yourself', onPress: addByHand }} />
+          <EmptyState icon="list-outline" title={`No List for Semester ${semester}`} message="Your college has no ready-made list for it." action={{ label: 'Add Them Yourself', onPress: addByHand }} />
         )}
       </Screen>
     );
@@ -69,7 +69,7 @@ export function ImportSubjectsScreen({ semester }: { semester: number }) {
               {problem}
             </Text>
           ) : null}
-          <Button label={chosen.size > 0 ? `Add ${countOf(chosen.size, 'subject')}` : 'Add subjects'} size="lg" block onPress={importChosen} />
+          <Button label={chosen.size > 0 ? `Add ${countOf(chosen.size, 'subject')}` : 'Add Subjects'} size="lg" block onPress={importChosen} />
         </>
       }
     >

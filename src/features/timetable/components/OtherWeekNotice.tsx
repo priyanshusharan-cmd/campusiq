@@ -15,7 +15,7 @@ export function OtherWeekNotice({ week, onToday }: OtherWeekNoticeProps) {
       <Text variant="h3" heading accessibilityLiveRegion="polite" style={styles.week}>
         {week}
       </Text>
-      <Button label="Back to today" variant="secondary" size="sm" onPress={onToday} />
+      <Button label="Back to Today" variant="secondary" size="sm" onPress={onToday} />
     </View>
   );
 }
