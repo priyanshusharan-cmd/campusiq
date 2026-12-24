@@ -30,7 +30,7 @@
 - **No bundled API key.** AI only runs with *your* own key, or on *your* own computer.
 - PDF exports and all calculations work fully offline.
 
-## 🆕 In this release
+## 🆕 New in version 2
 
 - **New design:** Home shows your next class and whether you can skip it, under a sky that follows your day
 - **Timetable from a photo:** classes, times, subjects and teachers are read and checked before anything is saved
