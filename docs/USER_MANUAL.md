@@ -8,7 +8,7 @@
 
 **Everything you need to set up CampusIQ, run your semester with it and get the most out of its assistant.**
 
-![Version](https://img.shields.io/badge/app-v1.1.0-7C5CFC?style=flat-square)
+![Version](https://img.shields.io/badge/app-v1.0.0-7C5CFC?style=flat-square)
 ![Platforms](https://img.shields.io/badge/iOS_·_Android_·_Web-10B981?style=flat-square)
 ![Backend](https://img.shields.io/badge/backend-none-F59E0B?style=flat-square)
 

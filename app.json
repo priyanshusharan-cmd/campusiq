@@ -3,7 +3,7 @@
     "newArchEnabled": false,
     "name": "CampusIQ",
     "slug": "campusiq",
-    "version": "1.1.0",
+    "version": "1.0.0",
     "icon": "./assets/images/logo.png",
     "orientation": "portrait",
     "scheme": "campusiq",
