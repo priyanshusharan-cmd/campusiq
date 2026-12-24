@@ -15,7 +15,7 @@ export function TrendSection({ target }: { target: number }) {
   const points = useMemo(() => getMonthlyTrend(subjects, target, sources), [subjects, target, sources]);
 
   return (
-    <Section title="Month by Month" footnote={points.length < 2 ? undefined : `The dashed line is your ${target}% target.`}>
+    <Section title="Month by Month">
       <Card>
         {points.length < 2 ? (
           <Text tone="secondary">The trend starts once you have classes in two different months.</Text>
@@ -24,8 +24,7 @@ export function TrendSection({ target }: { target: number }) {
             points={points}
             min={getAxisMin([target, ...points.map((point) => point.value)])}
             max={100}
-            // Named under the chart, because a label on the line runs into nearby values.
-            target={{ value: target, label: '' }}
+            target={{ value: target, label: `${target}%` }}
             format={(value) => formatPercent(value, target)}
             summary={`Attendance by month: ${points.map(({ label, value }) => `${label} ${formatPercent(value, target)}`).join(', ')}. Target ${target}%.`}
           />
