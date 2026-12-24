@@ -1,17 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="24" viewBox="0 0 1200 24" role="presentation">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#7C5CFC" stop-opacity="0"/>
-      <stop offset="0.3" stop-color="#7C5CFC"/>
-      <stop offset="0.5" stop-color="#FCD34D"/>
-      <stop offset="0.7" stop-color="#10B981"/>
-      <stop offset="1" stop-color="#10B981" stop-opacity="0"/>
-      <animate attributeName="x1" values="-0.4;0.4;-0.4" dur="6s" repeatCount="indefinite"/>
-      <animate attributeName="x2" values="0.6;1.4;0.6" dur="6s" repeatCount="indefinite"/>
-    </linearGradient>
-  </defs>
-  <path d="M0 12 Q 75 2 150 12 T 300 12 T 450 12 T 600 12 T 750 12 T 900 12 T 1050 12 T 1200 12" fill="none" stroke="url(#g)" stroke-width="2.5">
-    <animate attributeName="d" dur="5s" repeatCount="indefinite" values="M0 12 Q 75 2 150 12 T 300 12 T 450 12 T 600 12 T 750 12 T 900 12 T 1050 12 T 1200 12;M0 12 Q 75 22 150 12 T 300 12 T 450 12 T 600 12 T 750 12 T 900 12 T 1050 12 T 1200 12;M0 12 Q 75 2 150 12 T 300 12 T 450 12 T 600 12 T 750 12 T 900 12 T 1050 12 T 1200 12"/>
-  </path>
-  <circle cx="600" cy="12" r="4" fill="#FCD34D"><animate attributeName="r" values="3;5;3" dur="2s" repeatCount="indefinite"/></circle>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1044 26" role="img" aria-label="">
+<style>
+text{font-family:Figtree,'Avenir Next','Segoe UI',system-ui,sans-serif;fill:#10192B}
+.bg{fill:#F1F5FA}.card{fill:#fff}.node{fill:#F1F5FA}.h{font-weight:800;letter-spacing:-.4px}.t{font-weight:700}.s{fill:#526075;font-weight:500}
+.ic{fill:none;stroke:#174F9E;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.soft{fill:#E3EEFC}
+.sunny{fill:#FFF1CC}.sunny+.ic{stroke:#855600}.good{fill:#E1F4E9}.good+.ic{stroke:#1A7548}
+.track{fill:none;stroke:#B4C3D8;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:.1 7.5}
+.head{fill:none;stroke:#8FA3BF;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:#1C66CC}.halo{fill:#1C66CC;opacity:.2}.go{fill:none;stroke:#1C66CC;stroke-width:3.4;stroke-linecap:round}
+.sun{fill:#FFC72E}.glow{fill:#FFC72E;opacity:.3}.ring{fill:#fff;stroke:#D8E1EC;stroke-width:2}.on{fill:none;stroke:#FFC72E;stroke-width:4}
+.ask{fill:#1C66CC}.w{fill:#fff}.busy{fill:#FFF1CC}.busyt{fill:#855600;font-weight:700}.done{fill:#E1F4E9}.donet{fill:#1A7548;font-weight:700}.num{fill:#174F9E;font-weight:800}
+.still{display:none}
+@media (prefers-color-scheme:dark){
+text{fill:#F3F6FF}.bg{fill:#0C1124}.card{fill:#161C36}.node{fill:#222A4C}.s{fill:#AAB4D2}.ic{stroke:#C2D9FF}.soft{fill:#2B3A6E}
+.sunny{fill:#4A3A12}.sunny+.ic{stroke:#FFD06B}.good{fill:#143829}.good+.ic{stroke:#6FD6A0}.track{stroke:#4A5788}.head{stroke:#6D7BB0}
+.dot,.halo{fill:#8DB8FF}.go{stroke:#8DB8FF}.ring{fill:#161C36;stroke:#323C64}.busy{fill:#4A3A12}.busyt{fill:#FFD06B}.done{fill:#143829}.donet{fill:#6FD6A0}.num{fill:#C2D9FF}.w{fill:#fff}
+}
+@media (prefers-reduced-motion:reduce){.live{display:none}.still{display:inline}}
+</style>
+<path class="track" d="M4 13Q134 -3 264 13T524 13T784 13T1040 13"/><g class="live"><circle class="glow" r="8"/><circle class="sun" r="4.6"/><animateMotion path="M4 13Q134 -3 264 13T524 13T784 13T1040 13" dur="26s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.03;0.97;1" dur="26s" repeatCount="indefinite"/></g></svg>

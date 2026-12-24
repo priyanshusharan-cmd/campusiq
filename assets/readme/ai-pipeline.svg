@@ -1,93 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="AI import pipeline: attach, ask, extract, review, save">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#120E29"/><stop offset="1" stop-color="#17123A"/>
-    </linearGradient>
-    <linearGradient id="track" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="1050" y2="0">
-      <stop offset="0" stop-color="#A78BFA"/><stop offset="0.5" stop-color="#FCD34D"/><stop offset="1" stop-color="#34D399"/>
-    </linearGradient>
-    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
-    <style>
-      .t{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}
-      .node{animation:pop 5s ease-in-out infinite}
-      @keyframes pop{0%,100%{transform:scale(1)}8%{transform:scale(1.08)}16%{transform:scale(1)}}
-      .n1{animation-delay:0s}.n2{animation-delay:1s}.n3{animation-delay:2s}.n4{animation-delay:3s}.n5{animation-delay:4s}
-      .dash{stroke-dasharray:6 10;animation:flow 1.2s linear infinite}
-      @keyframes flow{to{stroke-dashoffset:-32}}
-    </style>
-  </defs>
-  <rect width="1200" height="300" rx="24" fill="url(#bg)"/>
-  <rect x="0.5" y="0.5" width="1199" height="299" rx="24" fill="none" stroke="#A78BFA" stroke-opacity="0.3"/>
-
-  <text x="600" y="44" text-anchor="middle" class="t" font-size="20" font-weight="700" fill="#FFFFFF">From a screenshot to saved data — with you in control</text>
-
-  <path id="p" d="M150 150 H1050" stroke="url(#track)" stroke-opacity="0.25" stroke-width="6" stroke-linecap="round" fill="none"/>
-  <path d="M150 150 H1050" stroke="url(#track)" stroke-width="3" fill="none" class="dash"/>
-
-
-  <g class="t">
-    <!-- 1 attach -->
-    <g transform="translate(150 150)"><g class="node n1">
-      <circle r="44" fill="#1F1747" stroke="#A78BFA" stroke-width="2"/>
-      <rect x="-16" y="-20" width="32" height="40" rx="5" fill="none" stroke="#DDD6FE" stroke-width="2.5"/>
-      <path d="M-9 8 L-2 0 L4 6 L9 1" fill="none" stroke="#A78BFA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="5" cy="-9" r="3" fill="#FCD34D"/>
-    </g>
-      <text y="78" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">Attach</text>
-      <text y="100" text-anchor="middle" font-size="13" fill="#C4B5FD">timetable / marksheet</text>
-    </g>
-    <!-- 2 ask -->
-    <g transform="translate(375 150)"><g class="node n2">
-      <circle r="44" fill="#1F1747" stroke="#C4B5FD" stroke-width="2"/>
-      <path d="M-20 -14 H20 A6 6 0 0 1 26 -8 V8 A6 6 0 0 1 20 14 H-4 L-14 22 V14 H-20 A6 6 0 0 1 -26 8 V-8 A6 6 0 0 1 -20 -14 Z" fill="none" stroke="#DDD6FE" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="-10" cy="0" r="2.5" fill="#FFFFFF"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" repeatCount="indefinite"/></circle>
-      <circle cx="0" cy="0" r="2.5" fill="#FFFFFF"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" begin="0.2s" repeatCount="indefinite"/></circle>
-      <circle cx="10" cy="0" r="2.5" fill="#FFFFFF"><animate attributeName="opacity" values="0.2;1;0.2" dur="1.2s" begin="0.4s" repeatCount="indefinite"/></circle>
-    </g>
-      <text y="78" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">Ask naturally</text>
-      <text y="100" text-anchor="middle" font-size="13" fill="#C4B5FD">“add these classes”</text>
-    </g>
-    <!-- 3 gemma -->
-    <g transform="translate(600 150)"><g class="node n3">
-      <circle r="52" fill="#2A1D12" stroke="#FCD34D" stroke-width="2"/>
-      <circle r="52" fill="none" stroke="#FCD34D" stroke-width="2" stroke-opacity="0.5">
-        <animate attributeName="r" values="52;70" dur="2s" repeatCount="indefinite"/>
-        <animate attributeName="stroke-opacity" values="0.6;0" dur="2s" repeatCount="indefinite"/>
-      </circle>
-      <path d="M0 -24 L6 -6 L24 0 L6 6 L0 24 L-6 6 L-24 0 L-6 -6 Z" fill="#FCD34D">
-        <animateTransform attributeName="transform" type="rotate" values="0;45;0" dur="4s" repeatCount="indefinite"/>
-      </path>
-    </g>
-      <text y="86" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">Gemma extracts</text>
-      <text y="108" text-anchor="middle" font-size="13" fill="#FDE68A">structured proposal</text>
-    </g>
-    <!-- 4 review -->
-    <g transform="translate(825 150)"><g class="node n4">
-      <circle r="44" fill="#13253A" stroke="#7DD3FC" stroke-width="2"/>
-      <rect x="-18" y="-20" width="36" height="40" rx="5" fill="none" stroke="#BAE6FD" stroke-width="2.5"/>
-      <path d="M-10 -8 H10 M-10 0 H10 M-10 8 H2" stroke="#7DD3FC" stroke-width="2.5" stroke-linecap="round"/>
-      <circle cx="10" cy="12" r="9" fill="#13253A" stroke="#FCD34D" stroke-width="2.5"/>
-      <path d="M16 18 L22 24" stroke="#FCD34D" stroke-width="3" stroke-linecap="round"/>
-    </g>
-      <text y="78" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">You review</text>
-      <text y="100" text-anchor="middle" font-size="13" fill="#BAE6FD">fix issues · confirm labs</text>
-    </g>
-    <!-- 5 save -->
-    <g transform="translate(1050 150)"><g class="node n5">
-      <circle r="44" fill="#0F2A22" stroke="#34D399" stroke-width="2"/>
-      <path d="M-16 0 L-5 12 L17 -12" fill="none" stroke="#6EE7B7" stroke-opacity="0.25" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M-16 0 L-5 12 L17 -12" fill="none" stroke="#6EE7B7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="50" stroke-dashoffset="50">
-        <animate attributeName="stroke-dashoffset" values="50;50;0;0" keyTimes="0;0.8;0.9;1" dur="5s" repeatCount="indefinite"/>
-      </path>
-    </g>
-      <text y="78" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">Saved safely</text>
-      <text y="100" text-anchor="middle" font-size="13" fill="#A7F3D0">validated · rollback on fail</text>
-    </g>
-  </g>
-  <!-- travelling packet -->
-  <g>
-    <circle r="9" fill="#FFFFFF" filter="url(#glow)"/>
-    <circle r="5" fill="#FFFFFF"/>
-    <animateMotion dur="5s" repeatCount="indefinite" path="M150 150 H1050" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1044 286" role="img" aria-label="From a photo to your timetable: add a photo, ask, AI reads it, you check it, saved">
+<style>
+text{font-family:Figtree,'Avenir Next','Segoe UI',system-ui,sans-serif;fill:#10192B}
+.bg{fill:#F1F5FA}.card{fill:#fff}.node{fill:#F1F5FA}.h{font-weight:800;letter-spacing:-.4px}.t{font-weight:700}.s{fill:#526075;font-weight:500}
+.ic{fill:none;stroke:#174F9E;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.soft{fill:#E3EEFC}
+.sunny{fill:#FFF1CC}.sunny+.ic{stroke:#855600}.good{fill:#E1F4E9}.good+.ic{stroke:#1A7548}
+.track{fill:none;stroke:#B4C3D8;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:.1 7.5}
+.head{fill:none;stroke:#8FA3BF;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:#1C66CC}.halo{fill:#1C66CC;opacity:.2}.go{fill:none;stroke:#1C66CC;stroke-width:3.4;stroke-linecap:round}
+.sun{fill:#FFC72E}.glow{fill:#FFC72E;opacity:.3}.ring{fill:#fff;stroke:#D8E1EC;stroke-width:2}.on{fill:none;stroke:#FFC72E;stroke-width:4}
+.ask{fill:#1C66CC}.w{fill:#fff}.busy{fill:#FFF1CC}.busyt{fill:#855600;font-weight:700}.done{fill:#E1F4E9}.donet{fill:#1A7548;font-weight:700}.num{fill:#174F9E;font-weight:800}
+.still{display:none}
+@media (prefers-color-scheme:dark){
+text{fill:#F3F6FF}.bg{fill:#0C1124}.card{fill:#161C36}.node{fill:#222A4C}.s{fill:#AAB4D2}.ic{stroke:#C2D9FF}.soft{fill:#2B3A6E}
+.sunny{fill:#4A3A12}.sunny+.ic{stroke:#FFD06B}.good{fill:#143829}.good+.ic{stroke:#6FD6A0}.track{stroke:#4A5788}.head{stroke:#6D7BB0}
+.dot,.halo{fill:#8DB8FF}.go{stroke:#8DB8FF}.ring{fill:#161C36;stroke:#323C64}.busy{fill:#4A3A12}.busyt{fill:#FFD06B}.done{fill:#143829}.donet{fill:#6FD6A0}.num{fill:#C2D9FF}.w{fill:#fff}
+}
+@media (prefers-reduced-motion:reduce){.live{display:none}.still{display:inline}}
+</style>
+<rect class="bg" width="1044" height="286" rx="24"/><text x="36" y="50" font-size="25" class="h" text-anchor="start">From a Photo to Your Timetable</text><text x="36" y="74" font-size="15" class="s" text-anchor="start">You check everything before it is saved.</text><path class="track" d="M22 205Q522 62 1022 205"/><path class="go live" d="M22 205Q522 62 1022 205" pathLength="1" stroke-dasharray="1 2" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" values="1;0.8981;0.8981;0.6978;0.6978;0.5;0.5;0.3022;0.3022;0.1019;0.1019;0;0" keyTimes="0;0.0992;0.1742;0.2733;0.3483;0.4475;0.5225;0.6217;0.6967;0.7958;0.8708;0.97;1" dur="14s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0" keyTimes="0;0.965;1" dur="14s" repeatCount="indefinite"/></path><g class="live"><circle class="glow" r="21"><animate attributeName="r" values="19;24;19" keyTimes="0;0.5;1" dur="2.4s" repeatCount="indefinite"/></circle><circle class="sun" r="12"/><animateMotion path="M22 205Q522 62 1022 205" dur="14s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0.1019;0.1019;0.3022;0.3022;0.5;0.5;0.6978;0.6978;0.8981;0.8981;1;1" keyTimes="0;0.0992;0.1742;0.2733;0.3483;0.4475;0.5225;0.6217;0.6967;0.7958;0.8708;0.97;1"/></g><circle class="ring" cx="122" cy="179" r="31"/><circle class="on live" cx="122" cy="179" r="31" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0.35;0.35;0" keyTimes="0;0.0872;0.1092;0.1742;0.2142;0.965;1" dur="14s" repeatCount="indefinite"/></circle><path class="ic" transform="translate(108 165) scale(1.167)" d="M5 5h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 16l4.500-4.500 4 4 2.500-2.500 5 5M15.500 8.500h.01"/><text x="122" y="237" font-size="17" class="t" text-anchor="middle">Add a Photo</text><text x="122" y="257" font-size="13.5" class="s" text-anchor="middle">Timetable or marksheet</text><circle class="ring" cx="322" cy="145" r="31"/><circle class="on live" cx="322" cy="145" r="31" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0.35;0.35;0" keyTimes="0;0.2613;0.2833;0.3483;0.3883;0.965;1" dur="14s" repeatCount="indefinite"/></circle><path class="ic" transform="translate(308 131) scale(1.167)" d="M5 5.500h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-6l-4.500 3.600v-3.600H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><text x="322" y="203" font-size="17" class="t" text-anchor="middle">Ask</text><text x="322" y="223" font-size="13.5" class="s" text-anchor="middle">“Add these classes”</text><circle class="ring" cx="522" cy="134" r="31"/><circle class="on live" cx="522" cy="134" r="31" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0.35;0.35;0" keyTimes="0;0.4355;0.4575;0.5225;0.5625;0.965;1" dur="14s" repeatCount="indefinite"/></circle><path class="ic" transform="translate(508 120) scale(1.167)" d="M12 8.200a3.800 3.800 0 1 0 0 7.600 3.800 3.800 0 0 0 0-7.600zM12 3.200v1.500M12 19.300v1.500M3.200 12h1.500M19.300 12h1.500M5.800 5.800l1 1M17.200 17.200l1 1M18.200 5.800l-1 1M6.800 17.200l-1 1"/><text x="522" y="192" font-size="17" class="t" text-anchor="middle">AI Reads It</text><text x="522" y="212" font-size="13.5" class="s" text-anchor="middle">Subjects, times, teachers</text><circle class="ring" cx="722" cy="145" r="31"/><circle class="on live" cx="722" cy="145" r="31" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0.35;0.35;0" keyTimes="0;0.6097;0.6317;0.6967;0.7367;0.965;1" dur="14s" repeatCount="indefinite"/></circle><path class="ic" transform="translate(708 131) scale(1.167)" d="M10.800 4.300a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.600 15.600l4.600 4.600"/><text x="722" y="203" font-size="17" class="t" text-anchor="middle">You Check It</text><text x="722" y="223" font-size="13.5" class="s" text-anchor="middle">Fix anything first</text><circle class="ring" cx="922" cy="179" r="31"/><circle class="on live" cx="922" cy="179" r="31" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0.35;0.35;0" keyTimes="0;0.7838;0.8058;0.8708;0.9108;0.965;1" dur="14s" repeatCount="indefinite"/></circle><path class="ic" transform="translate(908 165) scale(1.167)" d="M12 3.800a8.200 8.200 0 1 0 0 16.400 8.200 8.200 0 0 0 0-16.400zM8.400 12.300l2.500 2.500 4.800-5.200"/><text x="922" y="237" font-size="17" class="t" text-anchor="middle">Saved</text><text x="922" y="257" font-size="13.5" class="s" text-anchor="middle">You can still undo it</text></svg>

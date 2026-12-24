@@ -1,38 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="150" viewBox="0 0 1200 150" role="img" aria-label="3rd place at Hacktoberfest 2026">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2A1A06"/><stop offset="0.5" stop-color="#1E1550"/><stop offset="1" stop-color="#2A1A06"/></linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5C9A0"/><stop offset="1" stop-color="#9A5B2C"/></linearGradient>
-    <linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF" stop-opacity="0"/><stop offset="0.5" stop-color="#FFF" stop-opacity="0.18"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></linearGradient>
-    <clipPath id="c"><rect width="1200" height="150" rx="22"/></clipPath>
-    <style>.t{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}</style>
-  </defs>
-  <g clip-path="url(#c)">
-    <rect width="1200" height="150" fill="url(#bg)"/>
-    <rect y="0" width="240" height="150" fill="url(#sh)" transform="skewX(-20)">
-      <animate attributeName="x" values="-300;1500" dur="4s" repeatCount="indefinite"/>
-    </rect>
-    <!-- confetti -->
-    <g>
-      <rect x="120" y="-10" width="6" height="12" fill="#FCD34D"><animate attributeName="y" values="-10;160" dur="3.2s" repeatCount="indefinite"/></rect>
-      <rect x="300" y="-10" width="6" height="12" fill="#A78BFA"><animate attributeName="y" values="-10;160" dur="4s" begin="1s" repeatCount="indefinite"/></rect>
-      <rect x="880" y="-10" width="6" height="12" fill="#34D399"><animate attributeName="y" values="-10;160" dur="3.6s" begin=".5s" repeatCount="indefinite"/></rect>
-      <rect x="1060" y="-10" width="6" height="12" fill="#F472B6"><animate attributeName="y" values="-10;160" dur="4.4s" begin="1.6s" repeatCount="indefinite"/></rect>
-      <rect x="980" y="-10" width="6" height="12" fill="#FCD34D"><animate attributeName="y" values="-10;160" dur="3s" begin="2s" repeatCount="indefinite"/></rect>
-    </g>
-    <!-- trophy -->
-    <g transform="translate(420 75)">
-      <g>
-        <animateTransform attributeName="transform" type="rotate" values="-6;6;-6" dur="3s" repeatCount="indefinite"/>
-        <path d="M-24 -36 H24 V-10 A24 24 0 0 1 -24 -10 Z" fill="url(#gold)"/>
-        <path d="M-24 -30 H-36 A12 14 0 0 0 -22 -4 M24 -30 H36 A12 14 0 0 1 22 -4" fill="none" stroke="#E3A671" stroke-width="4"/>
-        <rect x="-5" y="12" width="10" height="12" fill="#9A5B2C"/>
-        <rect x="-18" y="24" width="36" height="9" rx="3" fill="url(#gold)"/>
-        <text x="0" y="-12" text-anchor="middle" class="t" font-size="20" font-weight="800" fill="#5A3416">3</text>
-        <path opacity="0" d="M0 -28 L3 -21 L10 -20 L5 -15 L6 -8 L0 -12 L-6 -8 L-5 -15 L-10 -20 L-3 -21 Z" fill="#FFF8DB"/>
-      </g>
-    </g>
-    <text x="480" y="66" class="t" font-size="15" font-weight="700" fill="#F5C9A0" letter-spacing="4">HACKTOBERFEST 2026 · PODIUM FINISH</text>
-    <text x="480" y="106" class="t" font-size="38" font-weight="800" fill="#FFFFFF">3rd Place 🥉</text>
-  </g>
-  <rect x="0.5" y="0.5" width="1199" height="149" rx="22" fill="none" stroke="#E3A671" stroke-opacity="0.55"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1044 150" role="img" aria-label="3rd place at Hacktoberfest 2026">
+<style>text{font-family:Figtree,'Avenir Next','Segoe UI',system-ui,sans-serif;fill:#fff}.c{animation:fall 6s linear infinite}.r{animation:turn 40s linear infinite}
+@keyframes fall{to{transform:translateY(170px)}}@keyframes turn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.c{display:none}.r{animation:none}}</style>
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C66CC"/><stop offset=".7" stop-color="#3B82DB"/><stop offset="1" stop-color="#8CC0F5"/></linearGradient><clipPath id="f"><rect width="1044" height="150" rx="24"/></clipPath></defs>
+<g clip-path="url(#f)"><rect width="1044" height="150" fill="url(#sky)"/><rect class="c" style="animation-delay:-0.0s;animation-duration:5.0s" x="52" y="-14" width="9" height="6" rx="1.5" fill="#FFC72E"/><rect class="c" style="animation-delay:-3.7s;animation-duration:6.3s" x="128" y="-14" width="7" height="10" rx="1.5" fill="#E4572E"/><rect class="c" style="animation-delay:-1.4s;animation-duration:7.6s" x="196" y="-14" width="9" height="6" rx="1.5" fill="#9ED3A0"/><rect class="c" style="animation-delay:-5.1s;animation-duration:5.9s" x="262" y="-14" width="7" height="10" rx="1.5" fill="#fff"/><rect class="c" style="animation-delay:-2.8s;animation-duration:7.2s" x="318" y="-14" width="9" height="6" rx="1.5" fill="#FFC72E"/><rect class="c" style="animation-delay:-0.5s;animation-duration:5.5s" x="372" y="-14" width="7" height="10" rx="1.5" fill="#E4572E"/><rect class="c" style="animation-delay:-4.2s;animation-duration:6.8s" x="700" y="-14" width="9" height="6" rx="1.5" fill="#9ED3A0"/><rect class="c" style="animation-delay:-1.9s;animation-duration:5.1s" x="752" y="-14" width="7" height="10" rx="1.5" fill="#fff"/><rect class="c" style="animation-delay:-5.6s;animation-duration:6.4s" x="806" y="-14" width="9" height="6" rx="1.5" fill="#FFC72E"/><rect class="c" style="animation-delay:-3.3s;animation-duration:7.7s" x="862" y="-14" width="7" height="10" rx="1.5" fill="#E4572E"/><rect class="c" style="animation-delay:-1.0s;animation-duration:6.0s" x="914" y="-14" width="9" height="6" rx="1.5" fill="#9ED3A0"/><rect class="c" style="animation-delay:-4.7s;animation-duration:7.3s" x="968" y="-14" width="7" height="10" rx="1.5" fill="#fff"/><rect class="c" style="animation-delay:-2.4s;animation-duration:5.6s" x="1008" y="-14" width="9" height="6" rx="1.5" fill="#FFC72E"/><rect class="c" style="animation-delay:-0.1s;animation-duration:6.9s" x="90" y="-14" width="7" height="10" rx="1.5" fill="#E4572E"/><rect class="c" style="animation-delay:-3.8s;animation-duration:5.2s" x="230" y="-14" width="9" height="6" rx="1.5" fill="#9ED3A0"/><rect class="c" style="animation-delay:-1.5s;animation-duration:6.5s" x="790" y="-14" width="7" height="10" rx="1.5" fill="#fff"/>
+<path d="M0 126C230 104 420 128 620 118S900 100 1044 116V150H0z" fill="#5FB074"/><path d="M0 140C313 124 626 146 1044 130V150H0z" fill="#3B8F5A"/>
+<g transform="translate(408 72)"><g class="r"><path d="M0 -40V-50" transform="rotate(0)" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/><path d="M0 -40V-50" transform="rotate(30)" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/><path d="M0 -40V-50" transform="rotate(60)" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/><path d="M0 -40V-50" transform="rotate(90)" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/><path d="M0 -40V-50" transform="rotate(120)" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/><path d="M0 -40V-50" transform="rotate(150)" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/><path d="M0 -40V-50" transform="rotate(180)" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/><path d="M0 -40V-50" transform="rotate(210)" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/><path d="M0 -40V-50" transform="rotate(240)" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/><path d="M0 -40V-50" transform="rotate(270)" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/><path d="M0 -40V-50" transform="rotate(300)" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/><path d="M0 -40V-50" transform="rotate(330)" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/></g><circle r="33" fill="#A9622F"/><circle r="29" fill="#E0A066"/><circle r="23" fill="#C98247"/><text y="11" font-size="31" font-weight="800" text-anchor="middle">3</text></g>
+<text x="478" y="66" font-size="35" font-weight="800" letter-spacing="-.6">3rd Place</text><text x="479" y="93" font-size="18" font-weight="600">Hacktoberfest 2026</text></g></svg>

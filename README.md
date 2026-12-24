@@ -129,7 +129,7 @@ Add information by hand, or let AI prepare an import from a photo — then **rev
 | 📚 **Subjects & classes** | Keep course details together and see every class under its subject. |
 | ✅ **Attendance** | Know how many classes you can miss, how to recover, and what happens if you skip. Theory and lab are counted separately. |
 | 📊 **SGPA & CGPA** | See your expected SGPA, keep every semester's results and follow your CGPA. |
-| 🎯 **Finals planner** | Pick the SGPA you want and see the marks each subject needs, by equal effort or fewest marks. |
+| 🎯 **Finals planner** | Pick the SGPA you want and see the marks each subject needs, spread evenly or the easiest way. |
 | ✨ **Ask** | Ask about your semester, or let AI read a timetable or marksheet photo for you to check. Past chats stay on your device. |
 | 📤 **Reports & exports** | Save a PDF report, share your subjects or timetable, or export everything. |
 | 🎨 **Personalization** | Light or dark, accent colour, subject colours and icons, college timings, targets and grading rules. |
@@ -140,7 +140,7 @@ Setup asks only for your semester. Grading setup matches your college's tests, e
 
 ## ✨ From a screenshot to a reviewable proposal
 
-<img src="assets/readme/ai-pipeline.svg" alt="Attach, ask, AI reads it, you review, saved" width="100%" />
+<img src="assets/readme/ai-pipeline.svg" alt="From a photo to your timetable: add a photo, ask, AI reads it, you check it, saved" width="100%" />
 
 1. **Attach the source.** Choose a photo, use supported image paste, or paste/drop an image in the browser. JPEG, PNG and WebP images are supported up to 3 MB.
 2. **Say what you need.** For example: *“Add the subjects and faculty from this timetable,”* *“Update my weekly classes,”* or *“Import this marksheet into Semester 3.”* No special command syntax is required.
@@ -213,6 +213,8 @@ GPA calculations use the configured grading scheme and reviewed data. **Projecti
 <img src="assets/readme/divider.svg" width="100%" alt="" />
 
 ## 🤖 Bring your own AI
+
+<img src="assets/readme/ai-providers.svg" alt="Who answers: Gemma, Claude, ChatGPT or your computer, in your order. If one is busy, the next one is asked" width="100%" />
 
 Add any of these under **Settings → AI Settings** and put them in the order you like. If the first one is busy or can't answer, the next one is asked.
 
@@ -326,7 +328,7 @@ Review what you attach, use a trusted endpoint, and keep credentials out of scre
 
 One shared application serves iOS, Android and the browser. Academic calculations and saved records stay local; optional AI requests travel directly to the chosen provider. GitHub Pages serves the browser build without running a model or an application backend.
 
-<img src="assets/readme/architecture.svg" alt="CampusIQ architecture: on-device app with optional AI going straight to Google or your Mac" width="100%" />
+<img src="assets/readme/architecture.svg" alt="How CampusIQ works: data and calculations on your device, optional AI with your own key, and you check every change" width="100%" />
 
 ### How an import becomes saved data
 
@@ -341,7 +343,7 @@ One shared application serves iOS, Android and the browser. Academic calculation
 
 ### Deployment and data boundaries
 
-<img src="assets/readme/deployment.svg" alt="Builds, hosting and data boundaries: static builds and visitor-local records" width="100%" />
+<img src="assets/readme/deployment.svg" alt="From code to your phone: GitHub builds the website and apps, and every browser and phone keeps its own data" width="100%" />
 
 There is no shared hosted database or bundled public AI key. Each visitor has separate browser records and supplies their own key for cloud AI. A shared-key experience would need an additional backend with private credentials and usage controls. HTTPS browser access to local Ollama depends on browser security and endpoint configuration.
 
@@ -501,7 +503,28 @@ For document-extraction bugs, include a small **redacted** example and explain t
 
 The code is public to read, but not open source: **all rights reserved**. See the [license](LICENSE) for what you may do. Code up to commit `12c4999` was published under the MIT License. Model weights, dependencies and third-party services have their own licenses and terms. CampusIQ is not an official college system or an endorsement by the model providers.
 
+<img src="assets/readme/divider.svg" width="100%" alt="" />
+
 <div align="center">
+
+## 🌤️ One logo, every look
+
+A morning on campus. It follows your phone's light, dark, clear, tinted and themed icons.
+
+<table>
+  <tr>
+    <td align="center" width="150"><img src="assets/readme/logos/light.png" width="84" alt="CampusIQ logo, light" /><br /><sub>Light</sub></td>
+    <td align="center" width="150"><img src="assets/readme/logos/dark.png" width="84" alt="CampusIQ logo, dark" /><br /><sub>Dark</sub></td>
+    <td align="center" width="150"><img src="assets/readme/logos/clear-light.png" width="84" alt="CampusIQ logo, clear light" /><br /><sub>Clear Light</sub></td>
+    <td align="center" width="150"><img src="assets/readme/logos/clear-dark.png" width="84" alt="CampusIQ logo, clear dark" /><br /><sub>Clear Dark</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="150"><img src="assets/readme/logos/tinted-light.png" width="84" alt="CampusIQ logo, tinted light" /><br /><sub>Tinted Light</sub></td>
+    <td align="center" width="150"><img src="assets/readme/logos/tinted-dark.png" width="84" alt="CampusIQ logo, tinted dark" /><br /><sub>Tinted Dark</sub></td>
+    <td align="center" width="150"><img src="assets/readme/logos/android.png" width="84" alt="CampusIQ logo, android" /><br /><sub>Android</sub></td>
+    <td align="center" width="150"><img src="assets/readme/logos/android-themed.png" width="84" alt="CampusIQ logo, android themed" /><br /><sub>Android Themed</sub></td>
+  </tr>
+</table>
 
 <br />
 
