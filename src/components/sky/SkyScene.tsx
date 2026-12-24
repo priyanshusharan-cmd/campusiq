@@ -1,6 +1,8 @@
 import React, { useId } from 'react';
 import { StyleSheet } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { useCurrentMinute } from '@/stores/useCurrentMinute';
+import { clockHandsPath } from './clockHands';
 import { dim, dimPalette, skyPalettes, type SkyMode, type SkyPalette } from './skyPalette';
 
 interface SkySceneProps {
@@ -60,6 +62,14 @@ const Dome = ({ cx, y, r, palette }: { cx: number; y: number; r: number; palette
   </>
 );
 
+/** The tower clock at the device's local time. On its own, so a new minute redraws only the clock and not the whole scene. */
+const TowerClock = ({ palette }: { palette: SkyPalette }) => (
+  <>
+    <Circle cx={95} cy={11} r={5.5} fill={palette.dome} />
+    <Path d={clockHandsPath(useCurrentMinute(), 95, 11, 2.4, 3.8)} stroke={palette.trim} strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+  </>
+);
+
 const Campus = ({ x, y, scale, palette }: { x: number; y: number; scale: number; palette: SkyPalette }) => {
   const arches = [4, 17, 30, 43, 56, 121, 134, 147, 160, 173];
   return (
@@ -72,8 +82,7 @@ const Campus = ({ x, y, scale, palette }: { x: number; y: number; scale: number;
       <Rect x={68} y={2} width={54} height={70} fill={palette.tower} />
       <Rect x={65} y={-1} width={60} height={5} fill={palette.trim} />
       <Path d="M81 72V32a14 14 0 0 1 28 0v40z" fill={palette.opening} />
-      <Circle cx={95} cy={11} r={5.5} fill={palette.dome} />
-      <Path d="M95 8v3.300l2.200 1.400" stroke={palette.trim} strokeWidth={1.2} strokeLinecap="round" fill="none" />
+      <TowerClock palette={palette} />
       <Dome cx={95} y={-1} r={21} palette={palette} />
       {[8, 182].map((cx) => (
         <G key={cx}>
