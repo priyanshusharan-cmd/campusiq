@@ -2,7 +2,7 @@ import { format } from 'date-fns';
 import { useIsFocused, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useMemo, useState } from 'react';
-import { Platform, ScrollView, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Animated, Platform, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent, type ViewStyle } from 'react-native';
 import { getGroundColor, SkyScene } from '@/components/sky';
 import { Card, EmptyState, StatRow, Text } from '@/components/ui';
 import { OutlookRow } from '@/components/subject/OutlookRow';
@@ -40,6 +40,7 @@ export default function HomeScreen() {
   const isFocused = useIsFocused();
   const [headerHeight, setHeaderHeight] = useState(TYPICAL_CONTENT);
   const [isSkyCovered, setSkyCovered] = useState(false);
+  const [scrolled] = useState(() => new Animated.Value(0));
   const router = useRouter();
   const now = useCurrentMinute();
   const today = toDateString(now);
@@ -137,19 +138,25 @@ export default function HomeScreen() {
   // Only renders again when the sheet passes the clock, not while it moves.
   const watchSheet = ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => setSkyCovered(nativeEvent.contentOffset.y > skyHeight - OVERLAP - topInset / 2);
 
+  // The headline is part of the page, so its buttons can be tapped and it can be dragged, but it moves down as far as the page moves up.
+  const pinned = IS_WEB ? styles.sticky : { transform: [{ translateY: scrolled }] };
+  const followPage = Animated.event([{ nativeEvent: { contentOffset: { y: scrolled } } }], { useNativeDriver: !IS_WEB, listener: watchSheet });
+
   const page = (
-    <ScrollView onScroll={isWide ? undefined : watchSheet} scrollEventThrottle={32} contentContainerStyle={[styles.scroll, isWide ? styles.wideScroll : null]}>
-      <SkyHeader
-        mode={mode}
-        headline={headline}
-        date={format(now, width / fontScale < NARROW ? 'EEE d MMM' : 'EEEE d MMMM')}
-        height={skyHeight}
-        picture={isWide ? picture : null}
-        onMeasure={setHeaderHeight}
-        profile={{ name: profile?.name, avatarUri: profile?.avatarUri }}
-        onOpenMenu={openDrawer}
-        onAdd={() => router.push('/create')}
-      />
+    <Animated.ScrollView onScroll={isWide ? undefined : followPage} scrollEventThrottle={1} contentContainerStyle={[styles.scroll, isWide ? styles.wideScroll : null]}>
+      <Animated.View style={isWide ? null : pinned}>
+        <SkyHeader
+          mode={mode}
+          headline={headline}
+          date={format(now, width / fontScale < NARROW ? 'EEE d MMM' : 'EEEE d MMMM')}
+          height={skyHeight}
+          picture={isWide ? picture : null}
+          onMeasure={setHeaderHeight}
+          profile={{ name: profile?.name, avatarUri: profile?.avatarUri }}
+          onOpenMenu={openDrawer}
+          onAdd={() => router.push('/create')}
+        />
+      </Animated.View>
       <View style={isWide ? styles.wideBody : [styles.body, summary ? styles.bodyEnd : null, { backgroundColor: colors.bg }]}>
         <View style={isWide ? styles.wideColumn : styles.fill}>
           {isWide ? <Card padding={spacing['2xl']} style={styles.plan}>{setup ?? dayPlan}</Card> : <View style={[styles.sheet, styles.plan, summary ? null : styles.fill]}>{setup ?? dayPlan}</View>}
@@ -183,13 +190,13 @@ export default function HomeScreen() {
         {isWide || !BOUNCES ? null : <View style={[styles.belowPage, { backgroundColor: colors.bg }]} />}
       </View>
       <ClassSheet item={classSheet.item} today={today} visible={classSheet.isOpen} onClose={classSheet.close} />
-    </ScrollView>
+    </Animated.ScrollView>
   );
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg }]}>
       {isWide ? null : (
-        // Stays in place while the page moves up over it.
+        // Stays in place, like the headline, while the sheet moves up over it.
         <View style={styles.picture} pointerEvents="none">
           <View style={{ height: skyHeight }}>{picture}</View>
           {BOUNCES ? <View style={[styles.ground, { backgroundColor: getGroundColor(mode, isDimmed) }]} /> : null}
@@ -222,12 +229,15 @@ const OVERLAP = 22;
 /** iPhones let a page be pulled past its ends, which shows what is behind it. */
 const BOUNCES = Platform.OS === 'ios';
 const PULL_ROOM = 400;
+const IS_WEB = Platform.OS === 'web';
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   picture: { position: 'absolute', top: 0, left: 0, right: 0 },
   ground: { height: PULL_ROOM },
   scroll: { flexGrow: 1 },
+  // Browsers can hold it in place themselves. React Native's types do not know this value.
+  sticky: { position: 'sticky', top: 0 } as unknown as ViewStyle,
   wideScroll: { paddingBottom: spacing['3xl'] },
   /** The sheet that rises over the picture. */
   body: { flexGrow: 1, marginTop: -OVERLAP, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderCurve: 'continuous' },
