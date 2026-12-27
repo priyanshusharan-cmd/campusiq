@@ -5,6 +5,7 @@ import com.priyanshusharan.campusiq.model.Subject
 import com.priyanshusharan.campusiq.schedule.monthName
 import com.priyanshusharan.campusiq.schedule.parseDate
 import com.priyanshusharan.campusiq.schedule.plusDays
+import com.priyanshusharan.campusiq.text.capitalise
 import com.priyanshusharan.campusiq.text.plainNumber
 import com.priyanshusharan.campusiq.text.roundHalfUp
 import kotlinx.datetime.DateTimeUnit
@@ -28,16 +29,17 @@ fun sortByUrgency(attendance: List<SubjectAttendance>): List<SubjectAttendance> 
         .thenBy(String.CASE_INSENSITIVE_ORDER) { it.subjectName },
 )
 
+/** For a sentence about a target. A percentage that reads the same as the target is "right on" it, never "above". */
+fun comparePercent(percentage: Double, target: Double): String = when {
+    percentage < target -> "below"
+    roundHalfUp(percentage) == target -> "right on"
+    else -> "above"
+}
+
 /** The two lines beside the overall percentage. */
 fun describeOverall(overall: OverallAttendance): Answer = with(overall) {
     if (totalClasses == 0) return Answer("No Classes Counted Yet", "It starts after your first class")
-    // A percentage that reads the same as the target is "right on" it, never "above".
-    val side = when {
-        isBelowTarget -> "Below"
-        roundHalfUp(percentage) == target -> "Right on"
-        else -> "Above"
-    }
-    return Answer("$side Your ${plainNumber(target)}% Target", "$present of $totalClasses ${if (totalClasses == 1) "class" else "classes"} attended")
+    return Answer("${capitalise(comparePercent(percentage, target))} Your ${plainNumber(target)}% Target", "$present of $totalClasses ${if (totalClasses == 1) "class" else "classes"} attended")
 }
 
 data class TrendPoint(val label: String, val value: Double)

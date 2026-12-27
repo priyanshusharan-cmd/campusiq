@@ -3,12 +3,14 @@ package com.priyanshusharan.campusiq.app.ui
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import com.priyanshusharan.campusiq.app.theme.LocalTheme
@@ -65,7 +67,12 @@ fun Text(
     /** Marks a heading for screen readers. */
     heading: Boolean = false,
     maxLines: Int = Int.MAX_VALUE,
+    strike: Boolean = false,
+    /** Where there is no room for the student's full text size. */
+    maxScale: Float? = null,
 ) {
+    val scale = LocalDensity.current.fontScale
+    val fit = if (maxScale != null && scale > maxScale) maxScale / scale else 1f
     BasicText(
         text = text,
         modifier = if (heading) modifier.semantics { heading() } else modifier,
@@ -75,10 +82,11 @@ fun Text(
             color = color.toColor(),
             fontFamily = LocalTheme.current.fonts,
             fontWeight = variant.weight,
-            fontSize = variant.size.sp,
-            lineHeight = variant.lineHeight.sp,
+            fontSize = (variant.size * fit).sp,
+            lineHeight = (variant.lineHeight * fit).sp,
             letterSpacing = variant.spacing.sp,
             textAlign = align,
+            textDecoration = if (strike) TextDecoration.LineThrough else null,
             lineBreak = if (align == TextAlign.Center) LineBreak.Heading else LineBreak.Simple,
             fontFeatureSettings = if (tabular) "tnum" else null,
         ),

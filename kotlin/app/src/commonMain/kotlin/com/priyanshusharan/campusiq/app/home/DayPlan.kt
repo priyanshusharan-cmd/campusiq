@@ -11,7 +11,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -19,13 +22,7 @@ import com.priyanshusharan.campusiq.app.sky.WeatherIcon
 import com.priyanshusharan.campusiq.app.theme.LocalTheme
 import com.priyanshusharan.campusiq.app.theme.Space
 import com.priyanshusharan.campusiq.app.theme.toColor
-import com.priyanshusharan.campusiq.app.ui.Button
-import com.priyanshusharan.campusiq.app.ui.ButtonStyle
-import com.priyanshusharan.campusiq.app.ui.Icon
-import com.priyanshusharan.campusiq.app.ui.Text
-import com.priyanshusharan.campusiq.app.ui.TextVariant
-import com.priyanshusharan.campusiq.app.ui.look
-import com.priyanshusharan.campusiq.app.ui.pressableRow
+import com.priyanshusharan.campusiq.app.ui.*
 import com.priyanshusharan.campusiq.attendance.OverallAttendance
 import com.priyanshusharan.campusiq.attendance.SubjectAttendance
 import com.priyanshusharan.campusiq.attendance.Weather
@@ -63,6 +60,8 @@ internal fun DayPlan(
     markOf: (SubjectClass) -> AttendanceStatus?,
     onMark: (SubjectClass, AttendanceStatus?) -> Unit,
     onOpen: (SubjectClass) -> Unit,
+    onOpenSubject: (SubjectClass) -> Unit,
+    onAddClasses: () -> Unit,
 ) {
     val attendance = remember(data, now) { data.subjectAttendance(now) }
     fun attendanceOf(item: SubjectClass) = attendance.find { it.subjectId == item.subject.id }
@@ -70,7 +69,7 @@ internal fun DayPlan(
 
     @Composable
     fun TodayList(items: List<SubjectClass>) = ClassList(items) { item ->
-        ClassRow(item, attendanceOf(item), markOf(item), hasStarted(item), hint = "Mark attendance") { onOpen(item) }
+        ClassRow(item, attendanceOf(item), markOf(item), hasStarted(item), hint = "Mark attendance, edit or delete") { onOpen(item) }
     }
 
     val focus = status.current ?: status.next
@@ -79,18 +78,21 @@ internal fun DayPlan(
 
     Column(Modifier.padding(start = Space.gutter, end = Space.gutter, top = 22.dp, bottom = Space.sm), verticalArrangement = Arrangement.spacedBy(Space.md)) {
         if (focus != null) {
-            attendanceOf(focus)?.let { NextClassAnswer(focus, it, isRunning = status.current != null, markOf(focus), { next -> onMark(focus, next) }, { onOpen(focus) }) }
+            attendanceOf(focus)?.let { NextClassAnswer(focus, it, isRunning = status.current != null, markOf(focus)) { next -> onMark(focus, next) } }
             TodayList(ahead + over)
             return@Column
         }
         if (over.isNotEmpty()) DaySummary(over.map(markOf), summarizeOverall(attendance, data.settings.attendanceTarget))
         if (upcoming != null) {
             DayTitle(describeDay(upcoming.date, now.date))
-            ClassList(upcoming.classes) { item -> ClassRow(item, attendanceOf(item), status = null, hasStarted = false, hint = null, onClick = null) }
+            ClassList(upcoming.classes) { item -> ClassRow(item, attendanceOf(item), status = null, hasStarted = false, hint = "Opens the subject") { onOpenSubject(item) } }
         }
         if (over.isNotEmpty()) {
             DayTitle("Today")
             TodayList(over)
+        }
+        if (upcoming == null && classes.isEmpty()) {
+            EmptyState(AppIcon.CALENDAR, "Add Your Weekly Classes", "Then Home tells you what's next and whether you can skip it.", EmptyAction("Classes", onAddClasses))
         }
     }
 }
@@ -112,9 +114,9 @@ private fun NextClassAnswer(
     attendance: SubjectAttendance,
     isRunning: Boolean,
     status: AttendanceStatus?,
-    onMark: (AttendanceStatus) -> Unit,
-    onChange: () -> Unit,
+    onMark: (AttendanceStatus?) -> Unit,
 ) {
+    var isChanging by remember { mutableStateOf(false) }
     val colors = LocalTheme.current.colors
     val answer = answerSkip(attendance, attendancePercentage(attendance.present, attendance.totalClasses + 1))
     Column(verticalArrangement = Arrangement.spacedBy(Space.lg)) {
@@ -127,7 +129,7 @@ private fun NextClassAnswer(
             }
         }
         if (status != null) {
-            Button("Change", onChange, Modifier.fillMaxWidth(), ButtonStyle.SECONDARY)
+            Button("Change", { isChanging = true }, Modifier.fillMaxWidth(), ButtonStyle.SECONDARY)
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(if (isRunning) "I'm Here" else "I'm Going", { onMark(AttendanceStatus.PRESENT) }, Modifier.weight(1f))
@@ -135,6 +137,7 @@ private fun NextClassAnswer(
             }
         }
     }
+    StatusSheet(isChanging, { isChanging = false }, item.subject.name, "Today, ${formatTime(item.startTime)}", isPlan = !isRunning, status, onSelect = onMark)
 }
 
 @Composable
@@ -160,15 +163,14 @@ private fun describeClass(item: SubjectClass, attendance: SubjectAttendance?, st
 
 /** One class in a day: when, what, where, and how it went or whether it can be missed. */
 @Composable
-private fun ClassRow(item: SubjectClass, attendance: SubjectAttendance?, status: AttendanceStatus?, hasStarted: Boolean, hint: String?, onClick: (() -> Unit)?) {
+private fun ClassRow(item: SubjectClass, attendance: SubjectAttendance?, status: AttendanceStatus?, hasStarted: Boolean, hint: String, onClick: () -> Unit) {
     val colors = LocalTheme.current.colors
     val weather = if (status == null && !hasStarted) attendance?.weather else null
     val isUrgent = weather == Weather.RAIN
     val note = describeClass(item, attendance, status, hasStarted)
     val label = listOf(formatTime(item.startTime), item.subject.name, note).filter { it.isNotEmpty() }.joinToString(", ")
-    val press = if (onClick != null && hint != null) Modifier.pressableRow(label, hint, onClick) else Modifier
     Row(
-        press.fillMaxWidth().heightIn(min = 62.dp).padding(vertical = Space.sm),
+        Modifier.pressableRow(label, hint, onClick = onClick).fillMaxWidth().heightIn(min = 62.dp).padding(vertical = Space.sm),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -16,7 +16,6 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
-import com.priyanshusharan.campusiq.today.SkyMode
 import com.priyanshusharan.campusiq.today.SunPosition
 import kotlin.math.PI
 import kotlin.math.cos
@@ -43,25 +42,26 @@ private class Arc(val left: Float, val right: Float, val base: Float, val peak: 
 
 /** The college day as a landscape: the campus under a sky that follows the time of day. Decorative; every fact it shows is also text. */
 @Composable
-fun SkyScene(mode: SkyMode, time: LocalTime, sun: SunPosition?, dimmed: Boolean, modifier: Modifier = Modifier) {
-    val palette = remember(mode, dimmed) { skyPalette(mode, dimmed) }
+fun SkyScene(sky: Sky, time: LocalTime, sun: SunPosition?, dimmed: Boolean, modifier: Modifier = Modifier) {
+    val palette = remember(sky, dimmed) { skyPalette(sky, dimmed) }
     val white = remember(dimmed) { skyColor("FFFFFF", dimmed) }
     Canvas(modifier) {
         // Drawn in the same units as the layout, whatever the screen's density.
-        scale(density, pivot = Offset.Zero) { scene(size.width / density, size.height / density, mode, time, sun, palette, white) }
+        scale(density, pivot = Offset.Zero) { scene(size.width / density, size.height / density, sky, time, sun, palette, white, dimmed) }
     }
 }
 
-private fun DrawScope.scene(width: Float, height: Float, mode: SkyMode, time: LocalTime, sun: SunPosition?, palette: SkyPalette, white: Color) {
+private fun DrawScope.scene(width: Float, height: Float, sky: Sky, time: LocalTime, sun: SunPosition?, palette: SkyPalette, white: Color, dimmed: Boolean) {
     val ground = height - 40
     val centre = width / 2
     val arc = Arc(24f, width - 24, ground - 82, ground - 164)
-    val sky = Brush.verticalGradient(0f to palette.sky[0], 0.55f to palette.sky[1], 0.92f to palette.sky[2], startY = 0f, endY = height)
-    drawRect(sky, size = Size(width, height))
+    val air = Brush.verticalGradient(0f to palette.sky[0], 0.55f to palette.sky[1], 0.92f to palette.sky[2], startY = 0f, endY = height)
+    drawRect(air, size = Size(width, height))
 
-    if (mode == SkyMode.NIGHT) nightSky(width, height, ground)
-    if (sun != null && mode != SkyMode.NIGHT) sunPath(arc, sun, palette)
-    if (mode == SkyMode.DAY) {
+    if (sky == Sky.NIGHT) nightSky(width, height, ground)
+    if (sky == Sky.CLOUDY || sky == Sky.RAIN) overcast(sky == Sky.RAIN, width, height, centre, ground, palette, white, dimmed)
+    if (sun != null && sky != Sky.NIGHT) sunPath(arc, sun, palette)
+    if (sky == Sky.DAY) {
         at(width - 128, arc.base - 34, 1f) { cloud(white.copy(alpha = 0.95f)) }
         at(-18f, arc.base - 6, 0.8f) { cloud(white.copy(alpha = 0.9f)) }
     }
@@ -93,6 +93,23 @@ private fun DrawScope.hill(color: Color, width: Float, height: Float, start: Flo
 
 /** Fractions of the golden ratio spread points evenly without visible rows or columns. */
 private fun spread(index: Int, step: Double): Float = (index * step % 1).toFloat()
+
+/** Heavy clouds behind the name of a subject below its target, soft enough to read over. */
+private fun DrawScope.overcast(isRain: Boolean, width: Float, height: Float, centre: Float, ground: Float, palette: SkyPalette, white: Color, dimmed: Boolean) {
+    val dark = if (isRain) skyColor("566C86", dimmed) else palette.sky[0]
+    val middle = if (isRain) skyColor("5F7690", dimmed) else palette.sky[0]
+    at(centre - 170, height * 0.06f, 2f) { cloud(dark.copy(alpha = if (isRain) 0.7f else 0.45f)) }
+    at(centre + 40, height * 0.2f, 1.7f) { cloud(middle.copy(alpha = if (isRain) 0.75f else 0.4f)) }
+    at(centre - 190, ground - 116, if (isRain) 1.5f else 1.3f) { cloud(white.copy(alpha = if (isRain) 0.55f else 0.85f)) }
+    if (!isRain) {
+        at(width - 120, ground - 112, 1.1f) { cloud(white.copy(alpha = 0.85f)) }
+        return
+    }
+    for (index in 1..(width / 11).toInt()) {
+        val start = Offset(spread(index, 0.754877666) * width, height * (0.52f + spread(index, 0.569840291) * 0.32f))
+        drawLine(Color.White.copy(alpha = 0.5f), start, start + Offset(-5f, 15f), 2f, StrokeCap.Round)
+    }
+}
 
 private fun DrawScope.nightSky(width: Float, height: Float, ground: Float) {
     repeat((width / 9).roundToInt()) { i ->

@@ -53,3 +53,21 @@ class AndroidOldStorage(private val context: Context) : OldStorage {
         const val PART = 250_000
     }
 }
+
+/** The folder the TypeScript app kept its daily copies in, so that those can still be restored. */
+class AndroidBackupFolder(context: Context) : BackupFolder {
+    private val folder = File(context.filesDir, "Backups")
+
+    override fun list(): List<String> = folder.list().orEmpty().toList()
+
+    override fun read(name: String): String = File(folder, name).readText()
+
+    override fun write(name: String, text: String) {
+        folder.mkdirs()
+        File(folder, name).writeText(text)
+    }
+
+    override fun remove(name: String) {
+        File(folder, name).delete()
+    }
+}

@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.CampusIQ" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#8DB8FF</item>
+        <item name="android:windowBackground">@color/launch</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <color name="launch">#0C1124</color>
+</resources>

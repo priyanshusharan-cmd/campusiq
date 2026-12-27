@@ -6,8 +6,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
@@ -29,12 +32,17 @@ private const val STROKE = 3.6f
 internal fun DrawScope.at(x: Float, y: Float, scale: Float, draw: DrawScope.() -> Unit) =
     withTransform({ translate(x, y); scale(scale, scale, Offset.Zero) }, draw)
 
-/** Made of overlapping shapes, so it is drawn on one layer when it is see-through. */
-internal fun DrawScope.cloud(fill: Color) {
-    drawCircle(fill, 16f, Offset(22f, 26f))
-    drawCircle(fill, 20f, Offset(44f, 18f))
-    drawCircle(fill, 15f, Offset(68f, 26f))
-    drawRoundRect(fill, Offset(8f, 24f), Size(74f, 18f), CornerRadius(9f))
+/** Overlapping shapes drawn as one, so that a see-through cloud has no seams. */
+internal fun DrawScope.cloud(fill: Color) = drawPath(CLOUD, fill)
+
+private val CLOUD by lazy {
+    Path().apply {
+        fun puff(x: Float, y: Float, radius: Float) = addOval(Rect(Offset(x, y), radius))
+        puff(22f, 26f, 16f)
+        puff(44f, 18f, 20f)
+        puff(68f, 26f, 15f)
+        addRoundRect(RoundRect(8f, 24f, 82f, 42f, CornerRadius(9f)))
+    }
 }
 
 /** Sun, cloud or rain for an attendance outlook. Decorative: the text beside it says the same. */
