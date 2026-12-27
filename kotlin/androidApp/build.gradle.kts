@@ -14,8 +14,9 @@ android {
         applicationId = "com.priyanshusharan.campusiq"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
+        // The TypeScript app of the same name was 3. Phones only update to a higher number.
         versionCode = 4
-        versionName = "3.0.0"
+        versionName = "2.0.0"
     }
 
     buildTypes {

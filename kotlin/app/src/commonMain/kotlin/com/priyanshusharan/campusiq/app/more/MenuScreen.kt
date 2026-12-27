@@ -23,7 +23,7 @@ import com.priyanshusharan.campusiq.app.theme.*
 import com.priyanshusharan.campusiq.app.ui.*
 import com.priyanshusharan.campusiq.text.plainNumber
 
-const val APP_VERSION = "3.0.0"
+const val APP_VERSION = "2.0.0"
 
 /** Every place without a tab. */
 @Composable
