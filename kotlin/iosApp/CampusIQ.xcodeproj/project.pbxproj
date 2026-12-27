@@ -1,0 +1,26 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		C10000000000000000000001 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2700;}; buildConfigurationList = C10000000000000000000020; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = C10000000000000000000002; productRefGroup = C10000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (C10000000000000000000010);};
+		C10000000000000000000002 = {isa = PBXGroup; children = (C10000000000000000000004, C10000000000000000000006, C10000000000000000000003); sourceTree = "<group>";};
+		C10000000000000000000003 = {isa = PBXGroup; children = (C10000000000000000000005); name = Products; sourceTree = "<group>";};
+		C10000000000000000000004 = {isa = PBXFileSystemSynchronizedRootGroup; path = CampusIQ; sourceTree = "<group>";};
+		C10000000000000000000005 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CampusIQ.app; sourceTree = BUILT_PRODUCTS_DIR;};
+		C10000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>";};
+		C10000000000000000000010 = {isa = PBXNativeTarget; buildConfigurationList = C10000000000000000000021; buildPhases = (C10000000000000000000011, C10000000000000000000012, C10000000000000000000013, C10000000000000000000014); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (C10000000000000000000004); name = CampusIQ; productName = CampusIQ; productReference = C10000000000000000000005; productType = "com.apple.product-type.application";};
+		C10000000000000000000011 = {isa = PBXShellScriptBuildPhase; alwaysOutOfDate = 1; buildActionMask = 2147483647; files = (); inputPaths = (); name = "Build Kotlin"; outputPaths = (); runOnlyForDeploymentPostprocessing = 0; shellPath = /bin/sh; shellScript = "cd \"$SRCROOT/..\"\n./gradlew :app:embedAndSignAppleFrameworkForXcode\n";};
+		C10000000000000000000012 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+		C10000000000000000000013 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+		C10000000000000000000014 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+		C10000000000000000000020 = {isa = XCConfigurationList; buildConfigurations = (C10000000000000000000022, C10000000000000000000023); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+		C10000000000000000000021 = {isa = XCConfigurationList; buildConfigurations = (C10000000000000000000024, C10000000000000000000025); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+		C10000000000000000000022 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; ENABLE_USER_SCRIPT_SANDBOXING = NO; IPHONEOS_DEPLOYMENT_TARGET = 16.4; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; ARCHS = arm64; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone";}; name = Debug;};
+		C10000000000000000000023 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; ENABLE_USER_SCRIPT_SANDBOXING = NO; IPHONEOS_DEPLOYMENT_TARGET = 16.4; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; ARCHS = arm64; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; SWIFT_COMPILATION_MODE = wholemodule; VALIDATE_PRODUCT = YES;}; name = Release;};
+		C10000000000000000000024 = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 4; FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/../app/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = Info.plist; INFOPLIST_KEY_CFBundleDisplayName = CampusIQ; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIRequiresFullScreen = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait; MARKETING_VERSION = 3.0.0; OTHER_LDFLAGS = ("$(inherited)", "-framework", CampusApp); PRODUCT_NAME = CampusIQ; TARGETED_DEVICE_FAMILY = "1,2"; PRODUCT_BUNDLE_IDENTIFIER = com.priyanshusharan.campusiq.kotlin;}; name = Debug;};
+		C10000000000000000000025 = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 4; FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/../app/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = Info.plist; INFOPLIST_KEY_CFBundleDisplayName = CampusIQ; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UIRequiresFullScreen = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait; MARKETING_VERSION = 3.0.0; OTHER_LDFLAGS = ("$(inherited)", "-framework", CampusApp); PRODUCT_NAME = CampusIQ; TARGETED_DEVICE_FAMILY = "1,2"; PRODUCT_BUNDLE_IDENTIFIER = com.priyanshusharan.campusiq;}; name = Release;};
+	};
+	rootObject = C10000000000000000000001;
+}
