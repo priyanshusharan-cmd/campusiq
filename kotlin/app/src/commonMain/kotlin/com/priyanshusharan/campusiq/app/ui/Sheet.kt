@@ -72,14 +72,14 @@ private fun SheetBody(
     val shape = RoundedCornerShape(topStart = Corner.sheet, topEnd = Corner.sheet)
     BackHandler(isOpen, onClose)
     BoxWithConstraints(Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.BottomCenter) {
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown() }.background(colors.scrim.toColor()).clickable(null, null, enabled = isOpen, onClickLabel = "Close", onClick = onClose))
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown() }.background(colors.scrim.toColor()).onTouch { if (isOpen) onClose() })
         Column(
             Modifier.fillMaxWidth().widthIn(max = 720.dp).heightIn(max = maxHeight * 0.9f)
                 .onSizeChanged { height = it.height }
                 .offset { IntOffset(0, ((1 - shown()) * height + drag + dragged.value).roundToInt()) }
                 .shadow(24.dp, shape).clip(shape).background(colors.surface.toColor())
                 // Keeps a tap beside the controls from reaching what is behind.
-                .clickable(null, null) {}
+                .onTouch()
                 .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)).padding(bottom = Space.md),
         ) {
             Column(

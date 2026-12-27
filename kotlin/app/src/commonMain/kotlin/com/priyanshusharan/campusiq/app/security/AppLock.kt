@@ -57,7 +57,7 @@ fun AppLock(enabled: Boolean, content: @Composable () -> Unit) {
 private fun LockScreen(onUnlock: () -> Unit) {
     val theme = LocalTheme.current
     StatusBar(isLight = theme.isDark)
-    Column(Modifier.fillMaxSize().background(theme.colors.bg.toColor()).clickable(null, null) {}.padding(Space.xxxl), Arrangement.spacedBy(Space.sm, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().background(theme.colors.bg.toColor()).onTouch().padding(Space.xxxl), Arrangement.spacedBy(Space.sm, Alignment.CenterVertically), Alignment.CenterHorizontally) {
         Logo(96.dp)
         Text("CampusIQ is locked", variant = TextVariant.H2, align = TextAlign.Center, heading = true)
         Button("Unlock", onUnlock, Modifier.padding(top = Space.lg), icon = AppIcon.LOCK_OPEN)

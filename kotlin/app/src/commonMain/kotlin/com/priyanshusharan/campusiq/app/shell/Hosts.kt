@@ -205,7 +205,7 @@ internal fun MenuDrawer(nav: Navigator, content: @Composable () -> Unit) {
     if (shown.value == 0f && !nav.isMenuOpen) return
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val width = minOf(maxWidth * 0.86f, 360.dp)
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown.value }.background(colors.scrim.toColor()).clickable(null, null, onClickLabel = "Close menu") { nav.isMenuOpen = false })
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown.value }.background(colors.scrim.toColor()).onTouch { nav.isMenuOpen = false })
         Box(
             Modifier.width(width).fillMaxHeight().graphicsLayer { translationX = (shown.value - 1) * size.width }.background(colors.bg.toColor()).pointerInput(Unit) {}
                 .draggable(

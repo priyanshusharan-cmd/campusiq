@@ -10,6 +10,7 @@ import com.priyanshusharan.campusiq.app.shell.Photo
 import com.priyanshusharan.campusiq.app.shell.keyName
 import com.priyanshusharan.campusiq.data.documentsFolder
 import com.priyanshusharan.campusiq.model.AiProvider
+import com.priyanshusharan.campusiq.model.ThemeMode
 import com.priyanshusharan.campusiq.reminders.ClassReminder
 import com.priyanshusharan.campusiq.transfer.Question
 import kotlin.coroutines.resume
@@ -26,6 +27,7 @@ import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import org.jetbrains.skia.Image
@@ -71,7 +73,11 @@ import platform.UserNotifications.UNUserNotificationCenterDelegateProtocol
 import platform.WebKit.WKNavigation
 import platform.WebKit.WKNavigationDelegateProtocol
 import platform.WebKit.WKWebView
+import platform.darwin.DISPATCH_QUEUE_PRIORITY_DEFAULT
 import platform.darwin.NSObject
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_global_queue
+import platform.darwin.dispatch_get_main_queue
 
 /** Enough to read small print in a timetable, and far below the size limit of the AI providers. */
 private const val MAX_EDGE = 2400.0
@@ -152,6 +158,14 @@ internal class IosDevice : Device {
 
     init {
         notifications.delegate = showReminders
+    }
+
+    override fun useTheme(theme: ThemeMode) {
+        mainWindow?.overrideUserInterfaceStyle = when (theme) {
+            ThemeMode.SYSTEM -> UIUserInterfaceStyle.UIUserInterfaceStyleUnspecified
+            ThemeMode.LIGHT -> UIUserInterfaceStyle.UIUserInterfaceStyleLight
+            ThemeMode.DARK -> UIUserInterfaceStyle.UIUserInterfaceStyleDark
+        }
     }
 
     override fun haptic(kind: Haptic) = when (kind) {
@@ -287,9 +301,29 @@ internal class IosDevice : Device {
         UIPasteboard.generalPasteboard.string = text
     }
 
+    override fun finishInBackground(work: () -> Unit) {
+        val app = UIApplication.sharedApplication
+        var task = UIBackgroundTaskInvalid
+        fun end() {
+            if (task != UIBackgroundTaskInvalid) app.endBackgroundTask(task)
+            task = UIBackgroundTaskInvalid
+        }
+        task = app.beginBackgroundTaskWithExpirationHandler(::end)
+        dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT.toLong(), 0uL)) {
+            work()
+            dispatch_async(dispatch_get_main_queue(), ::end)
+        }
+    }
+
     override suspend fun canAuthenticate(): Boolean = LAContext().canEvaluatePolicy(LAPolicyDeviceOwnerAuthentication, null)
 
-    override suspend fun authenticate(reason: String): Boolean = suspendCancellableCoroutine { waiting ->
+    override suspend fun authenticate(reason: String): Boolean = withContext(Dispatchers.Main) {
+        // While the app is still opening, iOS refuses without showing anything.
+        while (UIApplication.sharedApplication.applicationState != UIApplicationState.UIApplicationStateActive) delay(50)
+        askForUnlock(reason)
+    }
+
+    private suspend fun askForUnlock(reason: String): Boolean = suspendCancellableCoroutine { waiting ->
         LAContext().evaluatePolicy(LAPolicyDeviceOwnerAuthentication, reason) { isAllowed, _ -> waiting.answer(isAllowed) }
     }
 

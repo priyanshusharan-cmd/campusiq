@@ -1,5 +1,7 @@
 package com.priyanshusharan.campusiq.app.ui
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -59,7 +61,14 @@ fun Modifier.pressableRow(label: String? = null, hint: String? = null, enabled: 
 /** Reads `label` instead of the pieces inside. */
 private fun Modifier.describe(label: String?, selected: Boolean?): Modifier {
     val state = if (selected == null) this else semantics { this.selected = selected }
-    return if (label == null) state else state.semantics { contentDescription = label }
+    return if (label == null) state else state.clearAndSetSemantics { contentDescription = label }
+}
+
+/** Reacts to touches without being a button to a screen reader, for what lies behind a sheet or menu. */
+@Composable
+fun Modifier.onTouch(onTap: () -> Unit = {}): Modifier {
+    val react by rememberUpdatedState(onTap)
+    return pointerInput(Unit) { detectTapGestures { react() } }
 }
 
 /** Read as one piece, with these words. */

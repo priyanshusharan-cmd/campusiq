@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 @Stable
 class Overlays {
     internal val shown = mutableStateListOf<Overlay>()
+    val isAnyOpen get() = shown.isNotEmpty()
 }
 
 @Stable

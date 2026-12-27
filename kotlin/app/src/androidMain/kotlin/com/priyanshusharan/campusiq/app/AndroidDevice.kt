@@ -41,6 +41,7 @@ import com.priyanshusharan.campusiq.reminders.ClassReminder
 import com.priyanshusharan.campusiq.transfer.Question
 import java.io.ByteArrayOutputStream
 import java.io.File
+import kotlin.concurrent.thread
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CompletableDeferred
@@ -206,6 +207,10 @@ class AndroidDevice(private val activity: FragmentActivity) : Device {
     override fun openAppSettings() = activity.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", activity.packageName, null)))
 
     override fun copyText(text: String) = activity.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("CampusIQ", text))
+
+    override fun finishInBackground(work: () -> Unit) {
+        thread { work() }
+    }
 
     override suspend fun canAuthenticate(): Boolean = BiometricManager.from(activity).canAuthenticate(BIOMETRIC_WEAK or DEVICE_CREDENTIAL) == BiometricManager.BIOMETRIC_SUCCESS
 

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.ImageBitmap
 import com.priyanshusharan.campusiq.model.AiProvider
+import com.priyanshusharan.campusiq.model.ThemeMode
 import com.priyanshusharan.campusiq.reminders.ClassReminder
 import com.priyanshusharan.campusiq.transfer.Question
 
@@ -17,6 +18,9 @@ enum class PickerMode { DATE, TIME }
 /** What the phone does for the app. Android and iPhone each have their own. Functions that fail throw. */
 interface Device {
     val isIphone: Boolean
+
+    /** Lets the phone's own parts, such as the keyboard and dialogs, look like the app. */
+    fun useTheme(theme: ThemeMode) {}
 
     fun haptic(kind: Haptic)
 
@@ -51,6 +55,9 @@ interface Device {
     fun openLink(url: String)
     fun openAppSettings()
     fun copyText(text: String)
+
+    /** Work to finish after the app has left the screen, away from the screens, which are paused then. */
+    fun finishInBackground(work: () -> Unit)
 
     /** Whether the phone has a passcode, fingerprint or face to ask for. */
     suspend fun canAuthenticate(): Boolean

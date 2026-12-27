@@ -40,6 +40,7 @@ fun CampusApp(parts: AppParts) {
     val state by parts.repository.state.collectAsState()
     LaunchedEffect(parts) { parts.repository.load() }
     val settings = (state as? AppState.Ready)?.data?.settings
+    if (settings != null) LaunchedEffect(settings.theme) { parts.device.useTheme(settings.theme) }
     CompositionLocalProvider(LocalDevice provides parts.device) {
         CampusTheme(settings ?: Settings()) {
             when (state) {
@@ -71,7 +72,8 @@ private fun LoadedApp(parts: AppParts) {
     CompositionLocalProvider(LocalApp provides app, LocalOverlays provides overlays) {
         Box(Modifier.fillMaxSize().background(LocalTheme.current.colors.bg.toColor())) {
             AppLock(app.data.settings.appLockEnabled) {
-                MainApp(app)
+                // A screen reader stays in the sheet that is open.
+                Box(if (overlays.isAnyOpen) Modifier.fillMaxSize().silent() else Modifier.fillMaxSize()) { MainApp(app) }
                 OverlayHost(overlays)
                 ToastHost(app)
             }
@@ -85,7 +87,9 @@ private fun MainApp(app: AppModel) {
     val isSetUp = app.data.settings.onboardingCompleted
     BackHandler(nav.stack.isNotEmpty() || (isSetUp && nav.tab != Tab.HOME), nav::back)
     // Setting up opens the same screens as the rest of the app, such as the subject form.
-    StackHost(nav, canSwipeBack = app.device.isIphone, tabs = { if (isSetUp) TabsHost(nav) { TabScreen(it) } else SetupScreen() }) { PlaceScreen(it.place) }
+    Box(if (nav.isMenuOpen) Modifier.fillMaxSize().silent() else Modifier.fillMaxSize()) {
+        StackHost(nav, canSwipeBack = app.device.isIphone, tabs = { if (isSetUp) TabsHost(nav) { TabScreen(it) } else SetupScreen() }) { PlaceScreen(it.place) }
+    }
     MenuDrawer(nav) { MenuScreen() }
 }
 
@@ -118,8 +122,9 @@ private fun KeepCurrent(app: AppModel, parts: AppParts) {
     }
     OnAppState(onFront = app::refresh, onBackground = {
         val data = app.data
+        val today = app.today
         // A copy that fails is taken the next time. The student's data itself is already saved.
-        app.launch { launch(Dispatchers.IO) { runCatching { app.backups.save(data, app.today) } } }
+        app.device.finishInBackground { runCatching { app.backups.save(data, today) } }
     })
     val state by parts.repository.state.collectAsState()
     val ready = state as? AppState.Ready

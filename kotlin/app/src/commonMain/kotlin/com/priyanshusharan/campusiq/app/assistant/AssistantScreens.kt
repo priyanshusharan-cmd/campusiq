@@ -359,7 +359,7 @@ private fun AssistantActivity(status: String) {
     val colors = LocalTheme.current.colors
     var isOpen by remember { mutableStateOf(false) }
     Row(
-        Modifier.pressable(status) { isOpen = !isOpen }.semantics { liveRegion = LiveRegionMode.Polite; stateDescription = if (isOpen) "Expanded" else "Collapsed" }.heightIn(min = MIN_TOUCH),
+        Modifier.pressable { isOpen = !isOpen }.semantics { liveRegion = LiveRegionMode.Polite; stateDescription = if (isOpen) "Expanded" else "Collapsed" }.heightIn(min = MIN_TOUCH),
         Arrangement.spacedBy(Space.sm), Alignment.CenterVertically,
     ) {
         Spinner(colors.primary, 18.dp)
