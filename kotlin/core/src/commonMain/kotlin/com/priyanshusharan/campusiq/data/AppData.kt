@@ -82,7 +82,7 @@ fun AppData.upcomingDay(today: LocalDate): UpcomingDay? = (1..DAYS_AHEAD).asSequ
     .map { UpcomingDay(it, classesOn(it)) }
     .firstOrNull { it.classes.isNotEmpty() }
 
-private fun timestamp() = Clock.System.now().toString()
+internal fun timestamp() = Clock.System.now().toString()
 
 /** Marks a class. A record that already stands for it is changed, never doubled. */
 fun AppData.markAttendance(subjectId: String, date: String, status: AttendanceStatus, entryId: String? = null): AppData {
@@ -108,7 +108,7 @@ fun AppData.markWholeDay(date: String, status: AttendanceStatus): AppData {
 
 fun AppData.markHoliday(date: String): AppData = copy(events = events + (date to DayEvent.HOLIDAY)).markWholeDay(date, AttendanceStatus.HOLIDAY)
 
-private fun JsonObject.belongsTo(subjectId: String) = (this["subjectId"] as? JsonPrimitive)?.contentOrNull == subjectId
+internal fun JsonObject.belongsTo(subjectId: String) = (this["subjectId"] as? JsonPrimitive)?.contentOrNull == subjectId
 
 /** Removes a subject's results. Each scorecard it was on is added up again. */
 fun AppData.removeResultsOf(subjectId: String): AppData = copy(

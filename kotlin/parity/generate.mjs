@@ -9,6 +9,7 @@ const file = resolve(process.argv[2] ?? join(here, '../core/build/parity/parity.
 process.chdir(join(here, '../..'));
 const { createLoader } = await import('../../tests/support/loadTs.mjs');
 const { askForms } = await import('./forms.mjs');
+const { askAssistant } = await import('./assistant.mjs');
 
 const load = createLoader();
 const lib = load('src/lib/index.ts');
@@ -237,6 +238,7 @@ const looks = times(200, (index) => {
 });
 
 const forms = askForms({ int, pick, chance, times, two, stamp, makeTimetable, makeSubject, semesters, grades, dayAt, settings, scheme: DEFAULT_GRADE_SCHEME });
-const output = { numbers, times: timeCases, semesters, grades, looks, ...forms };
+const assistant = askAssistant({ int, pick, chance, times, two, stamp });
+const output = { numbers, times: timeCases, semesters, grades, looks, ...forms, ...assistant };
 writeFileSync(file, JSON.stringify(output));
 console.log(Object.entries(output).map(([name, list]) => `${list.length} ${name}`).join(', '));
