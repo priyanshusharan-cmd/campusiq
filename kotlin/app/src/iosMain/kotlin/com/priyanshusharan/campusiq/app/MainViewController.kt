@@ -1,6 +1,7 @@
 package com.priyanshusharan.campusiq.app
 
 import androidx.compose.ui.window.ComposeUIViewController
+import com.priyanshusharan.campusiq.app.shell.Links
 import com.priyanshusharan.campusiq.data.AppRepository
 import com.priyanshusharan.campusiq.data.AppStorage
 import com.priyanshusharan.campusiq.data.AutomaticBackups
@@ -23,4 +24,10 @@ private val parts by lazy {
 fun MainViewController(onStatusBar: (Boolean) -> Unit): UIViewController {
     onStatusBarChange = onStatusBar
     return ComposeUIViewController { CampusApp(parts) }
+}
+
+/** Called for a `campusiq://` link. */
+@Suppress("unused")
+fun openLink(url: String) {
+    Links.waiting = url
 }

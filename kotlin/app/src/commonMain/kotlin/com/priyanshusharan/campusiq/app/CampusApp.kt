@@ -85,6 +85,11 @@ private fun LoadedApp(parts: AppParts) {
 private fun MainApp(app: AppModel) {
     val nav = app.nav
     val isSetUp = app.data.settings.onboardingCompleted
+    val link = Links.waiting
+    if (link != null && isSetUp) LaunchedEffect(link) {
+        Links.waiting = null
+        nav.openLink(link)
+    }
     BackHandler(nav.stack.isNotEmpty() || (isSetUp && nav.tab != Tab.HOME), nav::back)
     // Setting up opens the same screens as the rest of the app, such as the subject form.
     Box(if (nav.isMenuOpen) Modifier.fillMaxSize().silent() else Modifier.fillMaxSize()) {

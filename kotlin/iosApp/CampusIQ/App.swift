@@ -14,6 +14,17 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.rootViewController = RootViewController()
         window.makeKeyAndVisible()
         self.window = window
+        follow(options.urlContexts)
+    }
+
+    func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {
+        follow(contexts)
+    }
+
+    /// Opens the screen of a campusiq:// link.
+    private func follow(_ contexts: Set<UIOpenURLContext>) {
+        guard let url = contexts.first?.url, url.scheme == "campusiq" else { return }
+        MainViewControllerKt.openLink(url: url.absoluteString)
     }
 }
 
