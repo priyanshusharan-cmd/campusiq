@@ -68,8 +68,9 @@ test('many timetable changes in a row leave each reminder scheduled once', async
   const app = createNotifications({ classReminders: true, reminderMinutesBefore: 15 });
   await Promise.all(Array.from({ length: 20 }, () => app.scheduleClassReminders()));
   const dates = app.calls.map(({ trigger }) => trigger.date.getTime());
-  assert.equal(dates.length, 8);
-  assert.equal(new Set(dates).size, 8);
+  // Eight weeks ahead, or seven when today's class is already over.
+  assert.ok(dates.length === 7 || dates.length === 8, `${dates.length} reminders`);
+  assert.equal(new Set(dates).size, dates.length);
 });
 
 test('turning class reminders off clears whatever was planned', async () => {

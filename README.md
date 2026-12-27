@@ -11,8 +11,8 @@
 
 <br />
 
-![Expo](https://img.shields.io/badge/Expo-57-000020?style=for-the-badge&logo=expo&logoColor=white)
-![React Native](https://img.shields.io/badge/React_Native-0.86-149ECA?style=for-the-badge&logo=react&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin_Multiplatform-2.5-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
+![Compose](https://img.shields.io/badge/Compose_Multiplatform-1.13-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![AI](https://img.shields.io/badge/AI-Gemma_·_Claude_·_ChatGPT-1C66CC?style=for-the-badge)
 ![Ollama](https://img.shields.io/badge/Local_AI-Ollama-111111?style=for-the-badge&logo=ollama&logoColor=white)
@@ -232,13 +232,16 @@ Requests go straight from your device to the provider that answers, and every an
 
 ## 🚀 Run CampusIQ
 
+CampusIQ is two apps that follow the same rules: the **phone apps** in Kotlin, in [`kotlin/`](kotlin), and the **web app** in TypeScript, in [`src/`](src).
+
 ### Prerequisites
 
 | Tool | Notes |
 | :--- | :--- |
-| **Node.js 22** | Matches the CI builds. |
-| **npm** | Uses the committed `package-lock.json` via `npm ci`. |
-| **Xcode / Android Studio** | Only for native development builds. |
+| **JDK 21** | For the phone apps. Gradle comes with the project. |
+| **Android Studio** | Android SDK 37.1. |
+| **Xcode 27** | Only for the iPhone app, on a Mac. |
+| **Node.js 22** | For the web app, and for the tests that compare both. |
 | **Ollama** *(optional)* | Only to run Gemma on your own computer. |
 
 ### 1 · Install
@@ -251,19 +254,15 @@ npm ci
 
 ### 2 · Start development
 
-```bash
-npm start
-```
-
-For a native development build:
+Android, on a connected phone or emulator:
 
 ```bash
-npm run ios
-# or
-npm run android
+cd kotlin && ./gradlew :androidApp:installDebug
 ```
 
-Native builds need the usual platform toolchain and device/simulator setup. Native image paste uses `expo-paste-input`; it requires a rebuilt custom app and cannot be added to Expo Go through a JavaScript reload. Photo selection remains an alternative on builds without that module.
+The development app installs beside the released one, with data of its own.
+
+For iPhone, open `kotlin/iosApp/CampusIQ.xcodeproj` in Xcode and press Run. It builds the Kotlin part by itself.
 
 ### 3 · Configure optional AI
 
@@ -290,7 +289,7 @@ npm run build:web
 npm run preview:web
 ```
 
-A user-entered browser API key stays in page memory and clears on reload. Native user-saved keys use Expo SecureStore. An HTTPS-hosted browser may block an HTTP connection to your local Mac; use a compatible local setup or the native app for that route.
+A user-entered browser API key stays in page memory and clears on reload. The phone apps keep keys in the Android Keystore or the iOS Keychain. An HTTPS-hosted browser may block an HTTP connection to your local Mac; use a compatible local setup or the native app for that route.
 
 <img src="assets/readme/divider.svg" width="100%" alt="" />
 
@@ -352,24 +351,30 @@ There is no shared hosted database or bundled public AI key. Each visitor has se
 ## 🧰 Tech stack
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=react,ts,nodejs,js,html,css,github&theme=dark" alt="React, TypeScript, Node.js, JavaScript, HTML, CSS, GitHub" />
+  <img src="https://skillicons.dev/icons?i=kotlin,androidstudio,gradle,swift,ts,react,nodejs,github&theme=dark" alt="Kotlin, Android Studio, Gradle, Swift, TypeScript, React, Node.js, GitHub" />
 </p>
+
+### Phone apps
 
 | Layer | Technology | Role in CampusIQ |
 | :--- | :--- | :--- |
-| **App runtime** | Expo SDK 57 · React Native 0.86 · React 19 | Shared mobile and browser application. |
-| **Language** | TypeScript 6 | Typed models, action proposals and academic logic. |
-| **Navigation** | Expo Router | File-based routes, tabs, the menu and modal screens. |
-| **State** | Zustand | Academic records, settings, profile and coordinated updates. |
-| **Persistence** | AsyncStorage · browser localStorage | Local records with platform-specific storage adapters. |
-| **AI** | Gemma, Claude, ChatGPT, or Gemma through Ollama | Optional, with the student's own key. One small module per provider. |
-| **Design** | Figtree · SVG · Reanimated | The sky, the weather, the charts and the icons are drawn in code. See [DESIGN.md](DESIGN.md). |
-| **Images & documents** | Expo Image Picker · Document Picker · native paste | Source attachments and supported file/image input. |
-| **Device features** | SecureStore · Notifications · Local Authentication | Native credential storage and supported device integrations. |
-| **Export** | Expo Print · Sharing · browser adapters | Reports, downloads and supported sharing workflows. |
-| **Dates & calendars** | date-fns · native date and time pickers | Weekly schedules, dated classes and attendance calendars. |
-| **Web hosting** | React Native Web · Expo export · GitHub Pages | A static browser build deployed by GitHub Actions. |
-| **Checks** | TypeScript · Node test runner | Mocked AI tests, academic-engine checks and platform validation. |
+| **Language** | Kotlin 2.5, Multiplatform | One code base for Android and iPhone, down to the rules and the screens. |
+| **Screens** | Compose Multiplatform 1.13 | Every screen, sheet, chart and animation. |
+| **State** | StateFlow · Coroutines | One immutable value holds all data, so undo is keeping the old one. |
+| **Saved data** | Kotlinx Serialization · files on the phone | A file for each kind of data, with a rescue copy of anything unreadable. |
+| **AI** | Ktor with streaming | Gemma, Claude, ChatGPT, or Gemma through Ollama, with the student's own key. |
+| **Design** | Figtree · Canvas | The sky, the weather, the charts and the icons are drawn in code. See [DESIGN.md](DESIGN.md). |
+| **Phone features** | Keystore · BiometricPrompt · AlarmManager on Android. Keychain · Face ID · UserNotifications on iPhone | Keys, app lock and class reminders, each through the phone's own system. |
+| **Checks** | Kotlin Test, and a comparison with the TypeScript rules | Thousands of generated timetables, marks, photos and questions must give the same answers in both. |
+
+### Web app
+
+| Layer | Technology | Role in CampusIQ |
+| :--- | :--- | :--- |
+| **Runtime** | React 19 · React Native Web · Expo 57 | A static browser build. |
+| **Language** | TypeScript 6 | The rules the Kotlin app is compared with. |
+| **State** | Zustand · browser localStorage | Local records in the browser. |
+| **Hosting** | GitHub Pages | Deployed by GitHub Actions. |
 
 <img src="assets/readme/divider.svg" width="100%" alt="" />
 
@@ -377,7 +382,12 @@ There is no shared hosted database or bundled public AI key. Each visitor has se
 
 ```text
 campusiq/
-├── src/
+├── kotlin/                   The Android and iPhone apps
+│   ├── core/                 Rules, saved data and AI. No screens, so its tests run in seconds
+│   ├── app/                  Every screen, shared by both phones
+│   ├── androidApp/ iosApp/   The Android package and the Xcode project
+│   └── parity/               Asks the TypeScript rules for their answers, to compare
+├── src/                      The web app
 │   ├── app/                  Routes only: tabs, setup and screens that open over them
 │   ├── features/
 │   │   ├── today/            Home: the next class and whether you can skip it
@@ -404,6 +414,14 @@ campusiq/
 <img src="assets/readme/divider.svg" width="100%" alt="" />
 
 ## 🧪 Quality checks
+
+Phone apps. This also compares them with the web app's rules:
+
+```bash
+cd kotlin && ./gradlew :core:jvmTest
+```
+
+Web app:
 
 ```bash
 npm run typecheck    # types

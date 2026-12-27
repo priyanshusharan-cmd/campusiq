@@ -32,6 +32,7 @@
 
 ## 🆕 New in version 2
 
+- **Rebuilt in Kotlin:** the Android and iPhone apps are now written in Kotlin with Compose Multiplatform. They look and work the same. If you already have CampusIQ, install this one over it and your data stays. Export a copy first, to be safe
 - **New design:** Home shows your next class and whether you can skip it, under a sky that follows your day
 - **Timetable from a photo:** classes, times, subjects and teachers are read and checked before anything is saved
 - **Your choice of AI:** Gemma, Claude, ChatGPT or your own computer, in the order you set, with past chats kept on your device
