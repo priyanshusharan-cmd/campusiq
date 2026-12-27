@@ -2,24 +2,28 @@
 
 CampusIQ moves from TypeScript (React Native, Expo) to Kotlin Multiplatform with Compose Multiplatform, in this repository. Android and iPhone get one shared Kotlin app. No feature and no saved data may be lost.
 
-The Kotlin app is built in [`kotlin/`](../kotlin) next to the current one. The current app stays the released one until the Kotlin app passes every check in [Switching over](#switching-over).
+The Kotlin app lives in [`kotlin/`](../kotlin) and is the released phone app since version 2.0.0, build 4. It took the place of the TypeScript app that had the same version, build 3. The web app stays in TypeScript, in [`src/`](../src).
 
 ## Status
 
-| Phase | What | State |
-| --- | --- | --- |
-| 0 | Project, tools, plan | Done |
-| 1 | Rules and calculations | Schedule, attendance and grading done. Forms, timetable layout, reports left |
-| 2 | Saved data | Import and saving work on both phones. Keys, backups, sharing left |
-| 3 | Theme and building blocks | Colours, type, icons, sky and what Home needs |
-| 4 | Main screens | Home shows and marks the day. Its menu, add button and links are left |
-| 5 | Forms, setup, settings | Not started |
-| 6 | Assistant | Not started |
-| 7 | Phone features | Not started |
-| 8 | Web | Not started |
-| 9 | Release | Not started |
+Phases 0 to 7 and the release are done. Open:
 
-Update this table with every phase.
+- [ ] A week of daily use on a real Android phone and a real iPhone. Everything so far ran on an emulator and simulators
+- [ ] TalkBack, VoiceOver and 1.5× text size on every screen
+- [ ] The new "can I skip the next class?" widget
+- [ ] Phase 8, the web, and removing the TypeScript phone code
+
+Tested on an emulator and a simulator: installing over the released TypeScript 2.0.0 kept every mark (153), class (18), subject (5), result, setting, chat and the AI key, with the same numbers on Home.
+
+## Known differences
+
+- Pasting a photo into a chat is an entry in its + menu, not a paste from the keyboard.
+- The profile photo is cropped in the app's own sheet.
+- There is no crash screen. After a crash the phone closes the app, and it opens again with the last saved data.
+- Text that only starts like *italic* or `code` keeps its first and last letter. The TypeScript app cuts them off.
+- A proposed change to a field that can't be changed no longer shows an internal ID.
+
+The boxes below are the plan as it was written.
 
 ## Rules for the move
 
