@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.priyanshusharan.campusiq.ai.ask.createAssistant
 import com.priyanshusharan.campusiq.app.more.MenuScreen
 import com.priyanshusharan.campusiq.app.security.AppLock
 import com.priyanshusharan.campusiq.app.setup.SetupScreen
@@ -26,9 +27,12 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** What the app needs from the phone it runs on. Made once, and kept while screens come and go. */
-class AppParts(val repository: AppRepository, val backups: AutomaticBackups, val device: Device)
+class AppParts(val repository: AppRepository, val backups: AutomaticBackups, val device: Device) {
+    val assistant = createAssistant { withContext(Dispatchers.IO) { device.readKey(it) } }
+}
 
 /** The whole app. */
 @Composable
@@ -61,7 +65,7 @@ private fun UnreadableScreen(onRetry: () -> Unit) {
 @Composable
 private fun LoadedApp(parts: AppParts) {
     val scope = rememberCoroutineScope()
-    val app = remember(parts) { AppModel(parts.repository, parts.backups, parts.device, scope) }
+    val app = remember(parts) { AppModel(parts.repository, parts.backups, parts.device, parts.assistant, scope) }
     val overlays = remember { Overlays() }
     KeepCurrent(app, parts)
     CompositionLocalProvider(LocalApp provides app, LocalOverlays provides overlays) {

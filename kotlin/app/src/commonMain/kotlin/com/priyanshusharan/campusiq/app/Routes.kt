@@ -1,5 +1,7 @@
 package com.priyanshusharan.campusiq.app
 
+import com.priyanshusharan.campusiq.ai.chat.PhotoTask
+import com.priyanshusharan.campusiq.app.assistant.*
 import androidx.compose.runtime.Composable
 import com.priyanshusharan.campusiq.app.analytics.AnalyticsScreen
 import com.priyanshusharan.campusiq.app.attendance.AttendanceGoalsScreen
@@ -31,7 +33,7 @@ import com.priyanshusharan.campusiq.app.ui.Screen
 internal fun TabScreen(tab: Tab) = when (tab) {
     Tab.HOME -> HomeScreen()
     Tab.TIMETABLE -> TimetableScreen()
-    Tab.ASK -> Screen("Ask", isTab = true) {}
+    Tab.ASK -> AskScreen()
     Tab.ATTENDANCE -> AttendanceScreen()
     Tab.GRADES -> GradesScreen()
 }
@@ -56,5 +58,8 @@ internal fun PlaceScreen(place: Place) = when (place) {
     Place.Settings -> SettingsScreen()
     Place.About -> AboutScreen()
     Place.Privacy -> PrivacyScreen()
-    Place.AssistantSettings, Place.Chats, is Place.ReadPhoto, Place.Review -> Screen(place.toString()) {}
+    Place.AssistantSettings -> AssistantSettingsScreen()
+    Place.Chats -> ChatsScreen()
+    is Place.ReadPhoto -> ReadPhotoScreen(if (place.isMarksheet) PhotoTask.MARKSHEET else PhotoTask.TIMETABLE)
+    is Place.Review -> ReviewScreen(place)
 }

@@ -5,6 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.priyanshusharan.campusiq.ai.ask.Assistant
+import com.priyanshusharan.campusiq.app.assistant.ChatSession
+import kotlinx.coroutines.Job
 import com.priyanshusharan.campusiq.data.AppData
 import com.priyanshusharan.campusiq.data.AppRepository
 import com.priyanshusharan.campusiq.data.AppState
@@ -24,8 +27,11 @@ fun currentMinute(): LocalDateTime = localNow().let { LocalDateTime(it.year, it.
 
 /** What every screen works with: the saved data, the time, where to go, and the phone. */
 @Stable
-class AppModel(private val repository: AppRepository, val backups: AutomaticBackups, val device: Device, private val scope: CoroutineScope) {
+class AppModel(private val repository: AppRepository, val backups: AutomaticBackups, val device: Device, val assistant: Assistant, private val scope: CoroutineScope) {
     val nav = Navigator()
+
+    /** The chat of the Ask tab. An answer keeps coming while the student looks at another tab. */
+    val chat = ChatSession(this)
 
     /** Shown only once the data is loaded. */
     var data by mutableStateOf((repository.state.value as? AppState.Ready)?.data ?: AppData())
@@ -79,9 +85,7 @@ class AppModel(private val repository: AppRepository, val backups: AutomaticBack
     }
 
     /** Work that goes on when its screen closes. */
-    fun launch(work: suspend CoroutineScope.() -> Unit) {
-        scope.launch(block = work)
-    }
+    fun launch(work: suspend CoroutineScope.() -> Unit): Job = scope.launch(block = work)
 }
 
 val LocalApp = staticCompositionLocalOf<AppModel> { error("no app") }

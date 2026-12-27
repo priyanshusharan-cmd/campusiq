@@ -94,7 +94,7 @@ private class SubjectRows {
 }
 
 /** Applies the same limits as to an answer of the AI. */
-internal fun ActionDraft.checked() = parseActionDraft(toJson().toString())
+fun ActionDraft.checked() = parseActionDraft(toJson().toString())
 
 /** Which course each class belongs to. A lab that was matched stays a question until the student confirms it. */
 private fun matchClass(entry: ActionClass, courses: List<CourseNames>): ActionClass {

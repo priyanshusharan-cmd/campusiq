@@ -1,5 +1,6 @@
 package com.priyanshusharan.campusiq.app.shell
 
+import com.priyanshusharan.campusiq.app.assistant.ChatSession
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -41,7 +42,7 @@ sealed interface Place {
     data object AssistantSettings : Place
     data object Chats : Place
     data class ReadPhoto(val isMarksheet: Boolean = false) : Place
-    data object Review : Place
+    data class Review(val chat: ChatSession, val messageId: String) : Place
     data object About : Place
     data object Privacy : Place
 }

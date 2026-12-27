@@ -71,6 +71,17 @@ fun Screen(
     }
 }
 
+/** A screen whose content fills the space between the title and the footer, such as a chat. */
+@Composable
+fun FilledScreen(title: String, isTab: Boolean, actions: (@Composable RowScope.() -> Unit)? = null, footer: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable BoxScope.() -> Unit) {
+    StatusBar(isLight = LocalTheme.current.isDark)
+    Column(Modifier.fillMaxSize().background(LocalTheme.current.colors.bg.toColor()).imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+        ScreenHeader(title, onBack = if (isTab) null else LocalApp.current.nav::back, actions = actions)
+        Box(Modifier.weight(1f).widthIn(max = CONTENT_WIDTH).fillMaxWidth().padding(horizontal = Space.cardGutter), content = content)
+        if (footer != null) Footer(footer)
+    }
+}
+
 @Composable
 fun Footer(content: @Composable ColumnScope.() -> Unit) {
     val colors = LocalTheme.current.colors
