@@ -8,6 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const file = resolve(process.argv[2] ?? join(here, '../core/build/parity/parity.json'));
 process.chdir(join(here, '../..'));
 const { createLoader } = await import('../../tests/support/loadTs.mjs');
+const { askForms } = await import('./forms.mjs');
 
 const load = createLoader();
 const lib = load('src/lib/index.ts');
@@ -235,6 +236,7 @@ const looks = times(200, (index) => {
   return { name, short: generateShortName(name), color: colors.colorFromString(name), from, to, amount, mixed: colorMath.mix(from, to, amount), readableOn: colorMath.readableOn(from).toLowerCase(), readable: colorMath.ensureReadable(from, to, colors.lightColors.textPrimary).toLowerCase() };
 });
 
-const output = { numbers, times: timeCases, semesters, grades, looks };
+const forms = askForms({ int, pick, chance, times, two, stamp, makeTimetable, makeSubject, semesters, grades, dayAt, settings, scheme: DEFAULT_GRADE_SCHEME });
+const output = { numbers, times: timeCases, semesters, grades, looks, ...forms };
 writeFileSync(file, JSON.stringify(output));
 console.log(Object.entries(output).map(([name, list]) => `${list.length} ${name}`).join(', '));

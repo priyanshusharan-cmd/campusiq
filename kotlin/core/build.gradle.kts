@@ -39,7 +39,7 @@ kotlin {
 val generateParity = tasks.register<Exec>("generateParity") {
     val repository = rootDir.parentFile
     val output = layout.buildDirectory.file("parity/parity.json")
-    inputs.files(fileTree(repository.resolve("src")) { include("**/*.ts") }, rootDir.resolve("parity/generate.mjs"), repository.resolve("tests/support/loadTs.mjs"))
+    inputs.files(fileTree(repository.resolve("src")) { include("**/*.ts") }, fileTree(rootDir.resolve("parity")), repository.resolve("tests/support/loadTs.mjs"))
     outputs.file(output)
     commandLine("node", rootDir.resolve("parity/generate.mjs").path, output.get().asFile.path)
 }

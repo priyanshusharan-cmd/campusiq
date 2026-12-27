@@ -55,3 +55,8 @@ private val LEADING_WHOLE_NUMBER = Regex("""^\s*([+-]?\d+)""")
 fun leadingNumber(text: String): Double? = LEADING_NUMBER.find(text)?.groupValues?.get(1)?.toDoubleOrNull()
 
 fun leadingWholeNumber(text: String): Int? = LEADING_WHOLE_NUMBER.find(text)?.groupValues?.get(1)?.toIntOrNull()
+
+private val NUMBER = Regex("""^\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?\s*$""")
+
+/** The number a text is as a whole, unlike [leadingNumber]. "3 credits" is not one. */
+fun wholeTextNumber(text: String): Double? = if (NUMBER.matches(text)) text.trim().toDoubleOrNull() else null

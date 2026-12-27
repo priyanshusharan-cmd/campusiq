@@ -135,3 +135,44 @@ fun AppData.removeSubject(id: String): AppData = copy(
     assignments = assignments.filterNot { it.belongsTo(id) },
     exams = exams.filterNot { it.belongsTo(id) },
 ).removeResultsOf(id)
+
+fun AppData.updateSubject(id: String, change: (Subject) -> Subject): AppData = copy(subjects = subjects.map { if (it.id == id) change(it) else it })
+
+fun AppData.updateSemester(id: String, change: (Semester) -> Semester): AppData = copy(semesters = semesters.map { if (it.id == id) change(it) else it })
+
+private fun <T> restoreList(before: List<T>, after: List<T>, now: List<T>, id: (T) -> String): List<T> {
+    if (before == after) return now
+    if (now == after) return before
+    val old = before.associateBy(id)
+    val new = after.associateBy(id)
+    // Whatever this change added goes, whatever it changed or removed comes back, and later changes to others stay.
+    val touched = (old.keys + new.keys).filterTo(mutableSetOf()) { old[it] != new[it] }
+    val kept = now.mapNotNull { if (id(it) in touched) old[id(it)] else it }
+    val keptIds = kept.mapTo(mutableSetOf(), id)
+    return kept + before.filter { id(it) in touched && id(it) !in keptIds }
+}
+
+private fun JsonObject.id(): String = (this["id"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+
+/** Takes one change back, from `after` to `before`, and keeps everything the student did since. */
+fun AppData.undo(before: AppData, after: AppData): AppData {
+    if (this == after) return before
+    fun <T> restore(of: (AppData) -> T): T = if (of(before) == of(after)) of(this) else of(before)
+    val events = (before.events.keys + after.events.keys).filter { before.events[it] != after.events[it] }.fold(events) { all, date ->
+        before.events[date]?.let { all + (date to it) } ?: (all - date)
+    }
+    return AppData(
+        profile = restore { it.profile },
+        subjects = restoreList(before.subjects, after.subjects, subjects) { it.id },
+        timetable = restoreList(before.timetable, after.timetable, timetable) { it.id },
+        events = events,
+        attendance = restoreList(before.attendance, after.attendance, attendance) { it.id },
+        semesters = restoreList(before.semesters, after.semesters, semesters) { it.id },
+        gradeEntries = restoreList(before.gradeEntries, after.gradeEntries, gradeEntries) { it.id },
+        gradeScheme = restore { it.gradeScheme },
+        settings = restore { it.settings },
+        assignments = restoreList(before.assignments, after.assignments, assignments) { it.id() },
+        exams = restoreList(before.exams, after.exams, exams) { it.id() },
+        chats = restoreList(before.chats, after.chats, chats) { it.id() },
+    )
+}

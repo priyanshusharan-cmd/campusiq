@@ -5,6 +5,7 @@ import com.priyanshusharan.campusiq.model.TimeSlot
 import com.priyanshusharan.campusiq.text.leadingWholeNumber
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 
 internal const val MINUTES_PER_DAY = 24 * 60
 private const val DEFAULT_LENGTH = 60
@@ -104,4 +105,10 @@ fun isWithinHours(slot: TimeSlot, hours: TimeSlot): Boolean {
     val (start, end) = slot.toMinutes()
     val shift = if (start < day.start) MINUTES_PER_DAY else 0
     return end + shift <= day.end
+}
+
+/** A minute counted from the start of a day, which may fall on the day before or after. */
+fun toMinuteTime(day: LocalDate, minute: Int): LocalDateTime {
+    val time = minute.mod(MINUTES_PER_DAY)
+    return LocalDateTime(day.plusDays(minute.floorDiv(MINUTES_PER_DAY)), LocalTime(time / 60, time % 60))
 }

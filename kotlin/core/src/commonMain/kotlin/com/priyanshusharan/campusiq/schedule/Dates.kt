@@ -70,3 +70,6 @@ fun formatMonths(dates: List<LocalDate>, today: LocalDate): String {
     val months = if (from == to) to else "$from – $to"
     return if (dates.last().year == today.year) months else "$months ${dates.last().year}"
 }
+
+/** Monday is 0. */
+fun dayNameOf(day: Int): String = DAY_NAMES[day]
