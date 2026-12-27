@@ -44,6 +44,8 @@ fun Screen(
     subtitle: String? = null,
     /** Tab screens have no back button. */
     isTab: Boolean = false,
+    /** Replaces going back, for a part of a tab. */
+    onBack: (() -> Unit)? = null,
     /** Buttons at the right of the title. */
     actions: (@Composable RowScope.() -> Unit)? = null,
     /** Pinned above the keyboard, for the main action of a form. */
@@ -59,7 +61,7 @@ fun Screen(
     StatusBar(isLight = LocalTheme.current.isDark)
     Column(Modifier.fillMaxSize().background(colors.bg.toColor()).then(if (isTab) Modifier else Modifier.imePadding()), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll), horizontalAlignment = Alignment.CenterHorizontally) {
-            ScreenHeader(title, subtitle, isTab, actions)
+            ScreenHeader(title, subtitle, if (isTab) onBack else LocalApp.current.nav::back, actions)
             Column(
                 Modifier.widthIn(max = CONTENT_WIDTH).fillMaxWidth().padding(start = gutter, end = gutter, bottom = if (footer != null) Space.xxl else Space.xxxl + if (isTab) 0.dp else bottom),
                 Arrangement.spacedBy(gap), content = content,
@@ -81,15 +83,14 @@ fun Footer(content: @Composable ColumnScope.() -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ScreenHeader(title: String, subtitle: String? = null, isTab: Boolean = false, actions: (@Composable RowScope.() -> Unit)? = null) {
+fun ScreenHeader(title: String, subtitle: String? = null, onBack: (() -> Unit)? = null, actions: (@Composable RowScope.() -> Unit)? = null) {
     val colors = LocalTheme.current.colors
-    val nav = LocalApp.current.nav
     FlowRow(
-        Modifier.widthIn(max = CONTENT_WIDTH).fillMaxWidth().padding(start = if (isTab) Space.gutter else Space.lg, end = Space.gutter, top = topInset(), bottom = Space.lg),
+        Modifier.widthIn(max = CONTENT_WIDTH).fillMaxWidth().padding(start = if (onBack == null) Space.gutter else Space.lg, end = Space.gutter, top = topInset(), bottom = Space.lg),
         horizontalArrangement = Arrangement.spacedBy(Space.sm),
         verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
-        if (!isTab) IconButton(AppIcon.CHEVRON_BACK, "Back", nav::back, background = colors.surface)
+        if (onBack != null) IconButton(AppIcon.CHEVRON_BACK, "Back", onBack, background = colors.surface)
         // The first line is centred on the back button and the actions, however many lines follow.
         // Room for the longest word, so that actions wrap below a title instead of breaking it.
         Column(Modifier.weight(1f).widthIn(min = (title.split(' ').maxOf { it.length } * 16).dp).padding(top = 3.dp), Arrangement.spacedBy(2.dp)) {

@@ -244,3 +244,14 @@ fun TodayLink(onClick: () -> Unit) {
 /** On the sky, buttons stay visible with a shade of their own. */
 val SKY_BUTTON = Rgb(8, 30, 70, 0.3)
 val NIGHT_SKY_BUTTON = WHITE.copy(alpha = 0.15)
+
+/** A square to tick. The row it is in is what is pressed. */
+@Composable
+fun Tick(isTicked: Boolean) {
+    val colors = LocalTheme.current.colors
+    val shape = RoundedCornerShape(6.dp)
+    Box(
+        Modifier.size(22.dp).clip(shape).background(if (isTicked) colors.primary.toColor() else Color.Transparent).border(2.dp, (if (isTicked) colors.primary else colors.textTertiary).toColor(), shape),
+        contentAlignment = Alignment.Center,
+    ) { if (isTicked) Icon(AppIcon.CHECKMARK, colors.onPrimary, size = 15.dp) }
+}

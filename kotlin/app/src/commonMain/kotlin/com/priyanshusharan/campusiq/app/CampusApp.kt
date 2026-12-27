@@ -8,6 +8,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.priyanshusharan.campusiq.app.more.MenuScreen
 import com.priyanshusharan.campusiq.app.security.AppLock
+import com.priyanshusharan.campusiq.app.setup.SetupScreen
 import com.priyanshusharan.campusiq.app.shell.*
 import com.priyanshusharan.campusiq.app.theme.CampusTheme
 import com.priyanshusharan.campusiq.app.theme.LocalTheme
@@ -66,7 +67,7 @@ private fun LoadedApp(parts: AppParts) {
     CompositionLocalProvider(LocalApp provides app, LocalOverlays provides overlays) {
         Box(Modifier.fillMaxSize().background(LocalTheme.current.colors.bg.toColor())) {
             AppLock(app.data.settings.appLockEnabled) {
-                if (!app.data.settings.onboardingCompleted) WelcomeRoute() else MainApp(app)
+                MainApp(app)
                 OverlayHost(overlays)
                 ToastHost(app)
             }
@@ -77,8 +78,10 @@ private fun LoadedApp(parts: AppParts) {
 @Composable
 private fun MainApp(app: AppModel) {
     val nav = app.nav
-    BackHandler(nav.stack.isNotEmpty() || nav.tab != Tab.HOME, nav::back)
-    StackHost(nav, canSwipeBack = app.device.isIphone, tabs = { TabsHost(nav) { TabScreen(it) } }) { PlaceScreen(it.place) }
+    val isSetUp = app.data.settings.onboardingCompleted
+    BackHandler(nav.stack.isNotEmpty() || (isSetUp && nav.tab != Tab.HOME), nav::back)
+    // Setting up opens the same screens as the rest of the app, such as the subject form.
+    StackHost(nav, canSwipeBack = app.device.isIphone, tabs = { if (isSetUp) TabsHost(nav) { TabScreen(it) } else SetupScreen() }) { PlaceScreen(it.place) }
     MenuDrawer(nav) { MenuScreen() }
 }
 

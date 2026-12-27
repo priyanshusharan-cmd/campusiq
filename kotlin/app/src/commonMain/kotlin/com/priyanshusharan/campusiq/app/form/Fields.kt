@@ -381,7 +381,6 @@ fun Stepper(label: String, value: Double, onChange: (Double) -> Unit, min: Doubl
 fun Slider(label: String, value: Double, onChange: (Double) -> Unit, min: Double, max: Double, step: Double = 1.0, format: (Double) -> String = ::plainNumber) {
     val colors = LocalTheme.current.colors
     val app = LocalApp.current
-    val current by rememberUpdatedState(onChange)
     fun nudge(by: Double) {
         app.haptic(Haptic.SELECTION)
         onChange((value + by).coerceIn(min, max))
@@ -393,29 +392,37 @@ fun Slider(label: String, value: Double, onChange: (Double) -> Unit, min: Double
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(AppIcon.REMOVE, "Lower $label", { nudge(-step) }, background = colors.surfaceMuted, enabled = value > min)
-            BoxWithConstraints(Modifier.weight(1f).height(MIN_TOUCH)) {
-                val thumb = 26.dp
-                val room = maxWidth - thumb
-                fun toValue(x: Float, density: Density): Double = with(density) {
-                    val share = ((x - thumb.toPx() / 2) / room.toPx()).coerceIn(0f, 1f)
-                    (min + round(share * (max - min) / step) * step).coerceIn(min, max)
-                }
-                val share = ((value - min) / (max - min)).coerceIn(0.0, 1.0).toFloat()
-                Box(
-                    Modifier.fillMaxSize().pointerInputDrag { x, density -> current(toValue(x, density)) }.semantics {
-                        contentDescription = label
-                        stateDescription = format(value)
-                        progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), min.toFloat()..max.toFloat())
-                        setProgress { onChange(it.toDouble().coerceIn(min, max)); true }
-                    },
-                    Alignment.CenterStart,
-                ) {
-                    Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(colors.track.toColor()))
-                    Box(Modifier.width(room * share + thumb / 2).height(5.dp).clip(CircleShape).background(colors.primary.toColor()))
-                    Box(Modifier.offset(x = room * share).size(thumb).clip(CircleShape).background(colors.primary.toColor()))
-                }
-            }
+            SliderTrack(value, onChange, min, max, step, label, colors.primary, Modifier.weight(1f), format)
             IconButton(AppIcon.ADD, "Raise $label", { nudge(step) }, background = colors.surfaceMuted, enabled = value < max)
+        }
+    }
+}
+
+/** The part of a slider that is dragged. */
+@Composable
+fun SliderTrack(value: Double, onChange: (Double) -> Unit, min: Double, max: Double, step: Double, label: String, color: Rgb, modifier: Modifier = Modifier, format: (Double) -> String) {
+    val colors = LocalTheme.current.colors
+    val current by rememberUpdatedState(onChange)
+    BoxWithConstraints(modifier.fillMaxWidth().height(MIN_TOUCH)) {
+        val thumb = 26.dp
+        val room = maxWidth - thumb
+        fun toValue(x: Float, density: Density): Double = with(density) {
+            val share = ((x - thumb.toPx() / 2) / room.toPx()).coerceIn(0f, 1f)
+            (min + round(share * (max - min) / step) * step).coerceIn(min, max)
+        }
+        val share = ((value - min) / (max - min)).coerceIn(0.0, 1.0).toFloat()
+        Box(
+            Modifier.fillMaxSize().pointerInputDrag { x, density -> current(toValue(x, density)) }.semantics {
+                contentDescription = label
+                stateDescription = format(value)
+                progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), min.toFloat()..max.toFloat())
+                setProgress { onChange(it.toDouble().coerceIn(min, max)); true }
+            },
+            Alignment.CenterStart,
+        ) {
+            Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(colors.track.toColor()))
+            Box(Modifier.width(room * share + thumb / 2).height(5.dp).clip(CircleShape).background(color.toColor()))
+            Box(Modifier.offset(x = room * share).size(thumb).clip(CircleShape).background(color.toColor()))
         }
     }
 }
@@ -505,3 +512,9 @@ private fun Modifier.pointerInputDrag(onMove: (Float, Density) -> Unit): Modifie
         onMove(change.position.x, this)
     }
 }
+
+/** For names, which start every word with a capital. */
+val WORDS = KeyboardCapitalization.Words
+
+/** For codes such as "CS401". */
+val CAPITALS = KeyboardCapitalization.Characters
