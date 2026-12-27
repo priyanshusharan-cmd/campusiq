@@ -95,11 +95,12 @@ Open **<https://priyanshusharan-cmd.github.io/campusiq/>** in any browser. On a 
 git clone https://github.com/priyanshusharan-cmd/campusiq.git
 cd campusiq
 npm ci
-npm start            # Expo dev server
-npm run android      # native Android build
-npm run ios          # native iOS build (macOS + Xcode)
-npm run build:web    # static web build in dist/
+npm run build:web    # web app, in dist/
+cd kotlin
+./gradlew :androidApp:installDebug    # Android app, on a connected phone
 ```
+
+For iPhone, open `kotlin/iosApp/CampusIQ.xcodeproj` in Xcode on a Mac and press Run.
 
 [↑ Back to contents](#top)
 

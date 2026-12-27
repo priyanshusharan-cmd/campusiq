@@ -1,0 +1,41 @@
+name: Checks
+
+# Every test, on each push and before a release: the web app's, the Kotlin
+# app's, and the comparison of both on generated data.
+
+on:
+  workflow_call:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: TypeScript
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm }
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: node --test tests/*.test.mjs tests/*.test.cjs
+
+  kotlin:
+    name: Kotlin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+      # The comparison runs the TypeScript rules too.
+      - run: npm ci
+      - name: Rules, saved data and the comparison with TypeScript
+        working-directory: kotlin
+        run: ./gradlew :core:jvmTest --console=plain

@@ -19,6 +19,7 @@ import platform.CoreCrypto.CC_MD5
 import platform.CoreCrypto.CC_MD5_DIGEST_LENGTH
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSBundle
+import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSError
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
@@ -28,8 +29,11 @@ import platform.Foundation.NSUserDomainMask
 import platform.Foundation.stringWithContentsOfFile
 import platform.Foundation.writeToFile
 
-private val supportFolder: String
-    get() = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, true).first() as String
+private fun folderFor(directory: ULong) = NSSearchPathForDirectoriesInDomains(directory, NSUserDomainMask, true).first() as String
+private val supportFolder: String get() = folderFor(NSApplicationSupportDirectory)
+
+/** The only folder a student can see, under "On My iPhone" in Files. */
+val documentsFolder: String get() = folderFor(NSDocumentDirectory)
 
 private fun fileExists(path: String) = NSFileManager.defaultManager.fileExistsAtPath(path)
 
@@ -41,14 +45,29 @@ private fun <T> orThrow(what: String, call: (kotlinx.cinterop.CPointer<ObjCObjec
 
 private fun readText(path: String): String = orThrow("Can't read") { NSString.stringWithContentsOfFile(path, NSUTF8StringEncoding, it) }
 
+private fun saveText(folder: String, name: String, text: String) {
+    orThrow("Can't make the folder") { NSFileManager.defaultManager.createDirectoryAtPath(folder, true, null, it).takeIf { made -> made } }
+    @Suppress("CAST_NEVER_SUCCEEDS")
+    orThrow("Can't save") { (text as NSString).writeToFile("$folder/$name", true, NSUTF8StringEncoding, it).takeIf { written -> written } }
+}
+
 /** Files in a folder of their own, which only this app can open. */
 class IosFiles(private val folder: String = "$supportFolder/CampusIQ") : TextFiles {
     override fun read(name: String): String? = "$folder/$name".let { if (fileExists(it)) readText(it) else null }
 
-    override fun write(name: String, text: String) {
-        orThrow("Can't make the data folder") { NSFileManager.defaultManager.createDirectoryAtPath(folder, true, null, it).takeIf { made -> made } }
-        @Suppress("CAST_NEVER_SUCCEEDS")
-        orThrow("Can't save") { (text as NSString).writeToFile("$folder/$name", true, NSUTF8StringEncoding, it).takeIf { written -> written } }
+    override fun write(name: String, text: String) = saveText(folder, name, text)
+}
+
+/** The daily copies, where the student finds them in the Files app. */
+class IosBackupFolder(private val folder: String = "$documentsFolder/Backups") : BackupFolder {
+    override fun list(): List<String> = NSFileManager.defaultManager.contentsOfDirectoryAtPath(folder, null).orEmpty().map { it.toString() }
+
+    override fun read(name: String): String = readText("$folder/$name")
+
+    override fun write(name: String, text: String) = saveText(folder, name, text)
+
+    override fun remove(name: String) {
+        NSFileManager.defaultManager.removeItemAtPath("$folder/$name", null)
     }
 }
 

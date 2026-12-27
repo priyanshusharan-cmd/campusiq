@@ -29,7 +29,7 @@ The answers are computed on the device from the student's own timetable, records
 
 ## Capabilities and Constraints
 
-- Expo 57, React Native 0.86, React 19.2, expo-router, Zustand with persisted local storage. Persisted store names and shapes must stay readable: students already have data saved.
+- Phones: Kotlin 2.5 and Compose Multiplatform 1.13, in `kotlin/`. Web: Expo 57, React Native Web, React 19.2, Zustand. Persisted store names and shapes must stay readable: students already have data saved.
 - Home, Timetable, Attendance and GPA are the four main destinations today. Structure may change; no feature may be lost.
 - Home answers "what's next, and can I skip it?" first. Grades sit below. (Confirmed 22 Dec 2026.)
 - On laptops the web app has a real desktop layout, and the phone-width view stays available as a choice. (Confirmed 22 Dec 2026.)

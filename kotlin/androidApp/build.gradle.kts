@@ -19,7 +19,24 @@ android {
         versionName = "2.0.0"
     }
 
+    signingConfigs {
+        // The key every release so far was signed with. Another one would make students uninstall the app, and lose their data.
+        // It is Expo's public default, so it proves nothing about who built an APK. The checksums on GitHub do.
+        create("release") {
+            storeFile = file("release.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "shrink.pro")
+        }
         debug {
             // Installs beside the current app, so its saved data is never touched while this one is being built.
             applicationIdSuffix = ".kotlin"
